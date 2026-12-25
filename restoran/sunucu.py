@@ -113,7 +113,7 @@ class Mutfak:
         """Biten veya yarıda kalan turun kalan işlerini yeniden onaya sunar, değişen dosyalarını geri alınabilir yapar."""
         plan, c["suren"] = c["suren"], None
         if plan["isler"]:
-            c["plan"] = {"no": secrets.token_hex(8), "sef": plan["sef"], "isler": plan["isler"], "kalan": True}
+            c["plan"] = {"no": secrets.token_hex(8), **{k: plan[k] for k in ("sef", "kontrol", "arastirma", "isler") if k in plan}, "kalan": True}
         if not plan.get("degisen"):
             return None
         c["geri"][plan["no"]] = {k: plan[k] for k in ("klasor", "yedek", "degisen")}
@@ -257,7 +257,8 @@ class Mutfak:
     def ayar(self, no):
         return {**r.ayarlar(), "dur": lambda: no in self.dur}
 
-    def gonder(self, no, metin, kip, sef, foto=(), klasor=None, oku=None):
+    def gonder(self, no, metin, kip, sef, foto=(), klasor=None, oku=None, roller=None):
+        """roller: {aşama: üye}, baş şefin yapmayacağı aşamalar. Yalnızca İş yap kipinde geçer."""
         metin = metin.strip()
         soz = s.ANMA.sub("", metin).strip(" \n\t,;:")
         if not isinstance(foto, (list, tuple)) or len(foto) > EN_COK_FOTO:
@@ -266,6 +267,14 @@ class Mutfak:
             raise Red("Mesaj boş veya çok uzun.")
         if sef not in s.EKIP or kip not in ("sohbet", "is"):
             raise Red("Geçersiz seçim.")
+        if not isinstance(roller or {}, dict) or set(roller or {}) - set(s.ASAMALAR):
+            raise Red("Geçersiz aşama.")
+        roller = {a: str(ad) for a, ad in (roller or {}).items() if ad} if kip == "is" else {}
+        for a, ad in roller.items():
+            if ad not in s.uyeler(r.ayarlar()):
+                raise Red(f"{s.ASAMALAR[a]} için seçtiğin üye kapalı veya kurulu değil. Aşamalar'dan başkasını seç.")
+            if a == "arastirma" and s.EKIP[ad][1] == "yerel":
+                raise Red("Yerel üye internete bakamaz. Araştırma için başkasını seç.")
         resimler = [foto_coz(f) for f in foto]
         istek = metin if soz else f"{metin} Bu fotoğrafa bak.".strip()  # "@gemma" ve fotoğraf: Gemma'ya gitsin, şefe değil.
         hedef = s.dagit(istek, s.uyeler(r.ayarlar()))
@@ -279,9 +288,10 @@ class Mutfak:
                 if oku == no:
                     raise Red("Bu sohbet zaten okunuyor, başkasını seç.")
                 sohbet = self.bul(oku)["baslik"], list(self.bul(oku)["gecmis"])
-                okur = [s.EKIP[a] for a in ([sef] if kip == "is" else [a for a, _ in hedef]) if s.EKIP[a][1] in s.OKUR]
+                okuyan = [roller.get("plan", sef)] if kip == "is" else [a for a, _ in hedef]
+                okur = [s.EKIP[a] for a in okuyan if s.EKIP[a][1] in s.OKUR]
                 if not okur:
-                    raise Red(", ".join(s.EKIP[a][0] for a, _ in hedef) + " başka sohbeti okuyamıyor. Claude'a veya yerel modele sor.")
+                    raise Red(", ".join(s.EKIP[a][0] for a in okuyan) + " başka sohbeti okuyamıyor. Claude'a veya yerel modele sor.")
                 ek["oku"] = {"ad": sohbet[0], "kime": ", ".join(g for g, _, _ in okur), "disari": any(t != "yerel" for _, t, _ in okur)}
             if no is None:
                 if klasor is not None:
@@ -301,7 +311,7 @@ class Mutfak:
             if adlar:
                 ek["foto"] = adlar
             mesaj = {"id": secrets.token_hex(4), "metin": metin, "istek": istek, "kip": kip, "sef": sef, "hedef": hedef, "devir": devir,
-                     "ek": ek, "oku": oku}
+                     "ek": ek, "oku": oku, "roller": roller}
             if no in self.durum:
                 c["sira"].append(mesaj)
                 self.kaydet(no)
@@ -317,9 +327,9 @@ class Mutfak:
         foto_yeri = yer if yer.is_dir() else None
         self.soyle(no, "Sen", mesaj["metin"], **mesaj["ek"])
         if mesaj["kip"] == "is":
-            bekleyen, c["plan"] = c["plan"], None
-            self.arkada(no, f"{s.EKIP[sef][0]} işi bölüyor",
-                        lambda: self.planla(no, sef, istek, gecmis, ayar, fotolar, foto_yeri, bekleyen, sohbet))
+            bekleyen, c["plan"], roller = c["plan"], None, mesaj.get("roller") or {}
+            ilk = f"{s.EKIP[roller['arastirma']][0]} araştırıyor" if "arastirma" in roller else f"{s.EKIP[roller.get('plan', sef)][0]} işi bölüyor"
+            self.arkada(no, ilk, lambda: self.planla(no, sef, istek, gecmis, ayar, fotolar, foto_yeri, bekleyen, sohbet, roller))
         else:
             self.arkada(no, ", ".join(s.EKIP[a][0] for a, _ in hedef) + " düşünüyor",
                         lambda: self.konus(no, sef, hedef, gecmis, ayar, fotolar, foto_yeri, sohbet, mesaj.get("devir", False)))
@@ -330,21 +340,56 @@ class Mutfak:
             c["sira"] = [x for x in c.get("sira", []) if x["id"] != id_]
             self.kaydet(no)
 
-    def planla(self, no, sef, metin, gecmis, ayar, fotolar, foto_yeri, bekleyen, sohbet):
-        c = self.sohbet[no]
+    def planla(self, no, sef, metin, gecmis, ayar, fotolar, foto_yeri, bekleyen, sohbet, roller):
+        """Araştırma, plan ve promptlar. roller'de olmayan aşama baş şefindir; aynı üyede kalan plan ve promptlar tek seferde yazılır."""
+        c, arastiran = self.sohbet[no], roller.get("arastirma")
+        planci, yazar, plan_foto = roller.get("plan", sef), roller.get("prompt", sef), fotolar
+        notu = (bekleyen or {}).get("arastirma") if arastiran and not fotolar else None
         try:
             Path(c["klasor"]).mkdir(parents=True, exist_ok=True)
-            sef, (ozet, isler) = self.sefle(no, sef, lambda sef: s.planla(
-                sef, metin, gecmis, c["klasor"], ayar, fotolar, foto_yeri, bekleyen, sohbet), foto=bool(fotolar), oku=bool(sohbet))
+            if notu:  # Kullanıcı eldeki planı düzelttiriyor; aynı araştırma ikinci kez hak harcamasın.
+                self.soyle(no, "Mutfak", f"Araştırma notu ({notu[0]}) duruyor, yeniden araştırılmadı.")
+                self.durum[no] = f"{s.EKIP[planci][0]} işi bölüyor"
+            elif arastiran:
+                gorur = [a for a in (arastiran, planci) if s.EKIP[a][1] == "claude"]
+                if fotolar and not gorur:
+                    raise r.Bekle(f"{s.EKIP[planci][0]} iş bölerken fotoğraf göremiyor. Fotoğraftakini yazıyla anlat.")
+                kim, cevap = self.sefle(no, arastiran, lambda kim: s.arastir(
+                    kim, planci, metin, gecmis, c["klasor"], ayar, fotolar, foto_yeri), foto=bool(fotolar) and arastiran in gorur)
+                notu = [s.EKIP[kim][0], cevap]
+                self.soyle(no, notu[0], f"**Araştırma**\n\n{cevap}")
+                self.durum[no] = f"{s.EKIP[planci][0]} işi bölüyor"
+                plan_foto = fotolar if planci in gorur else ()  # Fotoğrafı araştıran gördü, notunda anlattı.
+            kim, (ozet, isler) = self.sefle(no, planci, lambda kim: s.planla(
+                kim, metin, gecmis, c["klasor"], ayar, plan_foto, foto_yeri, bekleyen, sohbet, kim if planci == sef else sef,
+                yazar if yazar != planci else None, notu), foto=bool(plan_foto), oku=bool(sohbet))
         except Exception:
             c["plan"] = bekleyen  # Şef cevap veremedi diye eldeki plan kaybolmasın.
             raise
+        sef, yazar = kim if planci == sef else sef, yazar if yazar != planci else None  # Hakkı biten baş şefin yerine geçen sürdürür.
+        plan = {"no": secrets.token_hex(8), "sef": sef, "isler": isler, "kontrol": roller.get("kontrol", ""), **({"arastirma": notu} if notu else {})}
         satir = [f"{n}. **{s.EKIP[i['kime']][0]}** → `{i['dosya']}` ({'değişecek' if i['var'] else 'yeni dosya'}): {i['kisa']}"
                  for n, i in enumerate(isler, 1)]
         with self.kilit:
-            # Şef yalnızca soru sorduysa eldeki plan yerinde kalsın.
-            c["plan"] = {"no": secrets.token_hex(8), "sef": sef, "isler": isler} if isler else bekleyen
-            self.soyle(no, s.EKIP[sef][0], "\n".join([ozet, *satir]))
+            if not (isler and yazar):  # Şef yalnızca soru sorduysa eldeki plan yerinde kalsın.
+                c["plan"] = plan if isler else bekleyen
+            self.soyle(no, s.EKIP[kim][0], "\n".join([ozet, *satir]))
+        if isler and yazar:
+            self.durum[no] = f"{s.EKIP[yazar][0]} promptları yazıyor"
+            try:
+                kim, plan["isler"] = self.sefle(no, yazar, lambda yazan: s.prompt_yaz(
+                    yazan, s.EKIP[kim][0], isler, metin, gecmis, c["klasor"], ayar, fotolar, foto_yeri, notu))
+                plan["sef"] = kim if yazar == sef else sef
+                self.soyle(no, "Mutfak", f"Promptları {s.EKIP[kim][0]} yazdı.")
+            except r.Durdu:
+                raise
+            except Exception as hata:
+                raise r.Bekle(f"{s.EKIP[yazar][0]} promptları yazamadı: {hata}\nPlan duruyor ama görevlerde yalnızca kısa tarif var, testleri yok. "
+                              "Böyle onaylayabilir veya Aşamalar'dan başka üye seçip İş yap kipinde \"promptları yaz\" diyebilirsin.") from hata
+            finally:
+                with self.kilit:
+                    c["plan"] = plan
+                    self.kaydet(no)
         return "Plan onayını bekliyor" if isler else "Şef soru sordu"
 
     def konus(self, no, sef, hedef, gecmis, ayar, fotolar, foto_yeri, sohbet, devir=False):
@@ -386,11 +431,14 @@ class Mutfak:
         return c, c["plan"]
 
     def gorev_ver(self, no, plan_no, sira, kime):
-        """Onay bekleyen plandaki bir görevi, sira None ise hepsini başka üyeye verir."""
+        """Onay bekleyen plandaki bir görevi, sira None ise hepsini, "kontrol" ise son kontrolü başka üyeye verir."""
         with self.kilit:
             _, plan = self.bekleyen_plan(no, plan_no)
-            if kime not in s.uyeler(r.ayarlar()):
+            if kime not in s.uyeler(r.ayarlar()) and (sira, kime) != ("kontrol", ""):  # Boşsa son kontrol baş şefindir.
                 raise Red("Bu üye kapalı veya kurulu değil.")
+            if sira == "kontrol":
+                plan["kontrol"] = kime
+                return self.kaydet(no)
             if sira is not None and (type(sira) is not int or not 0 <= sira < len(plan["isler"])):
                 raise Red("Görev bulunamadı.")
             for i in plan["isler"] if sira is None else [plan["isler"][sira]]:
@@ -444,9 +492,10 @@ class Mutfak:
             self.soyle(no, "Mutfak", f"Servis hazır, {sayi} yazıldı." if bitti else f"Tur yarıda kaldı, {sayi} yazıldı.", geri=tur)
         if no in self.dur:
             return
-        self.durum[no] = f"{s.EKIP[plan['sef']][0]} sonucu inceliyor"
+        son = plan.get("kontrol") if plan.get("kontrol") in s.uyeler(ayar) else plan["sef"]
+        self.durum[no] = f"{s.EKIP[son][0]} sonucu inceliyor"
         try:
-            sef, rapor = self.sefle(no, plan["sef"], lambda sef: s.raporla({**plan, "sef": sef}, "\n".join(kayit), gecmis, klasor, ayar))
+            sef, rapor = self.sefle(no, son, lambda sef: s.raporla({**plan, "sef": sef}, "\n".join(kayit), gecmis, klasor, ayar))
             self.soyle(no, s.EKIP[sef][0], rapor)
         except r.Durdu:
             pass
@@ -540,7 +589,8 @@ class Mutfak:
                 "sira": [{"id": x["id"], "metin": x["metin"], "kip": x["kip"], "foto": len(x["ek"].get("foto", ()))} for x in c.get("sira", ())],
                 "duruyor": no in self.dur, "geri": list(c["geri"]), "acilir": self.acilirler(c),
                 # Plan büyük olabilir; telefondaki sayfada zaten varsa yeniden gönderme.
-                "plan": {"no": plan["no"], "kimler": [i["kime"] for i in plan["isler"]]} if plan and plan["no"] == plan_no else plan}}
+                "plan": {"no": plan["no"], "kimler": [i["kime"] for i in plan["isler"]], "kontrol": plan.get("kontrol", "")}
+                if plan and plan["no"] == plan_no else plan}}
 
 
 class Kapici:
@@ -912,7 +962,7 @@ class Restoran:
             return {"ad": ad}
         if komut == "gonder":
             return {"sohbet": m.gonder(v.get("sohbet"), str(v.get("metin", "")), v.get("kip"), v.get("sef"),
-                                       v.get("foto") or (), v.get("klasor"), v.get("oku"))}
+                                       v.get("foto") or (), v.get("klasor"), v.get("oku"), v.get("roller"))}
         if komut == "ara":
             return {"bulunan": m.ara(str(v.get("soz", ""))[:200])}
         if komut == "sohbet":  # Adını değiştirir veya arşive kaldırır; hiçbir şey silinmez.

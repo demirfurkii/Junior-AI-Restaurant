@@ -330,6 +330,33 @@ class Klasor(unittest.TestCase):
             s.planla("qwen8", "yap", [], self.k, r.VARSAYILAN)
         self.assertEqual(isci.call_args[0][0], "qwen3:8b")
 
+    def test_asamalarin_istemleri(self):
+        (self.k / "menu.py").write_text("FIYAT = 7", encoding="utf-8")
+        with mock.patch.object(r, "sefe_sor", side_effect=[('{"oku": ["menu.py"]}', 0), (" Fiyat 7 TL. ", 0)]) as sef:
+            self.assertEqual(s.arastir("antigravity", "opus", "fiyatı artır", [], self.k, r.VARSAYILAN), "Fiyat 7 TL.")
+        self.assertIn("Planı Claude Opus yapacak", sef.call_args[0][0])
+        self.assertIn("FIYAT = 7", sef.call_args[0][0])
+        self.assertTrue(sef.call_args[1]["web"])
+        with mock.patch.object(r, "sefe_sor", return_value=(" ", 0)), self.assertRaisesRegex(r.Bekle, "boş döndü"):
+            s.arastir("opus", "opus", "x", [], self.k, r.VARSAYILAN)
+        with mock.patch.object(r, "sefe_sor", return_value=(plan(dosya="menu.py", kime="sonnet"), 1)) as sef:
+            isler = s.planla("antigravity", "fiyatı artır", [], self.k, r.VARSAYILAN, bas="opus", yazar="gpt", arastirma=("Antigravity", "NOT"))[1]
+        istem = sef.call_args[0][0]
+        self.assertIn("<arastirma>\nNOT", istem)
+        self.assertIn("- sonnet:", istem)  # Planı Google yapsa da baş şef Claude: ekibi iş alabilir.
+        self.assertIn("GPT-6.3 Astra yazacak, sen yazma", istem)
+        self.assertNotIn(s.PROMPT_KURALI, istem)
+        self.assertNotIn(s.TEST_ORNEGI, istem)
+        yeni = {"gorev": "UZUN", "test": "assert 1", "kime": "opus", "dosya": "../x"}
+        with mock.patch.object(r, "sefe_sor", return_value=(json.dumps({"isler": [yeni]}), 1)) as sef:
+            son = s.prompt_yaz("gpt", "Antigravity", isler, "artır", [], self.k, r.VARSAYILAN)
+        self.assertEqual(son, [{**isler[0], "gorev": "UZUN", "test": "assert 1"}])  # Yapanı ve dosyayı değiştiremez.
+        self.assertIn(s.PROMPT_KURALI, sef.call_args[0][0])
+        self.assertIn("FIYAT = 7", sef.call_args[0][0])  # Planda adı geçen dosyanın içeriğini istemeden görür.
+        for kotu in ("yok", '{"isler": []}', '{"isler": [{"test": ""}]}', '{"isler": ["x"]}'):
+            with mock.patch.object(r, "sefe_sor", return_value=(kotu, 1)), self.assertRaisesRegex(r.Bekle, "beklenen biçimde"):
+                s.prompt_yaz("opus", "Antigravity", isler, "artır", [], self.k, r.VARSAYILAN)
+
     def test_plan_eski_plani_ve_ponytaili_gorur(self):
         (self.k / "m.py").touch()
         with mock.patch.object(r, "sefe_sor", return_value=(plan(), 1)) as sef:

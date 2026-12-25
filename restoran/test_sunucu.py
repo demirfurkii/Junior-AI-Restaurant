@@ -409,7 +409,7 @@ class Salon(unittest.TestCase):
             self.assertIn("`a.txt` (değişecek): x\n", c["gecmis"][-1][1])
             self.assertIn("`b.py` (yeni dosya): x\n", c["gecmis"][-1][1])
             ayni = self.iste("durum", {"sohbet": no, "plan": c["plan"]["no"]}, self.pc)[1]["sohbet"]["plan"]
-            self.assertEqual(ayni, {"no": c["plan"]["no"], "kimler": [i["kime"] for i in c["plan"]["isler"]]})
+            self.assertEqual(ayni, {"no": c["plan"]["no"], "kimler": [i["kime"] for i in c["plan"]["isler"]], "kontrol": ""})
             self.iste("onay", {"sohbet": no, "no": c["plan"]["no"]}, self.pc)
             c = self.bekle(no)
         self.assertEqual((proje / "a.txt").read_text(encoding="utf-8"), "yeni")
@@ -813,7 +813,9 @@ class Salon(unittest.TestCase):
         self.assertEqual([ver(0, "yok"), ver(2, "sonnet"), ver(-1, "sonnet"), ver(True, "sonnet"), ver(0, "sonnet", "eski")], [400] * 5)
         self.assertEqual((ver(0, "gpt"), ver(None, "qwen4"), ver(0, "antigravity"), ver(1, "sonnet")), (200,) * 4)
         v = self.iste("durum", {"sohbet": no, "n": 0, "plan": plan}, self.pc)[1]["sohbet"]["plan"]
-        self.assertEqual(v, {"no": plan, "kimler": ["antigravity", "sonnet"]})
+        self.assertEqual(v, {"no": plan, "kimler": ["antigravity", "sonnet"], "kontrol": ""})
+        self.assertEqual((ver("kontrol", "yok"), ver("kontrol", "gemma"), ver("kontrol", ""), ver("kontrol", "gpt")), (400, 200, 200, 200))
+        self.assertEqual(self.iste("durum", {"sohbet": no, "n": 0, "plan": plan}, self.pc)[1]["sohbet"]["plan"]["kontrol"], "gpt")
         self.assertEqual([i["kime"] for i in u.Mutfak().sohbet[no]["plan"]["isler"]], ["antigravity", "sonnet"])  # Diskte de öyle.
         onay = {"sohbet": no, "no": plan, "sef": "antigravity"}
         self.assertEqual(self.iste("onay", {**onay, "kimler": ["opus", "opus"]}, self.pc)[0], 400)
@@ -823,6 +825,92 @@ class Salon(unittest.TestCase):
             c = self.bekle(no)
         self.assertIn("a.txt hazır. Yazan: Antigravity", str(c["gecmis"]))
         self.assertIn("b.txt hazır. Yazan: Claude Sonnet", str(c["gecmis"]))  # Şef değişse de elle seçilen kalır.
+        self.assertEqual(c["gecmis"][-1][0], "GPT-6.3 Astra")  # Son kontrolü seçilen üye yapar.
+
+    def asamali(self, cevaplar, roller, **ek):
+        """Cevapları sırayla verir; (sohbet, {sırayla çağrılan model: istemi}) döndürür. Cevap hata ise yükseltir."""
+        self.sorulan, cevaplar = [], iter(cevaplar)
+
+        def sef(istem, ayar, *a, **k):
+            self.sorulan.append((ayar["sef"], istem, a[1] if len(a) > 1 else None, k.get("web", a[3] if len(a) > 3 else True)))
+            cevap = next(cevaplar)
+            if isinstance(cevap, Exception):
+                raise cevap
+            return cevap, 1
+        y = mock.patch.object(r, "sefe_sor", sef)
+        y.start()
+        self.addCleanup(y.stop)
+        no = self.gonder("menüyü yaz", "is", roller=roller, **ek)
+        return no, self.bekle(no)
+
+    def test_asamalar_ayri_uyelerde(self):
+        hafif = json.dumps({"ozet": "Tek iş.", "isler": [{"kime": "sonnet", "dosya": "a.txt", "kisa": "Menü gelir", "gorev": "KISA", "test": ""}]})
+        uzun = json.dumps({"isler": [{"gorev": "UZUN PROMPT", "test": ""}]})
+        no, c = self.asamali(["Çorba 90 TL.", hafif, uzun, "```\nx\n```", "Rapor"],
+                             {"arastirma": "antigravity", "plan": "antigravity", "prompt": "", "kontrol": "gpt"})
+        self.assertEqual([x[0] for x in self.sorulan], ["agy", "agy", "opus"])
+        self.assertEqual([x[3] for x in self.sorulan], [True, False, False])  # Araştırma bitti; kimse yeniden internete çıkmaz.
+        self.assertEqual([k for k, *_ in c["gecmis"]], ["Sen", "Antigravity", "Antigravity", "Mutfak"])
+        self.assertIn("Çorba 90 TL.", c["gecmis"][1][1])
+        self.assertIn("Promptları Claude Opus yazdı.", c["gecmis"][3][1])
+        self.assertTrue(all("Çorba 90 TL." in x[1] for x in self.sorulan[1:]))
+        self.assertIn("KISA", self.sorulan[2][1])
+        plan = c["plan"]
+        self.assertEqual((plan["sef"], plan["kontrol"], plan["isler"][0]["gorev"], plan["isler"][0]["kisa"]), ("opus", "gpt", "UZUN PROMPT", "Menü gelir"))
+        self.iste("onay", {"sohbet": no, "no": plan["no"], "sef": "opus", "kimler": ["sonnet"]}, self.pc)
+        c = self.bekle(no)
+        self.assertEqual([x[0] for x in self.sorulan[3:]], ["sonnet", r.GPT])
+        self.assertEqual(c["gecmis"][-1], ["GPT-6.3 Astra", "Rapor"])
+
+    def test_duzeltirken_yeniden_arastirilmaz(self):
+        plan, rol = json.dumps({"ozet": "Tek iş.", "isler": [{"kime": "sonnet", "dosya": "a.txt", "gorev": "x", "test": ""}]}), {"arastirma": "antigravity"}
+        no, c = self.asamali(["NOT BİR", plan], rol)
+        self.assertEqual(c["plan"]["arastirma"], ["Antigravity", "NOT BİR"])
+        c = self.asamali([plan], rol, sohbet=no)[1]
+        self.assertEqual([(x[0], x[3]) for x in self.sorulan], [("opus", True)])  # Yeni bir şey sorulduysa planı yapan bakabilir.
+        self.assertEqual(self.sorulan[0][1].count("<arastirma>\nNOT BİR"), 1)
+        self.assertNotIn('"arastirma"', self.sorulan[0][1])
+        self.assertIn("yeniden araştırılmadı", str(c["gecmis"]))
+        self.asamali(["NOT İKİ", plan], {"arastirma": "sonnet"}, sohbet=no, foto=[FOTO])  # Yeni fotoğrafa bakılması gerekir.
+        self.assertEqual([x[0] for x in self.sorulan], ["sonnet", "opus"])
+        self.iste("vazgec", {"sohbet": no}, self.pc)
+        self.asamali(["NOT ÜÇ", plan], rol, sohbet=no)
+        self.assertEqual([x[0] for x in self.sorulan], ["agy", "opus"])
+
+    def test_promptlar_yazilamazsa_plan_kalir(self):
+        hafif = json.dumps({"ozet": "Tek iş.", "isler": [{"kime": "sonnet", "dosya": "a.txt", "gorev": "KISA", "test": ""}]})
+        for hata in (r.Bekle("kapalı"), r.Durdu("Durduruldu.")):
+            c = self.asamali([hafif, hata], {"prompt": "gpt"})[1]
+            self.assertEqual((c["plan"]["isler"][0]["gorev"], c["plan"]["sef"]), ("KISA", "opus"))
+            self.assertIn("Plan duruyor" if type(hata) is r.Bekle else "Durduruldu.", c["gecmis"][-1][1])
+        soru = '{"ozet": "Hangi menü?", "isler": []}'
+        self.assertEqual(self.asamali([soru], {"prompt": "gpt"})[1]["gecmis"][-1], ["Claude Opus", "Hangi menü?"])  # Soruya prompt yazılmaz.
+
+    def test_asamada_hak_biterse_yedek_gecer(self):
+        plan = json.dumps({"ozet": "Tek iş.", "isler": [{"kime": "sonnet", "dosya": "a.txt", "gorev": "x", "test": ""}]})
+        self.iste("yedek_sef", {"ad": "sonnet"}, self.pc)
+        c = self.asamali([r.KotaBitti("bitti"), "NOT", plan], {"arastirma": "antigravity"})[1]
+        self.assertEqual([x[0] for x in self.sorulan], ["agy", "sonnet", "opus"])
+        self.assertIn("Anthropic'e gider", c["gecmis"][1][1])
+        self.assertEqual((c["gecmis"][2][0], c["plan"]["sef"]), ("Claude Sonnet", "opus"))  # Yalnızca o aşamayı devralır.
+
+    def test_asama_fotografi_gorene_gider(self):
+        plan = json.dumps({"ozet": "Tek iş.", "isler": [{"kime": "sonnet", "dosya": "a.txt", "gorev": "x", "test": ""}]})
+        c = self.asamali(["Fotoğrafta menü var.", plan], {"arastirma": "sonnet", "plan": "gpt", "prompt": "gpt"}, foto=[FOTO])[1]
+        self.assertTrue(c["plan"])
+        self.assertEqual([(x[0], "fotoğraf ekledi, önce Read" in x[1], bool(x[2])) for x in self.sorulan], [("sonnet", True, True), (r.GPT, False, False)])
+        c = self.asamali([], {"arastirma": "gpt", "plan": "gpt"}, foto=[FOTO])[1]  # Kimse göremiyorsa boşuna araştırılmaz.
+        self.assertEqual((self.sorulan, c["plan"]), ([], None))
+        self.assertIn("fotoğraf göremiyor", c["gecmis"][-1][1])
+
+    def test_gecersiz_asama_baslamaz(self):
+        self.iste("uye", {"ad": "gemma", "acik": False}, self.pc)
+        for roller in ({"plan": "gemma"}, {"plan": "yok"}, {"servis": "opus"}, {"arastirma": "qwen4"}, ["plan"], {"plan": ["opus"]}):
+            kod, v, _ = self.iste("gonder", {"metin": "yap", "kip": "is", "sef": "opus", "roller": roller}, self.pc)
+            self.assertEqual(kod, 400, roller)
+        self.assertEqual(self.r.mutfak.sohbet, {})
+        with mock.patch.object(s, "sor", return_value="cevap"):  # Sohbet kipinde aşama yoktur.
+            self.assertEqual(self.bekle(self.gonder("selam", "sohbet", roller={"plan": "gemma"}))["gecmis"][-1], ["Claude Opus", "cevap"])
 
     def test_secilen_sohbet_okunur_ve_degismez(self):
         with mock.patch.object(s, "sor", return_value="cevap"):

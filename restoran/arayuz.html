@@ -102,7 +102,7 @@ pre{padding:12px;overflow:auto;margin:0}pre code{background:none;padding:0}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--cizgi)}
 tr:first-child th{border-top:0;background:var(--yan);font-weight:600}
 .plan{border:1px solid var(--cizgi);background:var(--kart);border-radius:12px;margin-top:8px;margin-bottom:12px;overflow:hidden}
-.plan>div,.plan>p,.plan h3{padding:0 16px}
+.plan>p,.plan h3{padding:0 16px}
 .plan h3{margin:14px 0 2px;font-size:15px}.plan>p{margin:0 0 12px;color:var(--soluk);font-size:14px}
 .plan details{border-top:1px solid var(--cizgi);padding:0 16px}
 .plan summary{cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 0;list-style:none}
@@ -128,14 +128,14 @@ main.surukle #yaz{border:1px dashed var(--vurgu)}
 .ek button .i{width:12px;height:12px;stroke-width:3}.ek button::after{content:"";position:absolute;inset:-8px}
 #metin{display:block;width:100%;border:0;outline:0;background:none;resize:none;padding:6px 8px;max-height:220px;font-size:16px;line-height:1.5}
 #metin::placeholder{color:var(--soluk)}
-.arac{display:flex;gap:6px;align-items:center;margin-top:4px}
+.arac{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .kip{display:flex;background:var(--yan);border-radius:9px;padding:3px}
 .kip button{white-space:nowrap;padding:4px 12px;font-size:14px;border-radius:7px;color:var(--soluk)}
 .kip button[aria-pressed=true]{background:var(--kart);color:var(--yazi);font-weight:600;box-shadow:0 1px 3px #0003}
 .arac select{border:0;background:none;border-radius:8px;padding:6px 4px;font-size:14px;min-width:0;color:var(--soluk)}
-#sefKutu{display:flex;gap:4px;min-width:0}#sefKutu .efor{flex:none}
+#sefKutu{display:flex;gap:4px;min-width:0;flex:1 1 240px;max-width:300px}#sefKutu .efor{flex:none}
 .arac select:hover{background:var(--uzeri);color:var(--yazi)}.arac select option{background:var(--kart);color:var(--yazi)}
-#gonder{margin-left:auto;padding:0;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+#gonder{flex:none;margin-left:auto;padding:0;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
 #gonder .kare,#gonder[data-dur="1"] .ok{display:none}#gonder[data-dur="1"] .kare{display:block;fill:currentColor}
 #oneri{position:absolute;left:0;bottom:calc(100% + 8px);width:min(420px,100%);max-height:min(340px,50dvh);overflow:auto;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;box-shadow:var(--golge);padding:5px;z-index:10}
 #oneri .satir{padding:6px 8px}#oneri [aria-selected=true]{background:var(--uzeri)}
@@ -150,6 +150,9 @@ main.surukle #yaz{border:1px dashed var(--vurgu)}
 #okunan{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:4px 4px 4px 12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--yan)}
 #okunan>span{flex:1;min-width:0;line-height:1.35}#okunan b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#okunan small{display:block;font-size:12.5px;color:var(--soluk)}
 #sefNot{margin:0 4px 6px;font-size:12.5px;line-height:1.35;color:var(--soluk)}
+#rolAc{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:8px 12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--yan);font-size:14px;line-height:1.35;text-align:left}
+#rolAc:hover{background:var(--uzeri)}#rolAc span{flex:1;min-width:0;overflow-wrap:anywhere}#rolAc b{font-weight:600;color:var(--vurgu)}
+.rol{display:block;margin:0 0 14px}.rol b,.rol small{display:block;line-height:1.35}.rol b{font-weight:600}.rol small{margin-bottom:5px;font-size:12.5px;color:var(--soluk)}.rol select{width:100%}
 #okunan.disari small{color:var(--claude)}.okundu{display:block;margin-top:6px;color:var(--soluk);font-size:12.5px;line-height:1.35}
 #fotoPencere{padding:0;border:0;background:none;width:fit-content;max-width:96vw}#fotoPencere img{display:block;max-width:96vw;max-height:92dvh;border-radius:10px}
 #kart{position:fixed;z-index:30;width:290px;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;box-shadow:var(--golge);padding:14px 16px;font-size:14px;line-height:1.5}
@@ -208,9 +211,9 @@ header h1{font-size:17px}#baslik{max-width:100%;overflow:hidden;text-overflow:el
 #temaPencere .kip{width:100%}#temaPencere .kip button{flex:1;padding:7px 6px}.renkler{display:flex;gap:16px;flex-wrap:wrap}.renkler label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:42px}
 .renkler input{width:46px;height:38px;padding:2px;border:2px solid var(--kenar);border-radius:10px;background:none;cursor:pointer}#temaPencere .eklenti{margin:10px -8px 0}
 @media(max-width:600px){#temaPencere{margin-bottom:0;width:100vw;max-width:none;max-height:72dvh;border-radius:20px 20px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
-.yapan{display:flex;align-items:center;gap:10px;padding:0 16px 12px 58px;font-size:14px;color:var(--soluk)}.yapan.hepsi{padding-left:16px}
+.yapan{display:flex;align-items:center;gap:10px;padding:0 16px 12px 58px;font-size:14px;color:var(--soluk)}.yapan.hepsi{padding-left:16px}.yapan.son{border-top:2px dashed var(--cizgi);padding-top:12px}
 .yapan .efor{flex:none!important}.plan summary .kisa{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:2px;font-size:14px;line-height:1.4}
-.yapan select{flex:1;min-width:0;max-width:260px;padding:8px 10px;border:2px solid var(--kenar);border-radius:12px;background:var(--zemin);color:var(--yazi);font-size:16px}.plan>.yapanNot{padding-left:58px;margin:-4px 0 12px;font-size:12.5px;line-height:1.4}
+.yapan select{flex:1;min-width:0;max-width:260px}.yapan select,.rol select{padding:8px 10px;border:2px solid var(--kenar);border-radius:12px;background:var(--zemin);color:var(--yazi);font-size:16px}.plan>.yapanNot{padding-left:58px;margin:-4px 0 12px;font-size:12.5px;line-height:1.4}
 #siralar{margin-bottom:8px;border:2px dashed var(--cizgi);border-radius:16px;padding:4px 4px 4px 14px;font-size:14px;max-height:30dvh;overflow:auto}
 #siralar>div{display:flex;align-items:center;gap:8px}#siralar>div>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#siralar b{font-weight:600}#siralar .ikinci{padding:4px 12px;font-size:14px}
 #dusun .ikinci{padding:3px 12px;font-size:13px;margin-left:auto}
@@ -226,7 +229,7 @@ header h1{font-size:17px}#baslik{max-width:100%;overflow:hidden;text-overflow:el
 .satir{padding-top:10px;padding-bottom:10px}#liste button{padding-top:10px;padding-bottom:10px}.simge{width:42px;height:42px}
 }
 @media(max-width:600px){header{padding-left:6px;padding-right:6px}#akis{padding-left:14px;padding-right:14px}#alt{padding-left:10px;padding-right:10px}
-.bos{padding-top:5vh}.bos h2{font-size:36px}#klasor{padding:0;width:42px;height:42px;justify-content:center}#klasor span{display:none}.mutfak{padding-left:0}.fotolar img{height:130px}.msj{gap:10px}#gonder{width:42px;height:42px;flex:none}.arac{gap:3px;flex-wrap:wrap}#sefKutu{order:-1;flex:0 0 100%;padding:0 4px 4px;margin-bottom:4px;border-bottom:1px solid var(--cizgi)}#sef{flex:1}.arac select,#ekip .efor{font-size:16px}.yapan:not(.hepsi){font-size:0;gap:8px}.yapan{padding-left:16px}.plan>.yapanNot{padding-left:16px}.kip button{padding:5px 9px}}
+.bos{padding-top:5vh}.bos h2{font-size:36px}#klasor{padding:0;width:42px;height:42px;justify-content:center}#klasor span{display:none}.mutfak{padding-left:0}.fotolar img{height:130px}.msj{gap:10px}#gonder{width:42px;height:42px}.arac{gap:3px}#sefKutu{order:-1;flex:0 0 100%;max-width:none;padding:0 4px 4px;margin-bottom:4px;border-bottom:1px solid var(--cizgi)}#sef{flex:1}.arac select,#ekip .efor{font-size:16px}.yapan:not(.hepsi){font-size:0;gap:8px}.yapan{padding-left:16px}.plan>.yapanNot{padding-left:16px}.kip button{padding:5px 9px}}
 @media(max-width:350px){#anmaAc{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -279,6 +282,7 @@ header h1{font-size:17px}#baslik{max-width:100%;overflow:hidden;text-overflow:el
       <form id="yaz">
         <div id="oneri" class="ince" role="listbox" aria-label="Ekipten seç" hidden></div>
         <div id="okunan" role="status" hidden></div>
+        <button type="button" id="rolAc" hidden><svg class="i"><use href="#s-ekip"/></svg><span></span><b>Değiştir</b></button>
         <p id="sefNot" role="status" hidden></p>
         <div id="ekler" hidden></div>
         <textarea id="metin" rows="1" aria-label="Mesaj" placeholder="Mutfağa yaz, birini seçmek için @"></textarea>
@@ -343,6 +347,12 @@ header h1{font-size:17px}#baslik{max-width:100%;overflow:hidden;text-overflow:el
   <p>Seçtiğin sohbet, buraya yazdıklarınla birlikte okunur. O sohbet değişmez, seçmediklerin okunmaz. Claude'a sorarsan metni Anthropic'e gider, yerel modele sorarsan bilgisayarında kalır.</p>
   <div id="okuIc" class="ince"></div>
   <div class="dugmeler"><button class="ikinci" id="okuKapat">Kapat</button></div>
+</dialog>
+<dialog id="rolPencere">
+  <h2>Aşamalar: kim ne yapsın?</h2>
+  <p>Seçmediğin aşamayı şef yapar. Ayırdığın her aşama ayrı bir soru olur: plan daha geç gelir, o üyenin kendi hakkından düşer.</p>
+  <div id="rolIc"></div>
+  <div class="dugmeler"><button class="ana" id="rolKapat">Tamam</button><button class="ikinci" id="rolSil">Hepsi şefte kalsın</button></div>
 </dialog>
 <dialog id="eklePencere">
   <h2>Telefon bağlandı</h2>
@@ -501,10 +511,11 @@ function planUyeYaz(k,kimler,secilen=[]){  // Kartı baştan çizmez: açık gö
 let gorevYolda=false;
 async function gorevVer(plan,sira,kime){
   const k=$('plan'),d=[...k.querySelectorAll('select,.dugmeler button')];gorevYolda=true;d.forEach(x=>x.disabled=true);
-  try{await api('gorev_ver',{sohbet:acik,no:plan.no,sira,kime});planUyeYaz(k,planUye.map((e,n)=>sira===null||n===sira?kime:e))}catch(h){uyar(h.message);k.querySelectorAll('[data-gorev]').forEach(s=>s.value=planUye[s.dataset.gorev])}
+  try{await api('gorev_ver',{sohbet:acik,no:plan.no,sira,kime});if(sira==='kontrol')planKontrol=kime;else planUyeYaz(k,planUye.map((e,n)=>sira===null||n===sira?kime:e))}
+  catch(h){uyar(h.message);k.querySelectorAll('[data-gorev]').forEach(s=>s.value=planUye[s.dataset.gorev]);$('planKontrol').value=planKontrol}
   finally{gorevYolda=false;d.forEach(x=>x.disabled=false);kotaCiz(kotalar)}}
 function planKarti(plan){
-  planUye=plan.isler.map(i=>i.kime);
+  planUye=plan.isler.map(i=>i.kime);planKontrol=plan.kontrol||'';
   const k=el('section',{className:'plan',id:'plan'},el('h3',{textContent:plan.kalan?`Kalan ${plan.isler.length} iş`:`Plan onayını bekliyor (${plan.isler.length} iş)`}),
     el('p',{textContent:plan.kalan?'Biten işler yerinde duruyor. Devam edersen kalanlar baştan denenir. Başka üyeye verebilirsin; görevi değiştirmek istersen İş yap kipinde yaz.':'Görevi ve bilgisayarında çalışacak testi görmek için satıra bas. Kimin yapacağını ve ne kadar düşüneceğini (efor) altındaki listelerden seç. Görevi değiştirmek istersen İş yap kipinde yaz.'+(plan.isler.some(i=>i.var)?' Var olan dosyalar değişmeden önce yedeklenir.':'')}));
   if(plan.isler.length>1){const h=uyeSec('','Bütün görevleri yapacak üye');h.prepend(el('option',{value:'',textContent:'Üye seç'}));h.value='';h.onchange=()=>{const kime=h.value;h.value='';if(kime)gorevVer(plan,null,kime)};k.append(el('label',{className:'yapan hepsi'},'Hepsini birine ver',h))}
@@ -514,7 +525,8 @@ function planKarti(plan){
   planUyeYaz(k,planUye,plan.isler.map(i=>i.secildi));
   const o=el('button',{className:'ana',type:'button',textContent:plan.kalan?'Devam et':'Onayla, başla'}),v=el('button',{className:'ikinci',type:'button',textContent:'Vazgeç'});
   o.onclick=()=>dene(()=>api('onay',{sohbet:acik,no:plan.no,sef:$('sef').value,kimler:planUye}),o);v.onclick=()=>dene(()=>api('vazgec',{sohbet:acik}),v);
-  k.append(el('p',{id:'kotaUyari',role:'status',hidden:true}),el('div',{className:'dugmeler'},o,v));return k}
+  const kn=uyeSec(planKontrol,'Son kontrolü yapacak üye');kn.id='planKontrol';kn.prepend(el('option',{value:'',textContent:'Şef'}));kn.value=planKontrol;kn.onchange=()=>gorevVer(plan,'kontrol',kn.value);
+  k.append(el('label',{className:'yapan hepsi son'},'Son kontrol',kn),el('p',{id:'kotaUyari',role:'status',hidden:true}),el('div',{className:'dugmeler'},o,v));return k}
 async function dene(is_,dugme){if(dugme)dugme.disabled=true;try{await is_();await yenile()}catch(h){uyar(h.message)}finally{if(dugme)dugme.disabled=false}}
 let uyariBitis=0;function uyar(m){if(m){$('durum').textContent=m;uyariBitis=Date.now()+6000}}
 function ac(no){taslak[acik]=[$('metin').value,fotolar,okunan];acik=no;gorulen=0;sonPlan=undefined;yeniKlasor=null;[$('metin').value,fotolar,okunan]=taslak[no]||['',[],null];fotoCiz();boyla();$('akis').replaceChildren();if(!no)bosEkran();cekmece();return yenile()}
@@ -558,7 +570,9 @@ async function yenile(){  // Bir sonraki sorgu cevap gelince kurulur; yavaş tel
   if(s.toplam<gorulen)return ac(acik);  // Restoran yeniden açılmış, baştan al.
   const dipte=a.scrollHeight-a.scrollTop-a.clientHeight<120||!gorulen,ilk=!gorulen,planNo=s.plan?.no;let kay=false;
   if(s.yeni.length||planNo!==sonPlan){const eski=$('plan');eski?.remove();a.append(...s.yeni.map(mesaj));gorulen=s.toplam;if(s.plan)a.append(planNo===sonPlan?eski:planKarti(s.plan));sonPlan=planNo;kay=true}
-  if(s.plan?.kimler&&$('plan')&&!gorevYolda&&s.plan.kimler.join()!==planUye.join())planUyeYaz($('plan'),s.plan.kimler);  // Başka cihazda değişti.
+  if(s.plan?.kimler&&$('plan')&&!gorevYolda){  // Başka cihazda değişti.
+    if(s.plan.kimler.join()!==planUye.join())planUyeYaz($('plan'),s.plan.kimler);
+    if(s.plan.kontrol!==planKontrol)$('planKontrol').value=planKontrol=s.plan.kontrol}
   kotaCiz(v.kota);
   acilirCiz(s);
   for(const b of a.querySelectorAll('[data-geri]')){b.hidden=!s.geri.includes(b.dataset.geri);b.disabled=mesgul}
@@ -588,7 +602,7 @@ async function klasorAc(){
       if((klasorum||'').replaceAll('/','\\')===(yol||''))b.setAttribute('aria-current','true');b.onclick=()=>sec(yol);return b}));
     $('klasorPencere').showModal()}catch(h){uyar(h.message)}}
 function asagiBak(){const a=$('akis');$('asagi').hidden=a.scrollHeight-a.scrollTop-a.clientHeight<300}
-function kipSec(k){kip=k;document.querySelectorAll('[data-kip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kip===k));$('metin').placeholder=k==='is'?'Ne yapılsın? Baş şef işi bölsün':'Mutfağa yaz, birini seçmek için @';okunanCiz()}
+function kipSec(k){kip=k;document.querySelectorAll('[data-kip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kip===k));$('metin').placeholder=k==='is'?'Ne yapılsın? Önce planı görürsün':'Mutfağa yaz, birini seçmek için @';okunanCiz()}
 function boyla(){const m=$('metin');m.style.height='auto';m.style.height=Math.min(m.scrollHeight,220)+'px';okunanCiz();gonderCiz()}
 let suruyor=false,duruyor=false,siraImza='';
 function gonderCiz(){  // İş sürerken yazı yoksa düğme durdurur, yazı varsa mesajı sıraya koyar.
@@ -603,13 +617,32 @@ function siraCiz(s){
     return el('div',{},el('span',{},el('b',{textContent:suruyor?`${n+1}. sırada: `:'Bekliyor: '}),x.metin||`${x.foto} fotoğraf`),n||suruyor?'':g,b)}))}
 function hedefler(){  // Mesajı kim alacak? Sunucudaki dagit ile aynı: @ yoksa ve İş yap kipinde şef.
   const a=kip==='is'?[]:[...$('metin').value.toLowerCase().matchAll(/(?:^|\W)@(\w+)/g)].map(m=>m[1]),u=ekip.filter(x=>a.includes('herkes')&&x.ana||a.includes(x.ad));
-  return u.length?u:ekip.filter(x=>x.ad===$('sef').value)}
+  return u.length?u:ekip.filter(x=>x.ad===(kip==='is'&&roller.plan||$('sef').value))}
+const ASAMA={arastirma:['Araştırma','İnternete ve proje dosyalarına bakar, bulduklarını yazar. Plan bu nota dayanır.'],plan:['Planlama','İşi görevlere böler, hangisini kimin yapacağını önerir.'],
+  prompt:['Promptlar','Görevlerin uzun tarifini ve testlerini yazar.'],kontrol:['Son kontrol','İş bitince değişikliklere bakar, raporu yazar.']};
+let roller={};  // Baş şefin yapmayacağı aşamalar. Şef seçimi gibi bu cihazda saklanır.
+function rolKoy(yeni){  // Kapanan üyenin aşaması şefe döner. Yerel üyenin interneti yok, araştıramaz.
+  let r=yeni||roller;try{if(yeni)localStorage.roller=JSON.stringify(yeni);else r=JSON.parse(localStorage.roller)}catch{}
+  roller=Object.fromEntries(Object.keys(ASAMA).filter(a=>ekip.some(u=>u.ad===r[a]&&(a!=='arastirma'||u.tur!=='yerel'))).map(a=>[a,r[a]]));okunanCiz()}
+function dagilim(){  // [üye, aşamaları]. Araştırma ayrılmadıysa yazılmaz, ayrılmayan ötekiler şefindir.
+  const m=new Map();for(const a in ASAMA){const ad=roller[a]||(a==='arastirma'?'':$('sef').value);if(ad)m.set(ad,[...m.get(ad)||[],ASAMA[a][0]])}
+  return [...m].map(([ad,l])=>[ekip.find(u=>u.ad===ad),l]).filter(([u])=>u)}
+function rolPencereCiz(){
+  const sef=ekip.find(u=>u.ad===$('sef').value)?.isim;
+  $('rolIc').replaceChildren(...Object.entries(ASAMA).map(([a,[ad,ne]])=>{const ilk=a==='arastirma',
+    s=el('select',{},el('option',{value:'',textContent:ilk?'Planı yapan baksın':`Şef (${sef})`}),...secenekler().filter(g=>!ilk||g.label!==GRUP.yerel));
+    s.value=roller[a]||'';s.onchange=()=>rolKoy({...roller,[a]:s.value});return el('label',{className:'rol'},el('b',{textContent:ad}),el('small',{textContent:ne}),s)}))}
 function sefSoyle(m){  // "@antigravity şef sensin" veya "baş şef @opus olsun" yazınca listedeki seçim de değişsin.
   const x=m.toLocaleLowerCase('tr').match(/@(\w+)\s+(?:artık\s+|bundan sonra\s+|baş\s+)*şef\s*(?:sensin|sen|ol)|şef\s+(?:artık\s+)?@?(\w+)\s+ol(?:sun|acak)/),ad=x&&(x[1]||x[2]);
   if(ad&&ekip.some(u=>u.ad===ad)){$('sef').value=ad;$('sef').onchange()}}
-function sefNotCiz(){  // Claude dışında şef seçilince metnin nereye gittiği göndermeden önce görünür.
-  const u=hedefler().find(x=>x.ad===$('sef').value&&x.tur!=='claude'),n=$('sefNot');n.hidden=!u;if(!u)return;
-  n.textContent=u.tur==='yerel'?`Şef ${u.isim}: hiçbir şey bilgisayarından çıkmaz. Planı zayıf olabilir, onaylamadan oku.`:`Şef ${u.isim}: bu konuşma ve gereken proje dosyaları ${u.tur==='usta'?"Google'a":"OpenAI'a"} gider. Fotoğraf göremez.`}
+function sefNotCiz(){  // Claude dışında şef veya aşama sahibi seçilince metnin nereye gittiği göndermeden önce görünür.
+  const n=$('sefNot'),b=$('rolAc'),ayri=kip==='is'&&Object.keys(roller).length?dagilim():null,u=!ayri&&hedefler().find(x=>x.ad===$('sef').value&&x.tur!=='claude'),planci=hedefler()[0]?.tur;let m='';
+  const satir=ayri?ayri.map(([u,l])=>l.map((x,i)=>i?x.toLocaleLowerCase('tr'):x).join(', ')+': '+u.isim).join(' · '):'Aşamalar: hepsi şefte';
+  b.hidden=kip!=='is';if(b.children[1].textContent!==satir)b.children[1].textContent=satir;
+  if(u)m=u.tur==='yerel'?`Şef ${u.isim}: hiçbir şey bilgisayarından çıkmaz. Planı zayıf olabilir, onaylamadan oku.`:`Şef ${u.isim}: bu konuşma ve gereken proje dosyaları ${u.tur==='usta'?"Google'a":"OpenAI'a"} gider. Fotoğraf göremez.`;
+  else if(ayri){const yer=[['usta',"Google'a"],['danisman',"OpenAI'a"]].filter(([t])=>ayri.some(([u])=>u.tur===t)).map(([t,y])=>`${y} (${ayri.filter(([u])=>u.tur===t).map(([u])=>u.isim).join(', ')})`).join(' ve ');
+    m=[yer&&`Bu konuşma ve gereken proje dosyaları ${yer} gider.`,planci!=='claude'&&ekip.find(x=>x.ad===roller.arastirma)?.tur!=='claude'&&'Planı yapan fotoğraf göremez.',planci==='yerel'&&'Yerel modelin planı zayıf olabilir, onaylamadan oku.'].filter(Boolean).join(' ')}
+  n.hidden=!m;if(n.textContent!==m)n.textContent=m}
 function okunanCiz(){  // Metin değiştikçe çağrılır: seçilen sohbetin kime gideceği göndermeden önce görünür.
   sefNotCiz();const k=$('okunan'),h=hedefler(),adlar=(...t)=>h.filter(u=>t.includes(u.tur)).map(u=>u.isim).join(', '),bulut=adlar('claude'),yerel=adlar('yerel'),okumaz=adlar('usta','danisman');
   k.hidden=!okunan;if(!okunan)return;
@@ -642,7 +675,7 @@ function ekipCiz(){
     const s=el('select',{className:'efor'});kap.append(el('div',{className:'eklenti'},d,s));eforKoy(s,u.ad)}}
   const h=el('button',{className:'satir uye',type:'button'},el('span',{className:'pul',textContent:'@'}),el('span',{},el('b',{textContent:'Hepsine sor'}),el('small',{textContent:'@herkes'})));h.onclick=()=>anma('herkes');
   kap.append(h,el('h2',{textContent:'Eklentiler'}),el('div',{id:'eklentiler'}));kap.scrollTop=yer}
-let kotalar={},planUye=[],ekipIz;
+let kotalar={},planUye=[],planKontrol='',ekipIz;
 const yuzde=p=>`${p.ad}: %${p.kalan} kaldı`,yeni=p=>{if(!p.saat)return 'yenilenme bilinmiyor';const d=new Date(p.saat*1000),s=d.toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
   return d.toDateString()===new Date().toDateString()?`${s} yenilenir`:`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')} ${s} yenilenir`};
 function kotaCiz(k){
@@ -651,7 +684,7 @@ function kotaCiz(k){
     e.hidden=!!ilk&&JSON.stringify(v)===JSON.stringify(k[ilk]);  // Grubun hakkı başlıkta yazıyor; yalnızca ayrı sınırı olan modelde yinelenir.
     e.replaceChildren(...v?.length?v.map(p=>el('small',{className:'kota'+(p.az?' az':''),title:`${yuzde(p)}, ${yeni(p)}`,textContent:`${p.ad}: %${p.kalan} ↻ ${p.saat?yeni(p).replace(' yenilenir',''):'bilinmiyor'}`})):[el('small',{textContent:v?'Kalan hak bilinmiyor':'Kalan hakka bakılıyor'})])}
   const u=$('kotaUyari');if(!u)return;
-  const uyeler=ekip.filter(x=>x.ad===$('sef').value||planUye.includes(x.ad)),kim=[...new Set(uyeler.map(x=>x.hak))].filter(a=>a in k),isim=a=>uyeler.filter(x=>x.hak===a).map(x=>x.isim).join(', '),biten={};
+  const uyeler=ekip.filter(x=>x.ad===$('sef').value||x.ad===planKontrol||planUye.includes(x.ad)),kim=[...new Set(uyeler.map(x=>x.hak))].filter(a=>a in k),isim=a=>uyeler.filter(x=>x.hak===a).map(x=>x.isim).join(', '),biten={};
   for(const a of kim)for(const p of k[a]||[])if(p.az)(biten[`hakkı ${p.kalan?'azaldı':'bitti'}. ${yuzde(p)}, ${yeni(p)}.`]??=[]).push(isim(a));  // Aynı haktan yiyenler tek cümlede.
   const az=Object.entries(biten).map(([ne,adlar])=>`${adlar.join(', ')} ${ne}`),yok=kim.filter(a=>k[a]&&!k[a].length).map(isim),
     m=[...az,az.length?'İş yarıda kalabilir.':'',yok.length?`Kalan hak bilinmiyor: ${yok.join(', ')}.`:''].filter(Boolean).join(' ');
@@ -666,7 +699,7 @@ function ekipKoy(v){  // Açılışta ve Ayarlar'da üye açılıp kapanınca b�
   s.replaceChildren(...secenekler(u=>'Şef: '+u.isim.replace('Claude ','')));
   if(ekip.some(u=>u.ad===onceki))s.value=onceki;
   eforKoy($('sefEfor'),s.value);eforlar();
-  ekipCiz();eklentiCiz(v.eklentiler);if(!acik)bosEkran();ayarCiz(v);okunanCiz()}
+  ekipCiz();eklentiCiz(v.eklentiler);if(!acik)bosEkran();ayarCiz(v);rolKoy()}
 const bildirimVar=isSecureContext&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,
   bildirimAcik=()=>bildirimVar&&!!localStorage.bildirim&&Notification.permission==='granted';
 function bildirimNotu(){
@@ -717,7 +750,7 @@ $('yaz').onsubmit=async e=>{e.preventDefault();
   const metin=$('metin').value.trim(),foto=fotolar.map(v=>v.split(',')[1]);if(hazirlanan)return uyar('Fotoğraf hazırlanıyor, bir saniye.');if(!metin&&!foto.length||bekliyor)return;
   const nereden=acik;let v;bekliyor=true;$('gonder').disabled=true;
   sefSoyle(metin);
-  try{v=await api('gonder',{sohbet:acik,metin,kip,sef:$('sef').value,foto,klasor:acik?undefined:yeniKlasor||undefined,oku:okunan?.no})}
+  try{v=await api('gonder',{sohbet:acik,metin,kip,sef:$('sef').value,roller:kip==='is'?roller:undefined,foto,klasor:acik?undefined:yeniKlasor||undefined,oku:okunan?.no})}
   catch(h){uyar(h.message)}finally{bekliyor=false}
   if(acik!==nereden){if(v)delete taslak[nereden];return yenile()}  // Gönderirken başka sohbete geçildi; oradaki taslağa dokunma.
   if(v){$('metin').value='';fotolar=[];fotoCiz();oneri=[];oneriCiz();boyla();if(acik!==v.sohbet){delete taslak[acik];yeniKlasor=null;acik=v.sohbet;gorulen=0;sonPlan=undefined;$('akis').replaceChildren()}}
@@ -742,7 +775,7 @@ $('yeni').onclick=()=>{ac(null);if(!dokunma)$('metin').focus()};
 $('solAc').onclick=()=>panel('sol');$('sagAc').onclick=()=>panel('sag');$('ara').oninput=araBak;$('akis').addEventListener('scroll',asagiBak,{passive:true});$('asagi').onclick=()=>$('akis').scrollTo({top:$('akis').scrollHeight,behavior:'smooth'});$('perde').onclick=()=>cekmece();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cekmece();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&$('kapi').hidden&&!$('telPencere').open){e.preventDefault();if(!$('sol').offsetWidth||getComputedStyle($('sol')).visibility==='hidden')panel('sol');$('ara').focus();$('ara').select()}});
 $('ekip').addEventListener('scroll',kartKapat);$('kart').onclick=kartKapat;
-$('klasor').onclick=klasorAc;$('okuAc').onclick=okuAc;$('okuKapat').onclick=()=>$('okuPencere').close();$('sef').onchange=()=>{localStorage.sef=$('sef').value;eforKoy($('sefEfor'),$('sef').value);okunanCiz()};$('klasorKapat').onclick=()=>$('klasorPencere').close();$('fotoPencere').onclick=()=>$('fotoPencere').close();
+$('klasor').onclick=klasorAc;$('okuAc').onclick=okuAc;$('okuKapat').onclick=()=>$('okuPencere').close();$('rolAc').onclick=()=>{rolPencereCiz();$('rolPencere').showModal()};$('rolKapat').onclick=()=>$('rolPencere').close();$('rolSil').onclick=()=>{rolKoy({});$('rolPencere').close()};$('sef').onchange=()=>{localStorage.sef=$('sef').value;eforKoy($('sefEfor'),$('sef').value);okunanCiz()};$('klasorKapat').onclick=()=>$('klasorPencere').close();$('fotoPencere').onclick=()=>$('fotoPencere').close();
 $('fotoAc').onclick=()=>$('dosya').click();$('dosya').onchange=()=>{fotoEkle([...$('dosya').files]);$('dosya').value=''};
 const resimler=v=>[...v.files].filter(d=>d.type.startsWith('image/')),dosyali=e=>e.dataTransfer?.types.includes('Files');
 $('metin').onpaste=e=>{const f=resimler(e.clipboardData);if(f.length&&!e.clipboardData.getData('text')){e.preventDefault();fotoEkle(f)}};

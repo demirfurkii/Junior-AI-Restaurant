@@ -41,6 +41,12 @@ bilgisayarında en çok 20 saniye çalışır, sorduğu soruların cevabını ö
    **Efor** o üyenin ne kadar düşüneceğidir. Yerel model testi geçiremezse işi baş şef devralır.
 3. Onaylayınca dosyalar sırayla yazılır, sonunda şef ne değiştiğini anlatır.
 
+**Aşamalar:** İş yap kipinde yazı kutusunun üstündeki satırdan şefin işini paylaştırırsın: araştırma, planlama, promptlar (görevlerin uzun tarifi
+ve testleri), son kontrol. Örnek: araştırma ve planlama Gemini'de, promptlar Claude'da. Seçmediğin aşamayı baş şef yapar, takılan görevi de yine o
+devralır. Araştırma ayrılırsa bulunanlar plandan önce ayrı mesaj olarak gelir; bekleyen planı düzeltirken yeniden araştırılmaz. Ayırdığın her aşama ayrı bir
+sorudur: plan daha geç gelir, o üyenin kotasından gider. Yerel modeller araştıramaz, interneti yoktur. Seçim o cihazda saklanır ve değiştirene
+kadar her işte geçerlidir. Son kontrolü plan kartından da değiştirebilirsin.
+
 Ekip var olan dosyaları da değiştirir. Claude, GPT ve Google modelleri büyük dosyada yalnızca gereken satırları
 değiştirir. Google'a tek seferde en çok 800 bin, GPT'ye 600 bin karakter gider; yarım milyon karakterlik dosyada bir görev 7-8 dakika sürer.
 Yerel modeller dosyanın tamamını yazdığı için görev ve dosyaları birlikte 14 bin karakteri geçen iş baş şefe kalır.
