@@ -1,0 +1,16 @@
+.junior/
+__pycache__/
+.claude/settings.local.json
+restoran/salon.json
+restoran/ayar.json
+restoran/modeller.json
+restoran/sohbetler/
+restoran/isler/
+restoran/harita/
+restoran/*.db
+restoran/*.yeni
+kurulum.log
+kurulum.lnk
+
+paket/*.zip
+paket/surum.txt
