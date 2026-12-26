@@ -37,7 +37,8 @@ class Salon(unittest.TestCase):
                                  (u, "ISLER", self.k / "isler"), (u, "ev_adresi", lambda: "127.0.0.2"), (u, "DIS_KAPI", 0),
                                  (r, "AYAR_DOSYASI", self.k / "ayar.json"), (s, "kurulu_olanlar", lambda: set(s.EKIP)),
                                  (u, "acilis", mock.Mock(return_value=False)), (u.kota, "oku", lambda kaynak: {}),
-                                 (s, "MODELLER", self.k / "modeller.json"), (s, "ek_modeller", lambda tur: {})):
+                                 (s, "MODELLER", self.k / "modeller.json"), (s, "ek_modeller", lambda tur: {}),
+                                 (u.Restoran, "agi_izle", lambda _: None)):  # Test bitince de sürer, gerçek ağda kapı açardı.
             y = mock.patch.object(nesne, ad, deger)
             y.start()
             self.addCleanup(y.stop)
@@ -67,6 +68,17 @@ class Salon(unittest.TestCase):
             os.utime(sayfa, (1, 1))
             self.assertNotEqual(self.iste("durum", {}, self.pc)[1]["sayfa"], iz)
         self.assertGreater(self.iste("ekip", {}, self.pc)[1]["surum"]["no"], 0)
+
+    def test_giris_dosyasi_okundugu_yere_yazilir(self):
+        """Test bittikten sonra yazan arka plan işi, kurulumda koşan testlerle telefonların girişini silmişti."""
+        with mock.patch.object(u, "ANAHTARLAR", self.k / "gercek.json"):
+            self.r.kapici.sakla()
+        self.assertFalse((self.k / "gercek.json").exists())
+
+    def test_kurulumdan_kalan_test_sifresi_silinir(self):
+        for sifre, kalir in (("deneme sifresi 1", False), ("deneme sifresi 12", False), ("kendi sifrem 123", True)):
+            self.r.kapici.sifre_koy(sifre)
+            self.assertEqual(["sifre" in u.Kapici().v for _ in "ab"], [kalir] * 2, sifre)
 
     def test_dil_secilir(self):
         self.addCleanup(u.dil.sec, u.dil.KOD)
@@ -1000,6 +1012,13 @@ class Karekod(unittest.TestCase):
 
 
 class Pencere(unittest.TestCase):
+    def setUp(self):
+        g = tempfile.TemporaryDirectory()
+        self.addCleanup(g.cleanup)
+        y = mock.patch.object(r, "AYAR_DOSYASI", Path(g.name) / "ayar.json")  # main() dili yazar.
+        y.start()
+        self.addCleanup(y.stop)
+
     def test_restoran_pencere_kapanana_dek_acik_kalir(self):
         saat, rst = [0], mock.MagicMock()
         rst.mutfak.durum = {}

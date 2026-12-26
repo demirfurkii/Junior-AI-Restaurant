@@ -600,16 +600,22 @@ class Kapici:
     """Kim girebilir: PC anahtarı ve eşleşmiş telefon anahtarı ayrıdır."""
 
     def __init__(self):
+        self.yol = ANAHTARLAR  # Hep okunduğu yere yazılır; biten bir testin arka plan işi gerçek girişi ezmesin.
         with contextlib.suppress(FileNotFoundError, ValueError):  # Kilitli dosyayı yok sanıp şifreyi sıfırlama.
-            self.v = json.loads(r.israrla(ANAHTARLAR.read_text, "utf-8"))
+            self.v = json.loads(r.israrla(self.yol.read_text, "utf-8"))
         if not isinstance(getattr(self, "v", None), dict) or not {"pc", "telefon", "acik"} <= set(self.v):
             self.v = {"pc": secrets.token_urlsafe(32), "telefon": secrets.token_urlsafe(32), "acik": False}
+            self.sakla()
+        k = self.v.get("sifre")
+        # 1-3. sürümlerin kurulumu, testlerin herkesin okuyabildiği şifresini burada bırakabiliyordu.
+        if k and any(self.ozet(t, k["tuz"]) == k["ozet"] for t in ("deneme sifresi 1", "deneme sifresi 12")):
+            del self.v["sifre"]
             self.sakla()
         self.kilit, self.hata, self.bekle, self.kapi_bitis = threading.Lock(), 0, 0, 0
         self.kare, self.simge, self.giren = ("", 0), {}, 0  # Tek seferlik kodlar yalnızca bellekte durur: (kod, bitiş), {kod: bitiş}.
 
     def sakla(self):
-        r.yaz(ANAHTARLAR, self.v)
+        r.yaz(self.yol, self.v)
 
     def kim(self, anahtar, yerelden):
         for ad in ("pc", "telefon"):
