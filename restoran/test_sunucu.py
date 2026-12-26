@@ -50,7 +50,8 @@ class Salon(unittest.TestCase):
         host = f"{'127.0.0.2' if ev else '127.0.0.1'}:{self.r.kapi}"
         b = http.client.HTTPConnection(host, timeout=5)
         h = {"Origin": "http://" + host, "Content-Type": "application/json", "Cookie": f"salon={anahtar or ''}", **baslik}
-        b.request("POST", "/api/" + komut, json.dumps(veri or {}), h)
+        # Boyu bozuk istekte gövde yollanmaz: sunucu onu okuyamadan kapatır, cevap bazen yolda kaybolurdu.
+        b.request("POST", "/api/" + komut, None if "Content-Length" in baslik else json.dumps(veri or {}), h)
         y = b.getresponse()
         sonuc = y.status, json.loads(y.read()), y.getheader("Set-Cookie")
         b.close()

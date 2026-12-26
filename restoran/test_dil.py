@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 import dil
 import restoran as r
@@ -19,6 +20,7 @@ for akis in (sys.stdout, sys.stderr):
 
 KODLAR = [p for p in (*dil.BURASI.glob("*.py"), dil.BURASI.parent / "chefs.py", dil.BURASI.parent / "advisors.py") if not p.name.startswith("test_")]
 SAYFA = sunucu.SAYFA.read_text(encoding="utf-8")
+KURUCU, PENCERE = ((dil.BURASI / ad).read_text(encoding="utf-8") for ad in ("install.ps1", "install.xaml"))
 
 
 def sayfada(metin):
@@ -29,7 +31,8 @@ def sayfada(metin):
 
 def kod_metinleri():
     """(tr ile çevrilenler, yalnızca Türkçesi olanlar, koddaki bütün metinler)"""
-    genel, dar, hepsi = set(re.findall(r"\{\{(.+?)\}\}", SAYFA)), set(), set()
+    genel, dar, hepsi = set(re.findall(r"\{\{(.+?)\}\}", SAYFA + PENCERE)), set(), set()
+    genel |= {m.replace("''", "'") for m in re.findall(r"\bL '((?:[^']|'')+)'", KURUCU)}
     for yol in KODLAR:
         for d in ast.walk(ast.parse(yol.read_text(encoding="utf-8"))):
             if isinstance(d, ast.Constant) and isinstance(d.value, str):
@@ -86,6 +89,12 @@ class Diller(unittest.TestCase):
                 self.assertNotRegex(s, r"\{\{|__(NONCE|SAYFA|DIL|YON|SOZLUK)__")
                 self.assertIn(f'<html lang="{kod}" dir="{"rtl" if kod == "ar" else "ltr"}"', s)
 
+    def test_kurulum_penceresi(self):
+        """Pencere ancak kurulumda çizilir; betikte adı geçen parça tasarımda yoksa bu en erken burada görülür."""
+        ElementTree.fromstring(PENCERE)
+        self.assertEqual(set(re.findall(r"\$ui\.([A-Z]\w+)", KURUCU)) - set(re.findall(r'x:Name="(\w+)"', PENCERE)), set())
+        self.assertTrue(KURUCU.isascii(), "Windows PowerShell BOM'suz dosyada yalnızca ASCII'yi doğru okur")
+
     def test_hangi_dilde_acilir(self):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(dil, "BURASI", Path(t)):
             self.assertEqual(dil.kayitli(), "en")  # Yeni kopya.
@@ -111,6 +120,7 @@ class Diller(unittest.TestCase):
         """İngilizce yönergede Türkçe alan adı gören küçük yerel model, İngilizce isteğe Türkçe cevap veriyordu."""
         turkce = {"ozet": "t", "isler": [{"kime": "gemma", "dosya": "a.txt", "kisa": "k", "gorev": "x", "ek": ["b.txt"]}]}
         self.assertFalse([m[0] for k in dil.sozluk("tr") for m in re.finditer(r'"(%s)"' % "|".join(s.ALANLAR), k)])
+        dil.sec("tr")
         self.assertEqual(json.loads(s.json_yaz(turkce)), turkce)
         dil.sec("de")
         ingilizce = s.json_yaz(turkce)

@@ -39,6 +39,9 @@ dark look. Each device keeps its own.
 
 ## Work
 
+In the message box, switch from **Chat** to **Work**. The switch stays the way you leave it: every chat keeps its own
+choice, and a new chat starts with the last one you used.
+
 1. Choose the project with the folder button at the top. If you don't, a new empty folder is made for the chat.
 2. Write what you want. The head chef reads the project, splits the job and writes the tests. Nothing runs before you
    approve. If you don't like something, write it in Work mode and the plan is corrected. You can also hand out the work
@@ -215,6 +218,7 @@ worker.
 | `karekod.py` | the QR code |
 | `yedek.py` | Drive copy and backup |
 | `guncelle.py` | updates |
+| `install.ps1`, `install.xaml` | the setup window |
 | `..\chefs.py`, `..\advisors.py` | connections to Codex and Antigravity |
 
 Settings are in `ayar.json`, sign-in keys in `salon.json`, chats and photos in `sohbetler`, and the history in

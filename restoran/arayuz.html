@@ -539,7 +539,7 @@ function planKarti(plan){
   k.append(el('label',{className:'yapan hepsi son'},tr('Final check'),kn),el('p',{id:'kotaUyari',role:'status',hidden:true}),el('div',{className:'dugmeler'},o,v));return k}
 async function dene(is_,dugme){if(dugme)dugme.disabled=true;try{await is_();await yenile()}catch(h){uyar(h.message)}finally{if(dugme)dugme.disabled=false}}
 let uyariBitis=0;function uyar(m){if(m){$('durum').textContent=m;uyariBitis=Date.now()+6000}}
-function ac(no){taslak[acik]=[$('metin').value,fotolar,okunan];acik=no;gorulen=0;sonPlan=undefined;yeniKlasor=null;[$('metin').value,fotolar,okunan]=taslak[no]||['',[],null];fotoCiz();boyla();$('akis').replaceChildren();if(!no)bosEkran();cekmece();return yenile()}
+function ac(no){taslak[acik]=[$('metin').value,fotolar,okunan];acik=no;gorulen=0;sonPlan=undefined;yeniKlasor=null;[$('metin').value,fotolar,okunan]=taslak[no]||['',[],null];fotoCiz();kipKoy();boyla();$('akis').replaceChildren();if(!no)bosEkran();cekmece();return yenile()}
 let sira=0;
 function gun(z){const b=new Date();b.setHours(0,0,0,0);const f=(b/1000-z)/86400;return f<=0?tr('Today'):f<=1?tr('Yesterday'):f<=7?tr('Last 7 days'):tr('Older')}
 let sohbetler=[],arsivAcik=false,bulunan={},araSaat;
@@ -612,7 +612,9 @@ async function klasorAc(){
       if((klasorum||'').replaceAll('/','\\')===(yol||''))b.setAttribute('aria-current','true');b.onclick=()=>sec(yol);return b}));
     $('klasorPencere').showModal()}catch(h){uyar(h.message)}}
 function asagiBak(){const a=$('akis');$('asagi').hidden=a.scrollHeight-a.scrollTop-a.clientHeight<300}
-function kipSec(k){kip=k;document.querySelectorAll('[data-kip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kip===k));$('metin').placeholder=k==='is'?tr("What should be done? You'll see the plan first"):tr('Write to the kitchen, @ to pick someone');okunanCiz()}
+const kipler=(()=>{try{return JSON.parse(localStorage.kipler)||{}}catch{return{}}})();  // Sohbet no: kip. '' en son seçilendir, yeni sohbet onunla başlar.
+function kipSec(k,no=acik){kipKoy(k);kipler[no||'']=kipler['']=k;try{localStorage.kipler=JSON.stringify(kipler)}catch{}}
+function kipKoy(k=kipler[acik||'']||kipler['']||'sohbet'){kip=k;document.querySelectorAll('[data-kip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kip===k));$('metin').placeholder=k==='is'?tr("What should be done? You'll see the plan first"):tr('Write to the kitchen, @ to pick someone');okunanCiz()}
 function boyla(){const m=$('metin');m.style.height='auto';m.style.height=Math.min(m.scrollHeight,220)+'px';okunanCiz();gonderCiz()}
 let suruyor=false,duruyor=false,siraImza='';
 function gonderCiz(){  // İş sürerken yazı yoksa düğme durdurur, yazı varsa mesajı sıraya koyar.
@@ -768,7 +770,7 @@ $('yaz').onsubmit=async e=>{e.preventDefault();
   try{v=await api('gonder',{sohbet:acik,metin,kip,sef:$('sef').value,roller:kip==='is'?roller:undefined,foto,klasor:acik?undefined:yeniKlasor||undefined,oku:okunan?.no})}
   catch(h){uyar(h.message)}finally{bekliyor=false}
   if(acik!==nereden){if(v)delete taslak[nereden];return yenile()}  // Gönderirken başka sohbete geçildi; oradaki taslağa dokunma.
-  if(v){$('metin').value='';fotolar=[];fotoCiz();oneri=[];oneriCiz();boyla();if(acik!==v.sohbet){delete taslak[acik];yeniKlasor=null;acik=v.sohbet;gorulen=0;sonPlan=undefined;$('akis').replaceChildren()}}
+  if(v){$('metin').value='';fotolar=[];fotoCiz();oneri=[];oneriCiz();boyla();if(acik!==v.sohbet){delete taslak[acik];yeniKlasor=null;acik=v.sohbet;kipSec(kip);gorulen=0;sonPlan=undefined;$('akis').replaceChildren()}}
   await yenile();$('akis').scrollTo({top:$('akis').scrollHeight})};
 let oneri=[],secili=0;
 function anmaBak(){const m=$('metin'),e=m.value.slice(0,m.selectionStart).match(/(?:^|\s)@(\w*)$/),q=e&&e[1].toLowerCase();
@@ -863,7 +865,7 @@ async function basla(){
     if(h)history.replaceState(null,'','/');
     v=await api('ekip')}
   catch(h){uyar(h.message);if(h.kopuk)setTimeout(basla,4000);return}
-  ekipKoy(v);boyla();const s=new URLSearchParams(location.search).get('s');if(s){history.replaceState(null,'','/');ac(s)}else await yenile();
+  ekipKoy(v);kipKoy();boyla();const s=new URLSearchParams(location.search).get('s');if(s){history.replaceState(null,'','/');ac(s)}else await yenile();
   if(bildirimAcik())bildirimKur().catch(()=>{});
   if(bildirimVar)navigator.serviceWorker.onmessage=e=>{const s=new URL(e.data).searchParams.get('s');if(s)ac(s)};
   if(pc){$('marka').title=tr('Rename');if(!v.ad)adSor()}

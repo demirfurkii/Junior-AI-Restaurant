@@ -53,4 +53,4 @@ def cevap():
     return f"in the language the user writes in (if unclear, {DILLER[KOD][0]})"
 
 
-sec(os.environ.get("RESTORAN_DIL") or kayitli())  # Kurucunun penceresi her yazıyı gösteremeyebilir, İngilizce veya Türkçe ister.
+sec(os.environ.get("RESTORAN_DIL") or kayitli())  # Kurucu, seçilen dili ayara yazılmadan önce böyle bildirir.

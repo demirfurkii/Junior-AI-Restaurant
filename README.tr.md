@@ -53,17 +53,20 @@ Gerisini kurucu getirir.
 1. [Son sürümü
    indir](https://github.com/demirfurkii/Junior-AI-Restaurant/releases/latest/download/Junior-AI-Restaurant.zip), bir
    klasöre çıkar (sağ tık → **Tümünü ayıkla**).
-2. Çıkan klasördeki **Install.cmd** dosyasına çift tıkla. Önce uygulamanın dilini sorar; Türkçe için `2` yaz. Sonra
-   [sohbetlerinin nerede saklanacağını](#sohbetler-nerede-saklanır) sorar ve ne ineceğini gösterir. İstediğin
-   seçmelilerin numarasını yaz, **Enter**'a bas.
-3. Açılan sayfada Claude hesabına gir. Google Drive, GPT, Antigravity veya telefonu seçtiysen onların giriş sayfaları da
+2. Çıkan klasördeki **Install.cmd** dosyasına çift tıkla. Ekibini ve [sohbetlerinin nerede
+   saklanacağını](#sohbetler-nerede-saklanır) seç, **Kur**'a bas.
+3. Açılan sayfada Claude hesabına gir. GPT, Gemini, Google Drive veya telefonu seçtiysen onların giriş sayfaları da
    sırayla açılır.
 
-Sonra restoran kendisi açılır ve ona isim vermeni ister. Yerel modeller bu sırada inmeye devam eder; kurulum penceresini
-`BİTTİ` yazana kadar kapatma. Yarıda kalırsa Install.cmd'yi yeniden aç, kaldığı yerden sürer.
+![Kurulum penceresi: solda seçimler, sağda adımlar ve inen boyut](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/setup.png)
+
+Restoran kullanılabilir olunca kendisi açılır ve ona isim vermeni ister. Yerel modeller o sırada hâlâ iniyor olabilir;
+kurulum penceresini "Restoranın hazır" yazana kadar kapatma. Yarıda kalırsa Install.cmd'yi yeniden aç, kaldığı yerden
+sürer.
 
 Kurucu, kod imza sertifikası olmayan bir betiktir; bu yüzden Windows uyarabilir. **Çalıştır**'a, "bilgisayarınızı
-korudu" yazıyorsa **Ek bilgi → Yine de çalıştır**'a bas. İstersen önce [install.ps1](install.ps1) dosyasını oku.
+korudu" yazıyorsa **Ek bilgi → Yine de çalıştır**'a bas. İstersen önce [install.ps1](restoran/install.ps1) dosyasını
+oku.
 
 ### Yapay zekâna da kurdurabilirsin
 
@@ -92,8 +95,8 @@ English, Türkçe, Deutsch, Français, Español, Português (Brasil), Italiano, 
 
 ![Almanca başlangıç sayfası, Japonca bir plan ve Arapça başlangıç sayfası](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/languages.png)
 
-Dili kurulum sorar; sonra istediğin zaman **Ayarlar → Dil**'den değiştirirsin. Ekip, hangi dilde yazarsan o dilde cevap
-verir. Kurulum penceresi yalnızca İngilizce ve Türkçedir.
+Kurulum, Windows'unun dilinde açılır; o dil listede yoksa İngilizce açılır. Dili oradan veya sonra **Ayarlar → Dil**'den
+değiştirirsin. Ekip, hangi dilde yazarsan o dilde cevap verir.
 
 Türkçe dışındaki çevirileri makine yaptı, anadili o olan kimse kontrol etmedi. Kendi dilinde yanlış bir şey görürsen
 bildir veya düzelt: her dil [`restoran/diller`](restoran/diller) içinde bir dosyadır. Yeni dil eklemek için o
@@ -182,7 +185,7 @@ klasörünü sil. Programları Windows'un Uygulamalar ayarından kaldırırsın.
 
 | Belirti | Yapılacak |
 |---|---|
-| Kurulum `DURDU` yazdı | Yanındaki nedeni gider, Install.cmd'yi yeniden aç. |
+| "Kurulum durdu" | Altında yazan nedeni gider, **Yeniden dene**'ye bas. |
 | "winget yok" | Microsoft Store'dan **Uygulama Yükleyicisi**'ni kur veya güncelle, yeniden dene. |
 | "Claude oturumu kapalı" veya "abonelikle değil" | Install.cmd'yi yeniden aç, abonelik hesabınla gir. Console (API) hesabı ücret çıkmasın diye kabul edilmez. |
 | Sol altta "Drive sorunu" | Google Drive uygulamasını aç, hesabına gir. Restoran bu arada çalışır, Drive gelince eksikleri yazar. |

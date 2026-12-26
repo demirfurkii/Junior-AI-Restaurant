@@ -53,17 +53,19 @@ The installer brings everything else.
 1. [Download the latest
    version](https://github.com/demirfurkii/Junior-AI-Restaurant/releases/latest/download/Junior-AI-Restaurant.zip) and
    extract it (right-click → **Extract All**).
-2. Double-click **Install.cmd** in the extracted folder. It asks for the language of the app and [where your chats
-   should be kept](#where-your-chats-are-kept), then shows what will be downloaded. Type the numbers of the optional
-   items you want and press **Enter**.
-3. Sign in to your Claude account on the page that opens. If you chose Google Drive, GPT, Antigravity or the phone,
-   their sign-in pages follow.
+2. Double-click **Install.cmd** in the extracted folder. Choose your team and [where your chats should be
+   kept](#where-your-chats-are-kept), then click **Install**.
+3. Sign in to your Claude account on the page that opens. If you chose GPT, Gemini, Google Drive or the phone, their
+   sign-in pages follow.
 
-The restaurant then opens and asks you to give it a name. Local models may still be downloading, so keep the setup
-window open until it says `DONE`. If setup is interrupted, run Install.cmd again and it continues where it stopped.
+![The setup window: the choices on the left, the steps with the downloaded size on the right](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/setup.png)
+
+The restaurant opens as soon as it can be used and asks you to give it a name. Local models may still be downloading, so
+keep the setup window open until it says "Your restaurant is ready". If setup is interrupted, run Install.cmd again and
+it continues where it stopped.
 
 The installer is a script without a code-signing certificate, so Windows may warn you. Choose **Run**, or **More info →
-Run anyway** if it says "Windows protected your PC". You can read [install.ps1](install.ps1) first.
+Run anyway** if it says "Windows protected your PC". You can read [install.ps1](restoran/install.ps1) first.
 
 ### Let your AI install it
 
@@ -92,8 +94,8 @@ English, Türkçe, Deutsch, Français, Español, Português (Brasil), Italiano, 
 
 ![The start page in German, a plan in Japanese and the start page in Arabic](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/languages.png)
 
-Setup asks for the language, and you can change it at any time in **Settings → Language**. The team answers in the
-language you write in. The setup window itself is in English or Turkish.
+Setup starts in the language of your Windows, or in English if yours isn't on this list. You can change it there, or at
+any time in **Settings → Language**. The team answers in the language you write in.
 
 All translations except Turkish are machine-made and have not been checked by native speakers. If something reads wrong
 in your language, please open an issue or correct it: each language is one file in [`restoran/diller`](restoran/diller).
@@ -190,7 +192,7 @@ programs you no longer need in Windows Settings → Apps.
 
 | What you see | What to do |
 |---|---|
-| Setup says `STOPPED` | Fix the reason shown next to it and run Install.cmd again. |
+| "Setup stopped" | Fix the reason shown below it and click **Try again**. |
 | "winget is missing" | Install or update **App Installer** from the Microsoft Store and try again. |
 | "Claude is signed out" or "not with a subscription" | Run Install.cmd again and sign in with your subscription account. Console (API) accounts are refused so that you are not charged. |
 | "Drive problem" at the bottom left | Open the Google Drive app and sign in. The restaurant keeps working and catches up when Drive is back. |
@@ -243,13 +245,13 @@ following the terms of those services.
 
 *This section is for the AI that performs the installation.*
 
-`install.ps1` does the whole installation. Don't install the programs one by one and don't change the code. Run the
-commands in this folder, in Windows PowerShell.
+`restoran\install.ps1` does the whole installation. Don't install the programs one by one and don't change the code. Run
+the commands in this folder, in Windows PowerShell.
 
 **1. List.** This changes nothing. It prints what will be downloaded and the switch for each choice:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -List
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restoran\install.ps1 -List
 ```
 
 **2. Ask once.** Show the user the list and ask everything in one message. Do they approve these downloads and accept
@@ -262,21 +264,22 @@ anything before they approve.
 Add only the others they asked for: `-Phone`, `-GPT`, `-Antigravity`, `-NoLocal` (no local models).
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Yes -Language en -Chats Disk
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restoran\install.ps1 -Yes -Language en -Chats Disk
 ```
 
 Setup continues in its own window and this command returns at once. Tell the user to sign in on the pages that open. The
 installer waits up to 15 minutes for each one.
 
-**4. Watch.** Read the log from time to time until its last line starts with `DONE` or `STOPPED`. In Turkish these are
-`BİTTİ` and `DURDU`.
+**4. Watch.** Read the log from time to time until its last line starts with `DONE` or `STOPPED`. The reasons in it are
+written in the language you passed.
 
 ```powershell
 Get-Content "$env:USERPROFILE\Junior-AI-Restaurant\install.log" -Encoding UTF8 -Tail 15
 ```
 
-If it stopped, fix the reason it gives and repeat step 3; whatever is already installed is skipped. Lines with `SKIPPED`
-(`ATLANDI`) are optional parts, and the restaurant works without them.
+If it stopped, fix the reason it gives and ask the user to click **Try again** in the setup window. If that window is
+closed, repeat step 3. Whatever is already installed is skipped. Lines with `SKIPPED` are optional parts, and the
+restaurant works without them.
 
 **5. Report.** Say which members are ready, which are off and why, and whether the tests passed. Ask the user to name
 the restaurant in its window and write `Hello`. If they want to use the phone, go through [Phone](#phone) with them. The

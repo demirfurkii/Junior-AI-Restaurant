@@ -36,6 +36,9 @@ cihazda ayrı saklanır.
 
 ## İş yap
 
+Yazı kutusunda **Sohbet** yerine **İş yap**'ı seç. Seçim bıraktığın gibi kalır: her sohbet kendi seçimini hatırlar, yeni
+sohbet en son kullandığınla açılır.
+
 1. Üstteki klasör düğmesinden projeyi seç. Seçmezsen sohbete yeni, boş bir klasör açılır.
 2. Ne istediğini yaz. Baş şef projeyi okur, işi böler, testleri yazar. Onaylamadan hiçbir şey çalışmaz. Beğenmediğin
    yeri İş yap kipinde yazarsan planı düzeltir. `@qwen4 menu.py, @sonnet hesap.py` ile işi kendin de dağıtırsın. Her
@@ -198,6 +201,7 @@ Komutların İngilizceleri de çalışır (`do`, `resume`, `report`, `check`, `l
 | `karekod.py` | karekod |
 | `yedek.py` | Drive kopyası ve yedeği |
 | `guncelle.py` | yeni sürüm |
+| `install.ps1`, `install.xaml` | kurulum penceresi |
 | `..\chefs.py`, `..\advisors.py` | Codex ve Antigravity bağlantısı |
 
 Ayarlar `ayar.json`, giriş anahtarları `salon.json`, sohbet ve fotoğraflar `sohbetler`, geçmiş `restoran.db` içindedir.
