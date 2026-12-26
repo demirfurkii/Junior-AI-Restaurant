@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} kwam met lege handen terug van het onderzoek.",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} is niet geïnstalleerd op deze computer of staat uit in Instellingen.",
  "The chef's plan could not be read ({0}). Try again.": "Het plan van de chef kon niet worden gelezen ({0}). Probeer het opnieuw.",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "De vastgelopen taak ({0}) is in het plan verbeterd. Open hem daar om te zien wat er wordt uitgevoerd en klik dan op ‘Verdergaan’.",
  "{0} takes questions of at most {1} characters.": "{0} neemt vragen aan van hoogstens {1} tekens.",
  "not installed on this computer, or turned off in Settings.": "is niet geïnstalleerd op deze computer, of staat uit in Instellingen.",
  " Turned it off, you can turn it on in Settings.": " Uitgezet; je kunt het weer aanzetten in Instellingen.",

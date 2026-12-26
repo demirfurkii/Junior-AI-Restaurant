@@ -72,7 +72,8 @@ the head chef does it.
 - Each file is first copied to `<project>\.restoran\yedek\<date>`. If the test fails, the file goes back at once.
 - **Undo** puts all files of the round back and leaves alone what you changed by hand afterwards. Nothing is deleted.
 - If a task fails, the round stops there and the remaining tasks wait for **Continue**. The same happens if the
-  restaurant closes while working.
+  restaurant closes while working. If the task's own test turns out to be wrong, the chef corrects it in the plan (a
+  local chef doesn't); open the task there to see it before you continue.
 - If a Google or GPT model can't do a task, the head chef takes over. If a local model fails twice, the chef first gives
   it instructions and, if that doesn't help, writes the file itself.
 - Files whose names start with a dot, and files outside the project, are never written. `.env`, key files (`*.key`,

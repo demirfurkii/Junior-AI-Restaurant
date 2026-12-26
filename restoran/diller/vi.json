@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} tìm hiểu xong mà không có kết quả nào.",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} chưa được cài trên máy tính này hoặc đang tắt trong Cài đặt.",
  "The chef's plan could not be read ({0}). Try again.": "Không đọc được kế hoạch của bếp trưởng ({0}). Hãy thử lại.",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "Nhiệm vụ bị kẹt ({0}) đã được sửa trong kế hoạch. Mở nó ở đó để xem điều gì sẽ chạy, rồi bấm “Tiếp tục”.",
  "{0} takes questions of at most {1} characters.": "{0} nhận câu hỏi dài tối đa {1} ký tự.",
  "not installed on this computer, or turned off in Settings.": "chưa được cài trên máy tính này, hoặc đang tắt trong Cài đặt.",
  " Turned it off, you can turn it on in Settings.": " Đã tắt; bạn có thể bật lại trong Cài đặt.",

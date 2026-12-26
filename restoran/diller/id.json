@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} kembali dari riset dengan tangan kosong.",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} belum terpasang di komputer ini atau dimatikan di Pengaturan.",
  "The chef's plan could not be read ({0}). Try again.": "Rencana koki tidak bisa dibaca ({0}). Coba lagi.",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "Tugas yang macet ({0}) sudah diperbaiki di rencana. Buka di sana untuk melihat apa yang akan dijalankan, lalu tekan “Lanjutkan”.",
  "{0} takes questions of at most {1} characters.": "{0} menerima pertanyaan paling panjang {1} karakter.",
  "not installed on this computer, or turned off in Settings.": "belum terpasang di komputer ini, atau dimatikan di Pengaturan.",
  " Turned it off, you can turn it on in Settings.": " Dimatikan; kamu bisa menyalakannya di Pengaturan.",

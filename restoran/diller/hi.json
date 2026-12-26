@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} खोज से खाली हाथ लौटा।",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} इस कंप्यूटर पर इंस्टॉल नहीं है या सेटिंग में बंद है।",
  "The chef's plan could not be read ({0}). Try again.": "शेफ़ की योजना पढ़ी नहीं जा सकी ({0})। फिर से कोशिश करें।",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "अटका हुआ टास्क ({0}) योजना में ठीक कर दिया गया है। क्या चलेगा, यह देखने के लिए उसे वहीं खोलें, फिर “जारी रखें” दबाएँ।",
  "{0} takes questions of at most {1} characters.": "{0} ज़्यादा से ज़्यादा {1} अक्षरों के सवाल लेता है।",
  "not installed on this computer, or turned off in Settings.": "इस कंप्यूटर पर इंस्टॉल नहीं है, या सेटिंग में बंद है।",
  " Turned it off, you can turn it on in Settings.": " बंद कर दिया गया; सेटिंग में चालू कर सकते हैं।",

@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0}: 조사했지만 얻은 것이 없어요.",
  "{0} is not installed on this computer or is turned off in Settings.": "{0}: 이 컴퓨터에 설치되지 않았거나 설정에서 꺼져 있어요.",
  "The chef's plan could not be read ({0}). Try again.": "셰프의 계획을 읽을 수 없었어요({0}). 다시 시도하세요.",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "막혔던 할 일({0})을 계획에서 고쳤어요. 무엇이 실행될지 계획에서 열어 확인한 뒤 ‘계속’을 누르세요.",
  "{0} takes questions of at most {1} characters.": "{0}에게는 최대 {1}자까지 물을 수 있어요.",
  "not installed on this computer, or turned off in Settings.": "은(는) 이 컴퓨터에 설치되지 않았거나 설정에서 꺼져 있어요.",
  " Turned it off, you can turn it on in Settings.": " 껐어요. 설정에서 다시 켤 수 있어요.",

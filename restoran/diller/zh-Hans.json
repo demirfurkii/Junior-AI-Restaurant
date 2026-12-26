@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} 调研后一无所获。",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} 未安装在这台电脑上，或已在设置中关闭。",
  "The chef's plan could not be read ({0}). Try again.": "无法读取主厨的计划（{0}）。请重试。",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "卡住的任务（{0}）已在计划中更正。请在计划中打开它，查看将要运行的内容，然后点击“继续”。",
  "{0} takes questions of at most {1} characters.": "{0} 最多接受 {1} 个字符的问题。",
  "not installed on this computer, or turned off in Settings.": "未安装在这台电脑上，或已在设置中关闭。",
  " Turned it off, you can turn it on in Settings.": "已关闭，可以在设置中开启。",

@@ -498,8 +498,13 @@ class Mutfak:
         son = plan.get("kontrol") if plan.get("kontrol") in s.uyeler(ayar) else plan["sef"]
         self.durum[no] = tr("{0} is checking the result", s.EKIP[son][0])
         try:
-            sef, rapor = self.sefle(no, son, lambda sef: s.raporla({**plan, "sef": sef}, "\n".join(kayit), gecmis, klasor, ayar))
-            self.soyle(no, s.EKIP[sef][0], rapor)
+            sef, (rapor, yeni) = self.sefle(no, son, lambda sef: s.raporla({**plan, "sef": sef}, "\n".join(kayit), gecmis, klasor, ayar))
+            with self.kilit:
+                self.soyle(no, s.EKIP[sef][0], rapor)
+                if yeni and c["plan"]:  # Rapor yazılırken plandan vazgeçilmiş olabilir.
+                    c["plan"]["isler"][0].update(yeni)
+                    c["plan"]["no"] = secrets.token_hex(8)  # Açık kalan sayfa, göstermediği testi onaylatmasın.
+                    self.soyle(no, "Mutfak", tr("The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.", c["plan"]["isler"][0]["dosya"]))
         except r.Durdu:
             pass
         except r.Bekle as hata:

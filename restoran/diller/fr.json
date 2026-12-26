@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} est revenu de la recherche les mains vides.",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} n'est pas installé sur cet ordinateur ou est désactivé dans les réglages.",
  "The chef's plan could not be read ({0}). Try again.": "Le plan du chef n'a pas pu être lu ({0}). Réessayez.",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "La tâche bloquée ({0}) a été corrigée dans le plan. Ouvrez-la pour voir ce qui sera exécuté, puis cliquez sur « Continuer ».",
  "{0} takes questions of at most {1} characters.": "{0} accepte des questions de {1} caractères au maximum.",
  "not installed on this computer, or turned off in Settings.": "non installé sur cet ordinateur, ou désactivé dans les réglages.",
  " Turned it off, you can turn it on in Settings.": " Désactivé ; vous pouvez le réactiver dans les réglages.",

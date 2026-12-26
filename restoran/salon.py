@@ -108,7 +108,9 @@ If the program shows text to its user, write in the task text that it has to be 
 For every task write a Python test made of plain asserts, without libraries. The test runs in the project folder, in the project's own
 Python environment, for at most 60 seconds; APPDATA and LOCALAPPDATA are empty during the test. It may use only that file, the
 project's existing code and the files of earlier tasks; it must not touch the network, real data or anything outside the folder, and must
-not delete anything. If the project has its own tests, run the relevant one with unittest as well. If the program opens a window or runs
+not delete anything. If the project has its own tests, run the relevant one with unittest as well; if they are slow, only the methods you
+need. Check every test against the task and the project before you give it: it must not expect a number you haven't counted or forbid
+something the task keeps. If the program opens a window or runs
 forever, the test must not open the window. For a file that isn't Python, the test should read the content and check it. If a test makes
 no sense, leave it empty."""
 TEST_ORNEGI = '"test": "from calc import *\\nassert ..."'
@@ -130,6 +132,19 @@ Give only this JSON and keep the key names exactly as they are:
 {2}, "extra": ["a file that exists in the project or is written by an earlier task"]}}]}}
 If something is unclear or you have a question, leave tasks empty and ask in summary."""
 
+
+TAKILAN = """
+
+The first task left in the plan is stuck: its test did not pass. The user's Continue button runs the same task with the same test again, so
+suggesting a correction or asking for approval changes nothing. Decide which side is wrong, the file or the plan. If the test or the task text
+is wrong (it expects something that isn't true in the project, contradicts the task, or can't finish in 60 seconds), correct it yourself:
+after the report add one ```json block with the complete new "task" and "test". The kitchen puts them in the plan, where the user sees them
+before pressing Continue; say in the report what you corrected. Don't make a test easier to let a wrong file pass. If the plan is right,
+don't add the block.
+The stuck task:
+{0}
+Its last error:
+{1}"""
 
 # Klasörü kendisi açamayan şef (Claude dışındakiler) göreceği dosyaları mutfaktan ister.
 KLASORU_OKUR = ("You can read the project folder with Read, Glob and Grep. If the job touches existing code, first find and read "
@@ -560,14 +575,29 @@ def fark(plan):
 
 
 def raporla(plan, kayit, gecmis, klasor, ayar):
-    bicim = "" if EKIP[plan["sef"]][1] == "yerel" else eklenti_notu(ayar, "caveman")  # Küçük model yönergeyi cevaba kopyalıyor.
+    """(rapor, takılan görevin düzeltilmiş metni ve testi) döndürür. Düzeltme olmazsa Devam et aynı yanlış teste yeniden takılır."""
+    yerel = EKIP[plan["sef"]][1] == "yerel"  # Küçük model yönergeyi cevaba kopyalıyor.
+    bicim = "" if yerel else eklenti_notu(ayar, "caveman")
+    takilan = plan["isler"][0] if plan.get("takildi") and not yerel else None
     istem = yon("You are {0} and you are the head chef. The round of work the user approved has just ended. Write the user a report of at most 8 lines, "
                 "{5}: what changed and what it does, what was left unfinished or untested, what you suggest next. The kitchen made the diff "
                 "below, no other line in the files changed; the kitchen also ran the tests. Check that the diff really does what was asked, "
                 "look at the file with Read if you need to. If you see a problem, say so plainly.{1}\n\nConversation so far:\n{2}\nRecord of the "
                 "round:\n{3}\n\nChanged lines:\n{4}", EKIP[plan["sef"]][0], bicim, gecmis_metni(gecmis, 12000), kayit,
                 fark(plan) or yon("No file changed."), dil.cevap())
-    return r.sefe_sor(istem, {**ayar, "sef": EKIP[plan["sef"]][2]}, klasor, web=False)[0]
+    if takilan:
+        istem += yon(TAKILAN, json_yaz({k: takilan[k] for k in ("dosya", "gorev", "test", "ek") if k in takilan}), plan["takildi"])
+    cevap = r.sefe_sor(istem, {**ayar, "sef": EKIP[plan["sef"]][2]}, klasor, web=False)[0]
+    blok = re.search(r"```(?:json)?\s*(?=\{)", cevap) if takilan else None
+    if not blok:
+        return cevap, {}
+    rapor = cevap[:blok.start()].strip()
+    try:
+        yeni = {k: v for k, v in json_oku(cevap[blok.end():]).items() if k in ("gorev", "test") and v.strip() and v != takilan[k]}
+        compile(yeni.get("test", ""), "test", "exec")
+    except (ValueError, SyntaxError, AttributeError) as hata:
+        return rapor + "\n\n" + tr("The chef's plan could not be read ({0}). Try again.", hata), {}
+    return rapor, yeni
 
 
 def gider(ad):
@@ -630,6 +660,8 @@ def isleri_yap(plan, klasor, ayar, bildir, dur=lambda: False, yedek=None):
                 elif kim != sef and tur in DISARI:
                     bildir(tr("{0} couldn't do it, {1} is taking over. Reason: {2}", EKIP[kim][0], EKIP[sef][0], (neden or '')[-300:]), ton="kotu")
             if durum not in ("tamam", "kontrol_et"):
+                if durum == "basarisiz" and test:
+                    plan["takildi"] = neden or "-"
                 bildir(tr("Stopped.")) if dur() else bildir(tr("{0} didn't work out, I stopped here.\n{1}", i['dosya'], (neden or '')[-600:]), ton="kotu")
                 return False
             plan["degisen"][dosya] = parmak_izi(hedef)

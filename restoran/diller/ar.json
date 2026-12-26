@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "عاد {0} من البحث خالي اليدين.",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} غير مثبّت على هذا الحاسوب أو متوقف في الإعدادات.",
  "The chef's plan could not be read ({0}). Try again.": "تعذّرت قراءة خطة الشيف ({0}). حاول من جديد.",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "صُحِّحت المهمة المتعثرة ({0}) في الخطة. افتحها هناك لترى ما الذي سيُشغَّل، ثم اضغط «متابعة».",
  "{0} takes questions of at most {1} characters.": "يقبل {0} أسئلة لا تتجاوز {1} حرف.",
  "not installed on this computer, or turned off in Settings.": "غير مثبّت على هذا الحاسوب، أو متوقف في الإعدادات.",
  " Turned it off, you can turn it on in Settings.": " تم إيقافه؛ يمكنك تفعيله من الإعدادات.",

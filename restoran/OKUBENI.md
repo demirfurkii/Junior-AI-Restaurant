@@ -66,6 +66,7 @@ iş baş şefe kalır.
 - Her dosya önce `<proje>\.restoran\yedek\<tarih>` içine kopyalanır. Test geçmezse dosya hemen eski haline döner.
 - **Geri al** turun bütün dosyalarını eski haline getirir, sonradan elle değiştirdiğine dokunmaz. Hiçbir şey silinmez.
 - Bir iş olmazsa tur orada durur, kalan işler **Devam et** ile bekler. Restoran iş sürerken kapansa da böyledir.
+  Yanlış olan işin kendi testiyse şef onu planda düzeltir (yerel şef düzeltmez); devam etmeden önce orada açıp bakabilirsin.
 - Google veya GPT modeli yapamazsa işi baş şef devralır. Yerel model iki kez yapamazsa şef önce tarif verir, olmazsa
   kendisi yazar.
 - Adı nokta ile başlayan dosyalara ve proje dışına yazılmaz. `.env`, anahtar (`*.key`, `*.pem`) ve kimlik

@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} の調査では何も見つかりませんでした。",
  "{0} is not installed on this computer or is turned off in Settings.": "{0} はこのパソコンにインストールされていないか、設定でオフになっています。",
  "The chef's plan could not be read ({0}). Try again.": "シェフのプランを読み取れませんでした（{0}）。もう一度お試しください。",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "止まっていたタスク（{0}）をプランの中で修正しました。何が実行されるかをプランで開いて確認してから、「続ける」を押してください。",
  "{0} takes questions of at most {1} characters.": "{0} への質問は{1}文字までです。",
  "not installed on this computer, or turned off in Settings.": "はこのパソコンにインストールされていないか、設定でオフになっています。",
  " Turned it off, you can turn it on in Settings.": "オフにしました。設定でオンにできます。",

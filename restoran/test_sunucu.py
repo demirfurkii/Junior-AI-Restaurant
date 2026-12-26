@@ -461,6 +461,33 @@ class Salon(unittest.TestCase):
         self.assertEqual((proje / "a.txt").read_text(encoding="utf-8"), "eski")
         self.assertEqual(self.iste("geri", {"sohbet": no, "tur": tur}, self.pc)[0], 400)
 
+    def test_takilan_isin_yanlis_testini_sef_duzeltir(self):
+        """Devam et aynı planı yeniden çalıştırır: yanlış test düzelmezse tur her seferinde aynı yerde durur."""
+        i = {"kime": "sonnet", "dosya": "b.py", "kisa": "x", "gorev": "x'i 14 yap", "test": "from b import x\nassert x == 14, x", "ek": [], "var": False}
+        kod, soru = ("```\nx = 13\n```", 1), "Planda kalan ilk görev takıldı"
+
+        def tur(no, plan, *cevaplar):
+            with mock.patch.object(r, "sefe_sor", side_effect=cevaplar) as sef:
+                self.assertEqual(self.iste("onay", {"sohbet": no, "no": plan}, self.pc)[0], 200)
+                return self.bekle(no), sef.call_args[0][0]
+        with mock.patch.object(s, "planla", return_value=("tamam", [dict(i)])):
+            no = self.gonder("yap", "is")
+            plan = self.bekle(no)["plan"]["no"]
+        c, istem = tur(no, plan, kod, kod, ('Test yanlış.\n```json\n{"test": "assert ("}\n```', 1))
+        for parca in (soru, "assert x == 14, x", "AssertionError: 13"):
+            self.assertIn(parca, istem)
+        self.assertEqual(c["plan"]["isler"], [i])  # Okunamayan düzeltme plana girmez, kullanıcı da bunu görür.
+        self.assertRegex(c["gecmis"][-1][1], r"^Test yanlış\.\n\nŞefin planı okunamadı")
+        yeni = {"gorev": "x'i 13 yap", "test": "from b import x\nassert x == 13, x"}
+        c, _ = tur(no, c["plan"]["no"], kod, kod, (f"Testi düzelttim.\n\n```json\n{json.dumps({**yeni, 'dosya': 'c.py', 'kime': 'opus'})}\n```\n", 1))
+        self.assertEqual(c["gecmis"][-2:], [["Claude Opus", "Testi düzelttim."], ["Mutfak", s.tr(
+            "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.", "b.py")]])
+        self.assertEqual(c["plan"]["isler"], [{**i, **yeni}])  # Dosyası ve yapanı değişmez.
+        self.assertEqual(u.Mutfak().sohbet[no]["plan"], c["plan"])  # Diskte de öyle.
+        c, istem = tur(no, c["plan"]["no"], kod, ("Bitti.", 1))
+        self.assertEqual((c["plan"], c["gecmis"][-1]), (None, ["Claude Opus", "Bitti."]))
+        self.assertNotIn(soru, istem)
+
     def test_kapanan_restoran_kaldigi_yerden_surer(self):
         u.SOHBETLER.joinpath("x.json").write_text(json.dumps({
             "klasor": str(self.k), "gecmis": [["Sen", "yap"]], "suren": {

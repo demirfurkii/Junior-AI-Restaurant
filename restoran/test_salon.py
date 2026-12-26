@@ -457,6 +457,15 @@ class Isler(unittest.TestCase):
         self.assertEqual(s.geri_al(tur), [])
         self.assertEqual((self.k / "a.py").read_text(), "eski")
 
+    def test_yerel_sef_takilan_isi_duzeltmez(self):
+        """Küçük model yönergeyi cevaba kopyalar; ona düzeltme sorulmaz, cevabı olduğu gibi görünür."""
+        plan = {"isler": [{"dosya": "a.py", "gorev": "x", "test": "assert 0"}], "takildi": "AssertionError"}
+        cevap = 'Rapor\n```json\n{"test": "assert 1"}\n```'
+        for sef, beklenen in (("gemma", (cevap, {})), ("opus", ("Rapor", {"test": "assert 1"}))):
+            with mock.patch.object(r, "sefe_sor", return_value=(cevap, 1)) as sor:
+                self.assertEqual(s.raporla({**plan, "sef": sef}, "", [], str(self.k), {}), beklenen)
+            self.assertEqual("AssertionError" in sor.call_args[0][0], sef == "opus")
+
     def test_durdur(self):
         self.assertFalse(self.yap([{"kime": "qwen4"}], dur=lambda: True))
         self.assertEqual(len(self.plan["isler"]), 1)

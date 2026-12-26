@@ -400,6 +400,7 @@
  "{0} came back from the research empty-handed.": "{0} повертається з дослідження з порожніми руками.",
  "{0} is not installed on this computer or is turned off in Settings.": "{0}: не встановлено на цьому комп'ютері або вимкнено в Налаштуваннях.",
  "The chef's plan could not be read ({0}). Try again.": "Не вдалося прочитати план шефа ({0}). Спробуйте ще раз.",
+ "The stuck task ({0}) was corrected in the plan. Open it there to see what will run, then press Continue.": "Завдання, що застрягло ({0}), виправлено в плані. Відкрийте його там, щоб побачити, що буде запущено, і натисніть «Продовжити».",
  "{0} takes questions of at most {1} characters.": "{0} приймає запитання не довші за {1} символів.",
  "not installed on this computer, or turned off in Settings.": "не встановлено на цьому комп'ютері або вимкнено в Налаштуваннях.",
  " Turned it off, you can turn it on in Settings.": " Вимкнено; увімкнути можна в Налаштуваннях.",
