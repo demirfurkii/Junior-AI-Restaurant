@@ -10,16 +10,17 @@ import zipfile
 from pathlib import Path
 
 import restoran as r
+from dil import SIFRE, tr, yon
 
 ANAHTAR = re.compile(  # Bilinen anahtar biçimleri, "şifre: x" kalıpları, adres içindeki giriş bilgileri ve uzun rastgele diziler.
     r"(?i)bearer\s+\S+|sk-[\w-]{10}|AIza[\w-]{15}|gh[pousr]_|github_pat_|xox[baprs]-|eyJ[A-Za-z0-9_-]{12}|AKIA[A-Z0-9]{12}|\b\d{8,10}:[\w-]{30}"
-    r"|(?:secret|token|password|şifre|parola|cookie|passwd|api[_ -]?key|authorization|private[_ -]?key|access[_ -]?key|oturum anahtarı)"
-    r"[\"'\s:=]+[^ ]+|(?:\w+://)[^/\s]+:[^/\s]+@|[?&#](?:key|code|sig|auth|token|k)=|[A-Za-z0-9_+/=-]{48,}")
+    rf"|(?:{SIFRE}|secret|token|password|şifre|parola|cookie|passwd|api[_ -]?key|authorization|private[_ -]?key|access[_ -]?key|oturum anahtarı)"
+    r"[\"'\s:=：]+[^ ]+|(?:\w+://)[^/\s]+:[^/\s]+@|[?&#](?:key|code|sig|auth|token|k)=|[A-Za-z0-9_+/=-]{48,}")
 SAAT = 4  # Her gün 04.00. Restoran o an kapalıysa açılınca alınır.
 YENIDEN = 600  # Alınamazsa bu kadar saniye sonra yine dener.
-KLASOR = "Junior AI Restaurant Yedek"
+KLASOR = "Junior AI Restaurant Backup"
 CANLI = "Junior AI Restaurant/restoran/sohbetler"  # Sonu asıl klasörle aynı: şefin okuma yasağı bu kopyayı da kapsar.
-SIFRE_SOZU = re.compile(r"(?i)şifre|sifre|parola|password|passwd|\bpwd\b|\bpass\b|\bpin\b|token|secret|anahtar|api[_ -]?key|credential")
+SIFRE_SOZU = re.compile(rf"(?i){SIFRE}|şifre|sifre|parola|password|passwd|\bpwd\b|\bpass\b|\bpin\b|token|secret|anahtar|api[_ -]?key|credential")
 DEGER = re.compile(r"\S*\d\S*|\S*[^\w\s.,:;?]\S*")
 OZEL_ANAHTAR = re.compile(r"-----BEGIN [^\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^\n]*PRIVATE KEY-----|\Z)")
 
@@ -87,7 +88,7 @@ def paketle(sohbetler):
                 gizle, gecmis = Gizleyici(degerler), []
                 for kim, metin, *ek in k["gecmis"]:
                     foto = len(ek[0].get("foto", ())) if ek else 0
-                    gecmis.append([kim, gizle(metin) + (f"\n[{foto} fotoğraf yedeğe alınmadı]" if foto else "")])
+                    gecmis.append([kim, gizle(metin) + (yon("\n[photos not included in the backup: {0}]", foto) if foto else "")])
                 kopya = {"baslik": Gizleyici(degerler)(k.get("baslik") or ""), "klasor": k["klasor"], "gecmis": gecmis,
                          "zaman": k.get("zaman") or yol.stat().st_mtime}
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
@@ -95,8 +96,8 @@ def paketle(sohbetler):
                 continue
             z.writestr(f"sohbetler/{yol.name}", json.dumps(kopya, ensure_ascii=False, indent=1))
             sayi += 1
-        z.writestr("OKU.txt", "Junior AI Restaurant sohbet yedeği. Açmak için zip'i ayrı bir klasöre çıkar; her sohbet bir JSON dosyasıdır.\n"
-                              "Şifre gibi görünen satırlar gizlendi. Fotoğraflar, planlar, giriş anahtarları ve ayarlar yedekte yoktur.\n")
+        z.writestr(yon("README.txt"), yon("Chat backup of Junior AI Restaurant. To open it, extract the zip to a separate folder; every chat is a JSON file.\n"
+                                          "Lines that look like passwords were hidden. Photos, plans, sign-in keys and settings are not in the backup.\n"))
     return tampon.getvalue(), sayi, bozuk
 
 
@@ -104,14 +105,14 @@ def al(sohbetler, drive):
     """Yedeği yazar, geri okuyup doğrular. (dosya, sohbet sayısı, okunamayanlar)"""
     veri, sayi, bozuk = paketle(sohbetler)
     if not sayi:
-        raise OSError("Okunabilen sohbet yok" if bozuk else "Yedeklenecek sohbet yok")
-    yer = Path(drive) / KLASOR
+        raise OSError(tr("No chat could be read") if bozuk else tr("There is no chat to back up"))
+    yer = Path(drive) / yon(KLASOR)
     yer.mkdir(exist_ok=True)
-    hedef = yer / time.strftime("restoran-sohbet-%Y-%m-%d-%H%M%S.zip")
+    hedef = yer / (yon("restaurant-chats") + time.strftime("-%Y-%m-%d-%H%M%S.zip"))
     gecici = hedef.with_suffix(".tmp")
     gecici.write_bytes(veri)
     if gecici.read_bytes() != veri:
-        raise OSError("Yazılan yedek geri okununca farklı çıktı")
+        raise OSError(yon("The backup was different when it was read back"))
     r.israrla(os.rename, gecici, hedef)  # Aynı adda dosya varsa üstüne yazmaz, hata verir.
     return hedef, sayi, bozuk
 
@@ -139,9 +140,9 @@ class Yedekci:
         if self.yer == "drive":
             try:
                 if not (drive := drive_bul()):
-                    raise OSError("Google Drive klasörü bulunamadı")
+                    raise OSError(tr("The Google Drive folder was not found"))
                 if okunamayan := self.esitle(Path(drive) / CANLI):
-                    raise OSError(f"{okunamayan} sohbet Drive'dan okunamadı")
+                    raise OSError(tr("Chats that could not be read from Drive: {0}", okunamayan))
                 self.esit = simdi or time.time()
             except Exception as hata:
                 self.hata = str(hata) or type(hata).__name__
@@ -188,13 +189,13 @@ class Yedekci:
                 return
             drive = drive_bul()
             if not drive:
-                self.hata = "Google Drive klasörü bulunamadı"
+                self.hata = tr("The Google Drive folder was not found")
                 return
             if simdi - self.deneme < YENIDEN:
                 return
             self.deneme = simdi
             _, _, bozuk = al(self.sohbetler, drive)
-            self.hata = f"{len(bozuk)} sohbet okunamadı, yedeğe girmedi" if bozuk else ""
+            self.hata = tr("Chats that could not be read and are not in the backup: {0}", len(bozuk)) if bozuk else ""
             with self.kilit:
                 r.ayar_koy(yedek_son=simdi, yedek_eksik=self.hata)
         except Exception as hata:  # Yedek ne yüzden alınamazsa alınamasın ekranda görünsün, döngü sürsün.

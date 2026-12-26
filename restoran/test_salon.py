@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import dil
 import restoran as r
 import salon as s
 import test_restoran  # noqa: F401  (konsol UTF-8 ayarı)
@@ -43,11 +44,13 @@ class Dagitim(unittest.TestCase):
             self.assertEqual(r.ayarlar()["gizli_uyeler"], [])  # Yalnızca kurulum kapatır.
             s.kontrol(kapat=True)
             self.assertEqual(r.ayarlar()["gizli_uyeler"], ["gpt"])  # Kotası dolan abonelik açık kalır.
-            self.assertIn("GPT-6.3 Astra: Aboneliği yok. Kapattım", ekran.getvalue())
+            self.assertIn("\n- GPT-6.3 Astra: Aboneliği yok. Kapattım", ekran.getvalue())
             self.assertIn("Gemma 3 4B: kurulu değil", ekran.getvalue())
             s.kontrol(kapat=True)
             self.assertEqual(r.ayarlar()["gizli_uyeler"], ["gpt"])  # Kapalıya bir daha bakılmaz.
             self.assertEqual([s.kontrol(kapat=True, yalniz=u) for u in ("gpt", "gemma")], [1, 1])
+            r.ust_modul("advisors").check_codex.side_effect = chefs.Caresiz("Aboneliği yok.")
+            self.assertEqual(s.kontrol(kapat=True, yalniz="gpt"), 2)  # Kurucu girişi beklemez.
             r.ust_modul("advisors").check_codex.side_effect = None  # Kullanıcı kurucuda GPT'yi seçti ve hesabına girdi.
             self.assertEqual(s.kontrol(kapat=True, yalniz="gpt"), 0)
             self.assertEqual(r.ayarlar()["gizli_uyeler"], [])
@@ -115,6 +118,7 @@ class Dagitim(unittest.TestCase):
     def test_ayni_soru_birkac_kisiye(self):
         self.assertEqual(s.dagit("@opus @gpt sen ne yapardın?"), [("opus", "sen ne yapardın?"), ("gpt", "sen ne yapardın?")])
         self.assertEqual([a for a, _ in s.dagit("@herkes fikrin ne")], list(s.EKIP))
+        self.assertEqual(s.dagit("@everyone any ideas"), s.dagit("@herkes any ideas"))
         self.assertEqual(s.dagit("bunu sen çöz @sonnet"), [("sonnet", "bunu sen çöz")])
 
     def test_adressiz_ve_eposta(self):
@@ -345,13 +349,13 @@ class Klasor(unittest.TestCase):
         self.assertIn("<arastirma>\nNOT", istem)
         self.assertIn("- sonnet:", istem)  # Planı Google yapsa da baş şef Claude: ekibi iş alabilir.
         self.assertIn("GPT-6.3 Astra yazacak, sen yazma", istem)
-        self.assertNotIn(s.PROMPT_KURALI, istem)
-        self.assertNotIn(s.TEST_ORNEGI, istem)
+        self.assertNotIn(dil.yon(s.PROMPT_KURALI), istem)
+        self.assertNotIn(dil.yon(s.TEST_ORNEGI), istem)
         yeni = {"gorev": "UZUN", "test": "assert 1", "kime": "opus", "dosya": "../x"}
         with mock.patch.object(r, "sefe_sor", return_value=(json.dumps({"isler": [yeni]}), 1)) as sef:
             son = s.prompt_yaz("gpt", "Antigravity", isler, "artır", [], self.k, r.VARSAYILAN)
         self.assertEqual(son, [{**isler[0], "gorev": "UZUN", "test": "assert 1"}])  # Yapanı ve dosyayı değiştiremez.
-        self.assertIn(s.PROMPT_KURALI, sef.call_args[0][0])
+        self.assertIn(dil.yon(s.PROMPT_KURALI), sef.call_args[0][0])
         self.assertIn("FIYAT = 7", sef.call_args[0][0])  # Planda adı geçen dosyanın içeriğini istemeden görür.
         for kotu in ("yok", '{"isler": []}', '{"isler": [{"test": ""}]}', '{"isler": ["x"]}'):
             with mock.patch.object(r, "sefe_sor", return_value=(kotu, 1)), self.assertRaisesRegex(r.Bekle, "beklenen biçimde"):
@@ -382,11 +386,14 @@ class Isler(unittest.TestCase):
         self.addCleanup(y.stop)
         self.sozler = []
 
+    def bildir(self, soz, **ek):
+        self.sozler.append(soz)
+
     def yap(self, isler, isci=(), sef=(), **kw):
         with mock.patch.object(r, "isciye_sor", side_effect=[(f"```\n{x}\n```", 1, False) for x in isci]) as self.isci, \
                 mock.patch.object(r, "sefe_sor", side_effect=[(f"```\n{x}\n```", 1) for x in sef]) as self.sef:
             self.plan = {"no": "1", "sef": "opus", "isler": isler}
-            return s.isleri_yap(self.plan, self.k, r.VARSAYILAN, self.sozler.append, **kw)
+            return s.isleri_yap(self.plan, self.k, r.VARSAYILAN, self.bildir, **kw)
 
     def test_yerel_ve_sef_kendi_isini_yazar(self):
         isler = [{"kime": "qwen8", "dosya": "a.py", "gorev": "a", "test": "from a import a\nassert a == 1", "ek": []},
@@ -409,7 +416,7 @@ class Isler(unittest.TestCase):
         i = {"kime": "antigravity", "dosya": "a.py", "gorev": "a", "test": "", "ek": []}
         self.plan = {"no": "1", "sef": "opus", "isler": [i]}
         with mock.patch.object(r, "sefe_sor", side_effect=[r.Bekle("kota"), ("```\na = 1\n```", 1)]) as sef:
-            self.assertTrue(s.isleri_yap(self.plan, self.k, r.VARSAYILAN, self.sozler.append))
+            self.assertTrue(s.isleri_yap(self.plan, self.k, r.VARSAYILAN, self.bildir))
         self.assertEqual([c[0][1]["sef"] for c in sef.call_args_list], ["agy", "opus"])
         self.assertIn("devralıyor. Neden: kota", self.sozler[1])
         self.assertIn("Yazan: Claude Opus", self.sozler[-1])

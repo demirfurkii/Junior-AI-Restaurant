@@ -1,4 +1,5 @@
 """Karekod (QR). Paket kurdurmamak için telefon adresine yeten kadarı burada: 1-6. sürümler, L düzeyi, tek maske."""
+from dil import yon
 
 BLOKLAR = (19, 7, 1), (34, 10, 1), (55, 15, 1), (80, 20, 1), (108, 26, 1), (68, 18, 2)  # Sürüm başına: veri, düzeltme, blok sayısı.
 BICIM = 0b111011111000100  # Standardın "L düzeyi, 0 numaralı maske" yazısı.
@@ -29,7 +30,7 @@ def matris(metin):
     veri = metin.encode()
     surum = next((n for n, (v, _, b) in enumerate(BLOKLAR, 1) if len(veri) + 2 <= v * b), None)
     if not surum:
-        raise ValueError("Adres karekoda sığmıyor.")
+        raise ValueError(yon("The address doesn't fit in a QR code."))
     boy, (v, d, b) = 17 + 4 * surum, BLOKLAR[surum - 1]
     bit = f"0100{len(veri):08b}" + "".join(f"{x:08b}" for x in veri) + "0000"  # 0100: bayt kipi.
     bayt = [int(bit[i:i + 8], 2) for i in range(0, len(bit), 8)]

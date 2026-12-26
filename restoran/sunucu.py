@@ -5,6 +5,7 @@ import ctypes
 import gzip
 import hashlib
 import hmac
+import html
 import ipaddress
 import json
 import os
@@ -23,12 +24,14 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 import bildirim
+import dil
 import guncelle
 import karekod
 import kota
 import restoran as r
 import salon as s
 import yedek
+from dil import tr, yon
 
 KAPI, DIS_KAPI = 8765, 8766
 TAILSCALE_EXE = Path(os.environ.get("ProgramFiles", "")) / "Tailscale/tailscale.exe"
@@ -42,7 +45,7 @@ ISLER = r.BURASI / "isler"  # Klasör seçilmemiş sohbetlerin çalışma yeri.
 ANAHTARLAR = r.BURASI / "salon.json"
 SAYFA, SW = r.BURASI / "arayuz.html", r.BURASI / "sw.js"
 EN_KISA_SIFRE = 12
-KURUCU = r.BURASI.parent / "Kur.cmd"
+KURUCU = r.BURASI.parent / "Install.cmd"
 YALNIZ_PC = {"ad", "sifre", "yeni_cihaz", "dis", "klasor", "telefon", "telefon_kes", "karekod", "kur", "acilis", "yedek_yeri"}
 EN_COK_SIRA = 10
 EN_COK_FOTO, EN_BUYUK_FOTO = 6, 3_000_000  # Sayfa fotoğrafı göndermeden önce küçültüp JPEG yapar.
@@ -74,7 +77,7 @@ class Red(Exception):
 def foto_coz(metin):
     veri = base64.b64decode(metin, validate=True) if isinstance(metin, str) else b""
     if not veri.startswith(b"\xff\xd8\xff") or len(veri) > EN_BUYUK_FOTO:
-        raise Red("Fotoğraf okunamadı veya çok büyük.")
+        raise Red(tr("The photo could not be read or is too large."))
     return veri
 
 
@@ -99,7 +102,7 @@ class Mutfak:
                     with contextlib.suppress(OSError):
                         s.yarim_dosya(c["suren"])
                     tur = self.turu_kapat(c)
-                    c["gecmis"].append(["Mutfak", "Restoran iş sürerken kapanmış, tur yarıda kaldı.", *([{"geri": tur}] if tur else [])])
+                    c["gecmis"].append(["Mutfak", tr("The restaurant was closed while work was going on, the round stopped halfway."), *([{"geri": tur}] if tur else [])])
                     self.yarim.append(yol.stem)
                 self.sohbet[yol.stem] = c
 
@@ -143,13 +146,13 @@ class Mutfak:
 
     def bul(self, no):
         if no not in self.sohbet:
-            raise Red("Sohbet bulunamadı.")
+            raise Red(tr("Chat not found."))
         return self.sohbet[no]
 
     def bos(self, no):
         c = self.bul(no)
         if no in self.durum:
-            raise Red("Bu sohbette bir iş sürüyor.")
+            raise Red(tr("Work is in progress in this chat."))
         return c
 
     def kaydet(self, no):
@@ -168,7 +171,7 @@ class Mutfak:
                 os.utime(SOHBETLER / f"{no}.json", (zaman, zaman))  # Değişmeden Drive'dakinin üstüne yazılmasın.
 
     def soyle(self, no, kim, metin, **ek):
-        """ek: foto=[dosya adları], oku={okutulan sohbet} veya geri=tur numarası."""
+        """ek: foto=[dosya adları], oku={okutulan sohbet}, geri=tur numarası, ton="iyi" veya "kotu" (ekrandaki rengi)."""
         with self.kilit:
             c = self.sohbet[no]
             c["gecmis"].append([kim, metin, ek] if ek else [kim, metin])
@@ -185,15 +188,15 @@ class Mutfak:
                 try:
                     sonuc = is_()
                 except r.Durdu:
-                    self.soyle(no, "Mutfak", "Durduruldu.")
+                    self.soyle(no, "Mutfak", tr("Stopped."))
                 except Exception as hata:  # Arka plandaki hata kaybolmasın, sohbette görünsün.
-                    sonuc = "Hata verdi"
-                    self.soyle(no, "Mutfak", f"Sorun: {hata}")
+                    sonuc = "Something went wrong"
+                    self.soyle(no, "Mutfak", tr("Problem: {0}", hata), ton="kotu")
                 if sonuc:
                     self.haber(no, sonuc)
             finally:
                 with self.kilit:  # Araya yeni mesaj girip sıradakinin önüne geçmesin.
-                    surer = no not in self.dur and sonuc not in ("Hata verdi", "İş yarıda kaldı")
+                    surer = no not in self.dur and sonuc not in ("Something went wrong", "Stopped halfway")
                     self.durum.pop(no, None)
                     self.dur.discard(no)
                     if surer:
@@ -209,14 +212,14 @@ class Mutfak:
                 try:
                     self.baslat(no, mesaj)
                 except Exception as hata:
-                    self.soyle(no, "Mutfak", f"Sorun: sıradaki mesaj gönderilemedi: {hata}")
+                    self.soyle(no, "Mutfak", tr("Problem: the next message could not be sent: {0}", hata), ton="kotu")
 
     @contextlib.contextmanager
     def sirada(self, no, tur):
         """Sırasını bekler; beklerken de durdurulabilir."""
         while True:
             if no in self.dur:
-                raise r.Durdu("Durduruldu.")
+                raise r.Durdu(tr("Stopped."))
             if self.sira[tur].acquire(timeout=0.5):
                 break
         try:
@@ -249,8 +252,8 @@ class Mutfak:
             yeni = self.yedek_sef(sef, **kosul)
             if not yeni:
                 raise
-        self.soyle(no, "Mutfak", f"{s.EKIP[sef][0]} hakkı bitti, yerine yedek şef {s.EKIP[yeni][0]} geçti.{s.gider(yeni)}")
-        self.durum[no] = f"{s.EKIP[yeni][0]} çalışıyor"
+        self.soyle(no, "Mutfak", tr("{0} is out of quota, backup chef {1} took over.", s.EKIP[sef][0], s.EKIP[yeni][0]) + s.gider(yeni))
+        self.durum[no] = tr("{0} is working", s.EKIP[yeni][0])
         with self.sefte(no, yeni):
             return yeni, is_(yeni)
 
@@ -262,21 +265,21 @@ class Mutfak:
         metin = metin.strip()
         soz = s.ANMA.sub("", metin).strip(" \n\t,;:")
         if not isinstance(foto, (list, tuple)) or len(foto) > EN_COK_FOTO:
-            raise Red(f"Bir mesaja en fazla {EN_COK_FOTO} fotoğraf eklenir.")
+            raise Red(tr("A message can have at most {0} photos.", EN_COK_FOTO))
         if not soz and not foto or len(metin) > r.EN_FAZLA_KARAKTER:
-            raise Red("Mesaj boş veya çok uzun.")
+            raise Red(tr("The message is empty or too long."))
         if sef not in s.EKIP or kip not in ("sohbet", "is"):
-            raise Red("Geçersiz seçim.")
+            raise Red(yon("Invalid choice."))
         if not isinstance(roller or {}, dict) or set(roller or {}) - set(s.ASAMALAR):
-            raise Red("Geçersiz aşama.")
+            raise Red(yon("Invalid stage."))
         roller = {a: str(ad) for a, ad in (roller or {}).items() if ad} if kip == "is" else {}
         for a, ad in roller.items():
             if ad not in s.uyeler(r.ayarlar()):
-                raise Red(f"{s.ASAMALAR[a]} için seçtiğin üye kapalı veya kurulu değil. Aşamalar'dan başkasını seç.")
+                raise Red(tr("The member you picked for {0} is off or not installed. Pick another one under Stages.", tr(s.ASAMALAR[a])))
             if a == "arastirma" and s.EKIP[ad][1] == "yerel":
-                raise Red("Yerel üye internete bakamaz. Araştırma için başkasını seç.")
+                raise Red(tr("A local member can't look at the web. Pick another one for research."))
         resimler = [foto_coz(f) for f in foto]
-        istek = metin if soz else f"{metin} Bu fotoğrafa bak.".strip()  # "@gemma" ve fotoğraf: Gemma'ya gitsin, şefe değil.
+        istek = metin if soz else yon("{0} Look at this photo.", metin).strip()  # "@gemma" ve fotoğraf: Gemma'ya gitsin, şefe değil.
         hedef = s.dagit(istek, s.uyeler(r.ayarlar()))
         devir = not hedef
         hedef = hedef or [(sef, istek)]
@@ -286,22 +289,22 @@ class Mutfak:
             sohbet, ek = None, {}
             if oku is not None:  # Seçilen sohbetten yalnızca okunur; adı ve mesajları kopyalanıp isteme girer.
                 if oku == no:
-                    raise Red("Bu sohbet zaten okunuyor, başkasını seç.")
+                    raise Red(tr("This chat is already being read, pick another one."))
                 sohbet = self.bul(oku)["baslik"], list(self.bul(oku)["gecmis"])
                 okuyan = [roller.get("plan", sef)] if kip == "is" else [a for a, _ in hedef]
                 okur = [s.EKIP[a] for a in okuyan if s.EKIP[a][1] in s.OKUR]
                 if not okur:
-                    raise Red(", ".join(s.EKIP[a][0] for a in okuyan) + " başka sohbeti okuyamıyor. Claude'a veya yerel modele sor.")
+                    raise Red(tr("{0} can't read other chats. Ask Claude or a local model.", ", ".join(s.EKIP[a][0] for a in okuyan)))
                 ek["oku"] = {"ad": sohbet[0], "kime": ", ".join(g for g, _, _ in okur), "disari": any(t != "yerel" for _, t, _ in okur)}
             if no is None:
                 if klasor is not None:
                     self.izinli(klasor)
                 no = time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(2)
-                self.sohbet[no] = {"baslik": self.baslik(soz or "Fotoğraf"), "klasor": klasor or str(ISLER / no),
+                self.sohbet[no] = {"baslik": self.baslik(soz or tr("Photo")), "klasor": klasor or str(ISLER / no),
                                    "gecmis": [], "plan": None, "zaman": 0, "suren": None, "geri": {}}
             c = self.bul(no)
             if len(c.setdefault("sira", [])) >= EN_COK_SIRA:
-                raise Red(f"Sırada en çok {EN_COK_SIRA} mesaj bekler.")
+                raise Red(tr("At most {0} messages can wait in line.", EN_COK_SIRA))
             c["arsiv"] = False  # Yazılan sohbet listeye geri döner.
             yer, adlar = SOHBETLER / no, []
             for veri in resimler:
@@ -328,10 +331,10 @@ class Mutfak:
         self.soyle(no, "Sen", mesaj["metin"], **mesaj["ek"])
         if mesaj["kip"] == "is":
             bekleyen, c["plan"], roller = c["plan"], None, mesaj.get("roller") or {}
-            ilk = f"{s.EKIP[roller['arastirma']][0]} araştırıyor" if "arastirma" in roller else f"{s.EKIP[roller.get('plan', sef)][0]} işi bölüyor"
+            ilk = tr("{0} is researching", s.EKIP[roller['arastirma']][0]) if "arastirma" in roller else tr("{0} is splitting the job", s.EKIP[roller.get('plan', sef)][0])
             self.arkada(no, ilk, lambda: self.planla(no, sef, istek, gecmis, ayar, fotolar, foto_yeri, bekleyen, sohbet, roller))
         else:
-            self.arkada(no, ", ".join(s.EKIP[a][0] for a, _ in hedef) + " düşünüyor",
+            self.arkada(no, tr("Thinking: {0}", ", ".join(s.EKIP[a][0] for a, _ in hedef)),
                         lambda: self.konus(no, sef, hedef, gecmis, ayar, fotolar, foto_yeri, sohbet, mesaj.get("devir", False)))
 
     def sira_sil(self, no, id_):
@@ -348,17 +351,17 @@ class Mutfak:
         try:
             Path(c["klasor"]).mkdir(parents=True, exist_ok=True)
             if notu:  # Kullanıcı eldeki planı düzelttiriyor; aynı araştırma ikinci kez hak harcamasın.
-                self.soyle(no, "Mutfak", f"Araştırma notu ({notu[0]}) duruyor, yeniden araştırılmadı.")
-                self.durum[no] = f"{s.EKIP[planci][0]} işi bölüyor"
+                self.soyle(no, "Mutfak", tr("The research note ({0}) is still here, no new research was done.", notu[0]))
+                self.durum[no] = tr("{0} is splitting the job", s.EKIP[planci][0])
             elif arastiran:
                 gorur = [a for a in (arastiran, planci) if s.EKIP[a][1] == "claude"]
                 if fotolar and not gorur:
-                    raise r.Bekle(f"{s.EKIP[planci][0]} iş bölerken fotoğraf göremiyor. Fotoğraftakini yazıyla anlat.")
+                    raise r.Bekle(tr("{0} can't see photos while splitting a job. Describe the photo in words.", s.EKIP[planci][0]))
                 kim, cevap = self.sefle(no, arastiran, lambda kim: s.arastir(
                     kim, planci, metin, gecmis, c["klasor"], ayar, fotolar, foto_yeri), foto=bool(fotolar) and arastiran in gorur)
                 notu = [s.EKIP[kim][0], cevap]
-                self.soyle(no, notu[0], f"**Araştırma**\n\n{cevap}")
-                self.durum[no] = f"{s.EKIP[planci][0]} işi bölüyor"
+                self.soyle(no, notu[0], f"**{tr('Research')}**\n\n{cevap}")
+                self.durum[no] = tr("{0} is splitting the job", s.EKIP[planci][0])
                 plan_foto = fotolar if planci in gorur else ()  # Fotoğrafı araştıran gördü, notunda anlattı.
             kim, (ozet, isler) = self.sefle(no, planci, lambda kim: s.planla(
                 kim, metin, gecmis, c["klasor"], ayar, plan_foto, foto_yeri, bekleyen, sohbet, kim if planci == sef else sef,
@@ -368,29 +371,29 @@ class Mutfak:
             raise
         sef, yazar = kim if planci == sef else sef, yazar if yazar != planci else None  # Hakkı biten baş şefin yerine geçen sürdürür.
         plan = {"no": secrets.token_hex(8), "sef": sef, "isler": isler, "kontrol": roller.get("kontrol", ""), **({"arastirma": notu} if notu else {})}
-        satir = [f"{n}. **{s.EKIP[i['kime']][0]}** → `{i['dosya']}` ({'değişecek' if i['var'] else 'yeni dosya'}): {i['kisa']}"
+        satir = [f"{n}. **{s.EKIP[i['kime']][0]}** → `{i['dosya']}` ({tr('will change') if i['var'] else tr('new file')}): {i['kisa']}"
                  for n, i in enumerate(isler, 1)]
         with self.kilit:
             if not (isler and yazar):  # Şef yalnızca soru sorduysa eldeki plan yerinde kalsın.
                 c["plan"] = plan if isler else bekleyen
             self.soyle(no, s.EKIP[kim][0], "\n".join([ozet, *satir]))
         if isler and yazar:
-            self.durum[no] = f"{s.EKIP[yazar][0]} promptları yazıyor"
+            self.durum[no] = tr("{0} is writing the prompts", s.EKIP[yazar][0])
             try:
                 kim, plan["isler"] = self.sefle(no, yazar, lambda yazan: s.prompt_yaz(
                     yazan, s.EKIP[kim][0], isler, metin, gecmis, c["klasor"], ayar, fotolar, foto_yeri, notu))
                 plan["sef"] = kim if yazar == sef else sef
-                self.soyle(no, "Mutfak", f"Promptları {s.EKIP[kim][0]} yazdı.")
+                self.soyle(no, "Mutfak", tr("The prompts were written by {0}.", s.EKIP[kim][0]))
             except r.Durdu:
                 raise
             except Exception as hata:
-                raise r.Bekle(f"{s.EKIP[yazar][0]} promptları yazamadı: {hata}\nPlan duruyor ama görevlerde yalnızca kısa tarif var, testleri yok. "
-                              "Böyle onaylayabilir veya Aşamalar'dan başka üye seçip İş yap kipinde \"promptları yaz\" diyebilirsin.") from hata
+                raise r.Bekle(tr("{0} couldn't write the prompts: {1}\nThe plan is still here, but its tasks have only a short description and no "
+                                 "tests. You can approve it as it is, or pick another member under Stages and write \"write the prompts\" in Work mode.", s.EKIP[yazar][0], hata)) from hata
             finally:
                 with self.kilit:
                     c["plan"] = plan
                     self.kaydet(no)
-        return "Plan onayını bekliyor" if isler else "Şef soru sordu"
+        return "Plan waiting for your approval" if isler else "The chef has a question"
 
     def konus(self, no, sef, hedef, gecmis, ayar, fotolar, foto_yeri, sohbet, devir=False):
         """devir: kimsenin adı yazılmadı, soru şefe geldi; hakkı bittiyse yedek şef cevaplayabilir."""
@@ -407,27 +410,27 @@ class Mutfak:
                 else:
                     with self.sefte(no, ad):
                         kim, cevap = ad, cevapla(ad)
-                self.soyle(no, s.EKIP[kim][0], cevap or "(boş yanıt)")
-                sonuc.add("Şef soru sordu" if (tur == "claude" or ad == sef) and cevap.endswith("?") else "Cevap hazır")
+                self.soyle(no, s.EKIP[kim][0], cevap or tr("(empty answer)"))
+                sonuc.add("The chef has a question" if (tur == "claude" or ad == sef) and cevap.endswith("?") else "Answer ready")
             except r.Durdu:
                 pass
             except Exception as hata:  # Biri cevap veremezse ötekiler sürsün.
-                self.soyle(no, "Mutfak", f"{gorunen} cevap veremedi: {hata}")
+                self.soyle(no, "Mutfak", tr("{0} couldn't answer: {1}", gorunen, hata), ton="kotu")
             finally:
                 with self.kilit:
                     kalan.remove(gorunen)
                     if kalan:
-                        self.durum[no] = ", ".join(kalan) + " düşünüyor"
+                        self.durum[no] = tr("Thinking: {0}", ", ".join(kalan))
         with ThreadPoolExecutor(len(hedef)) as havuz:
             list(havuz.map(tek, hedef))
         if no in self.dur:
             raise r.Durdu
-        return max(sonuc, default="Hata verdi")  # Soru, hazır cevaptan önce gelir.
+        return "The chef has a question" if "The chef has a question" in sonuc else max(sonuc, default="Something went wrong")
 
     def bekleyen_plan(self, no, plan_no):
         c = self.bos(no)
         if not c["plan"] or c["plan"]["no"] != plan_no:
-            raise Red("Bu plan artık geçerli değil.")
+            raise Red(tr("This plan is no longer valid."))
         return c, c["plan"]
 
     def gorev_ver(self, no, plan_no, sira, kime):
@@ -435,12 +438,12 @@ class Mutfak:
         with self.kilit:
             _, plan = self.bekleyen_plan(no, plan_no)
             if kime not in s.uyeler(r.ayarlar()) and (sira, kime) != ("kontrol", ""):  # Boşsa son kontrol baş şefindir.
-                raise Red("Bu üye kapalı veya kurulu değil.")
+                raise Red(tr("This member is off or not installed."))
             if sira == "kontrol":
                 plan["kontrol"] = kime
                 return self.kaydet(no)
             if sira is not None and (type(sira) is not int or not 0 <= sira < len(plan["isler"])):
-                raise Red("Görev bulunamadı.")
+                raise Red(yon("Task not found."))
             for i in plan["isler"] if sira is None else [plan["isler"][sira]]:
                 i.update(kime=kime, secildi=True)
             self.kaydet(no)
@@ -450,9 +453,9 @@ class Mutfak:
         with self.kilit:
             c, plan = self.bekleyen_plan(no, plan_no)
             if kimler is not None and kimler != [i["kime"] for i in plan["isler"]]:
-                raise Red("Görevleri yapacak üyeler değişmiş. Bakıp yeniden onayla.")
+                raise Red(tr("The members who will do the tasks have changed. Take a look and approve again."))
             if not self.is_sirasi.acquire(False):
-                raise Red("Mutfakta başka bir iş pişiyor. Bitince onayla.")
+                raise Red(tr("The kitchen is busy with another job. Approve when it's done."))
             c["plan"], c["suren"] = None, plan
             if sef in s.uyeler(r.ayarlar()) and s.EKIP[sef][1] != "claude" and sef != plan["sef"]:
                 # Kullanıcı şefi değiştirdi (çoğunlukla Claude kotası bittiği için): planı yeni şef sürdürür.
@@ -460,9 +463,9 @@ class Mutfak:
                 if s.EKIP[sef][1] in s.DISARI:
                     for i in plan["isler"]:
                         i["kime"] = sef if s.EKIP[i["kime"]][1] == "claude" and not i.get("secildi") else i["kime"]
-                self.soyle(no, "Mutfak", f"Planı {s.EKIP[sef][0]} devraldı.")
+                self.soyle(no, "Mutfak", tr("{0} took over the plan.", s.EKIP[sef][0]))
             self.kaydet(no)
-            self.arkada(no, "Mutfak çalışıyor", lambda: self.pisir(no, plan))
+            self.arkada(no, tr("The kitchen is working"), lambda: self.pisir(no, plan))
 
     def pisir(self, no, plan):
         c, ayar, kayit = self.sohbet[no], self.ayar(no), []
@@ -470,9 +473,9 @@ class Mutfak:
         yedek = self.yedek_sef(plan["sef"])
         yerel = any(s.EKIP[ad][1] == "yerel" for ad in [i["kime"] for i in plan["isler"]] + [yedek] * bool(yedek))
 
-        def bildir(metin):
+        def bildir(metin, **ek):
             kayit.append(metin)
-            self.soyle(no, "Mutfak", metin)
+            self.soyle(no, "Mutfak", metin, **ek)
         bitti = False
         try:
             with self.sirada(no, "yerel") if yerel else contextlib.nullcontext():
@@ -481,46 +484,46 @@ class Mutfak:
                 with contextlib.redirect_stdout(s.Satirlar(lambda m: self.durum.__setitem__(no, m))):
                     bitti = s.isleri_yap(plan, klasor, ayar, bildir, ayar["dur"], yedek)
         except Exception as hata:  # Ne olursa olsun tur kapansın, yazılanlar geri alınabilsin.
-            bildir("Durduruldu." if isinstance(hata, r.Durdu) else f"Sorun: {hata}")
+            bildir(tr("Stopped.")) if isinstance(hata, r.Durdu) else bildir(tr("Problem: {0}", hata), ton="kotu")
         finally:
             with self.kilit:
                 tur = self.turu_kapat(c)
                 self.kaydet(no)
             self.is_sirasi.release()
         if tur:
-            sayi = f"{len(plan['degisen'])} dosya"
-            self.soyle(no, "Mutfak", f"Servis hazır, {sayi} yazıldı." if bitti else f"Tur yarıda kaldı, {sayi} yazıldı.", geri=tur)
+            metin = tr("Order up! Files written: {0}.", len(plan["degisen"])) if bitti else tr("The round stopped halfway. Files written: {0}.", len(plan["degisen"]))
+            self.soyle(no, "Mutfak", metin, geri=tur, **({"ton": "iyi"} if bitti else {}))
         if no in self.dur:
             return
         son = plan.get("kontrol") if plan.get("kontrol") in s.uyeler(ayar) else plan["sef"]
-        self.durum[no] = f"{s.EKIP[son][0]} sonucu inceliyor"
+        self.durum[no] = tr("{0} is checking the result", s.EKIP[son][0])
         try:
             sef, rapor = self.sefle(no, son, lambda sef: s.raporla({**plan, "sef": sef}, "\n".join(kayit), gecmis, klasor, ayar))
             self.soyle(no, s.EKIP[sef][0], rapor)
         except r.Durdu:
             pass
         except r.Bekle as hata:
-            self.soyle(no, "Mutfak", f"Şef rapor yazamadı: {hata}")
-        return "İş bitti" if bitti else "İş yarıda kaldı"
+            self.soyle(no, "Mutfak", tr("The chef couldn't write the report: {0}", hata), ton="kotu")
+        return "Work finished" if bitti else "Stopped halfway"
 
     def geri_al(self, no, tur):
         with self.kilit:
             c = self.bos(no)
             if tur not in c["geri"]:
-                raise Red("Bu tur zaten geri alınmış.")
+                raise Red(tr("This round has already been undone."))
             if not self.is_sirasi.acquire(False):
-                raise Red("Mutfakta bir iş pişiyor. Bitince geri al.")
+                raise Red(tr("The kitchen is busy. Undo when it's done."))
             try:
                 dosyalar = list(c["geri"][tur]["degisen"])
                 atlanan = s.geri_al(c["geri"][tur])
             except (OSError, ValueError) as hata:
-                raise Red(f"Geri alınamadı: {hata}") from hata
+                raise Red(tr("Could not undo: {0}", hata)) from hata
             finally:
                 self.is_sirasi.release()
             del c["geri"][tur]
             alinan = [d for d in dosyalar if d not in atlanan]
-            self.soyle(no, "Mutfak", (f"Geri alındı: {', '.join(alinan)}." if alinan else "Hiçbir dosya geri alınmadı.")
-                       + (f" Sonradan değiştiği için dokunulmadı: {', '.join(atlanan)}." if atlanan else ""))
+            self.soyle(no, "Mutfak", (tr("Undone: {0}.", ', '.join(alinan)) if alinan else tr("No file was undone."))
+                       + (tr(" Left alone because they changed afterwards: {0}.", ', '.join(atlanan)) if atlanan else ""))
 
     @staticmethod
     def acilirler(c):
@@ -537,17 +540,17 @@ class Mutfak:
             for tur in reversed(self.bul(no)["geri"].values()):
                 if dosya in s.acilir(tur):
                     return Path(tur["klasor"])
-        raise Red("Bu dosya artık yok veya geri alınmış.")
+        raise Red(tr("This file no longer exists or was undone."))
 
     def calistir(self, no, dosya, girdi):
         klasor = self.acilan(no, dosya)
         if not dosya.endswith(".py"):
-            raise Red("Yalnızca Python programı çalıştırılır.")
+            raise Red(tr("Only Python programs can be run."))
         if self.is_sirasi.locked():
-            raise Red("Mutfakta bir iş pişiyor. Bitince çalıştır.")
+            raise Red(tr("The kitchen is busy. Run it when it's done."))
         # Alt satır sonu olmadan son input() da okunur; program bitince veya süre dolunca kapanır.
         tamam, cikti = r.testi_calistir([r.proje_pythonu(klasor), str(r.proje_yolu(klasor, dosya))], klasor, CALISMA_SURESI, girdi)
-        sure = f"\nTest {CALISMA_SURESI} saniyede bitmedi."
+        sure = tr("\nThe test did not finish in {0} seconds.", CALISMA_SURESI)
         return {"tamam": tamam, "cikti": cikti.replace(sure, "").strip(), "sure_doldu": cikti.endswith(sure), "girdi": "EOFError" in cikti}
 
     def klasorler(self):
@@ -563,14 +566,14 @@ class Mutfak:
 
     def izinli(self, klasor):
         if klasor not in {k["yol"] for k in self.klasorler()}:
-            raise Red("Bu klasör önce bilgisayardan seçilmeli.")
+            raise Red(tr("This folder has to be chosen on the computer first."))
 
     def klasor_koy(self, no, klasor):
         with self.kilit:
             self.izinli(klasor)
             c = self.bos(no)
             if c["plan"]:
-                raise Red("Plan beklerken klasör değişmez.")
+                raise Red(tr("The folder can't change while a plan is waiting."))
             c["klasor"] = klasor
             self.kaydet(no)
 
@@ -620,7 +623,7 @@ class Kapici:
 
     def sifre_koy(self, sifre):
         if not EN_KISA_SIFRE <= len(sifre) <= 200:
-            raise Red(f"Şifre en az {EN_KISA_SIFRE} karakter olsun.")
+            raise Red(tr("The password needs at least {0} characters.", EN_KISA_SIFRE))
         tuz = secrets.token_hex(16)
         with self.kilit:
             self.v["sifre"] = {"tuz": tuz, "ozet": self.ozet(sifre, tuz)}
@@ -632,18 +635,18 @@ class Kapici:
         """Yalnızca bilgisayardan kapı açılmışsa çalışır ve ilk girişte kapanır; şifreyi çalan da giremez."""
         with self.kilit:
             if time.time() > self.kapi_bitis:
-                raise Red("Yeni cihaz girişi kapalı. Bilgisayarda \"Yeni cihaza izin ver\" düğmesine bas.")
+                raise Red(tr("New devices can't enter right now. Click \"Allow a new device\" on the computer."))
             kalan = self.bekle - time.time()
             if kalan > 0:
-                raise Red(f"Çok fazla yanlış deneme. {int(kalan) + 1} saniye sonra dene.")
+                raise Red(tr("Too many wrong tries. Try again in {0} seconds.", int(kalan) + 1))
             k = self.v.get("sifre")
             if not k:
-                raise Red("Önce bilgisayardan bir şifre belirle.")
+                raise Red(tr("First set a password on the computer."))
             if len(sifre) > 200 or not hmac.compare_digest(self.ozet(sifre, k["tuz"]), k["ozet"]):
                 self.hata += 1
                 if self.hata >= 5:
                     self.bekle = time.time() + min(60 * 2 ** (self.hata - 5), 3600)
-                raise Red("Şifre yanlış.")
+                raise Red(tr("Wrong password."))
             self.hata = self.kapi_bitis = 0
             return self.v["telefon"]
 
@@ -668,7 +671,7 @@ class Kapici:
             if kareden:
                 bitis, self.kare = self.kare[1], ("", 0)
             if time.time() > bitis:
-                raise Red("Bu karekod kullanılmış veya süresi dolmuş, yenisini okut.")
+                raise Red(tr("This QR code has been used or has expired, scan a new one."))
             self.giren += kareden
             return self.v["telefon"]
 
@@ -740,11 +743,11 @@ def tailscale(*arg):
         s_ = subprocess.run([str(TAILSCALE_EXE), *arg], capture_output=True, encoding="utf-8", errors="replace",
                             timeout=25, **r.GIZLI)
     except OSError as hata:
-        raise Red("Tailscale kurulu değil. Ayarlar'daki Eksikleri kur düğmesiyle kurabilirsin.") from hata
+        raise Red(tr("Tailscale is not installed. You can install it with the \"Install what's missing\" button in Settings.")) from hata
     except subprocess.TimeoutExpired as hata:  # Funnel hesapta kapalıysa Tailscale izin adresini yazıp bekler.
         izin = re.search(r"https://login\.tailscale\.com/[\w/?=&.-]+", f"{hata.stdout} {hata.stderr}")
-        raise Red(f"Tailscale izin istiyor. Bu adresi aç, onayla, sonra yeniden dene: {izin[0]}" if izin
-                  else "Tailscale cevap vermedi.") from hata
+        raise Red(tr("Tailscale is asking for permission. Open this address, approve, then try again: {0}", izin[0]) if izin
+                  else tr("Tailscale did not answer.")) from hata
     if s_.returncode:
         raise Red("Tailscale: " + (s_.stderr or s_.stdout).strip()[:200])
     return s_.stdout
@@ -768,11 +771,11 @@ class Restoran:
             try:
                 self.dis_dinle()
             except OSError as hata:  # Yoksa "restoran zaten açık" sanılıp kapanırdı.
-                self.ev_hata = f"İnternet kapısı açılamadı: {hata}"
+                self.ev_hata = tr("The internet door could not be opened: {0}", hata)
         threading.Thread(target=self.agi_izle, daemon=True).start()
         threading.Thread(target=self.modelleri_izle, daemon=True).start()
         for no in self.mutfak.yarim:
-            self.haber(no, "İş yarıda kaldı")
+            self.haber(no, "Stopped halfway")
 
     def agi_izle(self):
         """Tailscale sonradan açılırsa veya adres değişirse telefon kapısını oraya taşır."""
@@ -833,7 +836,7 @@ class Restoran:
                 self.ev.restoran = self
                 threading.Thread(target=self.ev.serve_forever, daemon=True).start()
             except OSError as hata:
-                self.ev_hata = f"Ağ açılamadı: {hata}"
+                self.ev_hata = tr("The network could not be opened: {0}", hata)
         self.kapici.v["acik"] = ac
         self.kapici.sakla()
 
@@ -849,13 +852,13 @@ class Restoran:
         aboneler = self.kapici.v.get("aboneler")
         if not aboneler or any(b[0] == no and time.time() - b[1] < BAKMA for b in list(self.mutfak.bakan.values())):
             return
-        ad = self.mutfak.sohbet[no]["baslik"]
+        durum, ad = tr(durum), self.mutfak.sohbet[no]["baslik"]
         if r.ust_modul("chefs").secret(ad):  # Ad ilk mesajın başıdır; şifre gibi duranı gitmesin.
-            ad = "Bir sohbet"
+            ad = tr("A chat")
         yeni = [threading.Thread(target=self.bildir, args=(a, ad, durum, no), daemon=True) for a in aboneler]
         self.yolda = [t for t in self.yolda if t.is_alive()] + yeni
-        for t in yeni:
-            t.start()
+        for is_ in yeni:
+            is_.start()
 
     def bildir(self, abone, ad, durum, no):
         for bekle in BEKLEMELER:
@@ -866,7 +869,7 @@ class Restoran:
                 return
             except OSError as hata:
                 sorun = hata
-        self.mutfak.soyle(no, "Mutfak", f"Telefona bildirim gönderilemedi: {sorun}")
+        self.mutfak.soyle(no, "Mutfak", tr("The notification could not be sent to the phone: {0}", sorun))
 
     def bildirim_ac(self, abone):
         """Yeni telefona hemen bir deneme bildirimi yollar; gitmezse kaydetmez, nedenini söyler."""
@@ -874,11 +877,11 @@ class Restoran:
             return
         try:
             gitti = bildirim.yolla(self.kapici.bildirim_anahtari(), abone, r.ayarlar().get("ad") or "Junior AI Restaurant",
-                                   "Bildirimler açık", abone["kok"] + "/")
+                                   tr("Notifications are on"), abone["kok"] + "/")
         except OSError as hata:
-            raise Red(f"Bildirim gönderilemedi: {hata}") from hata
+            raise Red(tr("The notification could not be sent: {0}", hata)) from hata
         if not gitti:
-            raise Red("Telefon bildirim aboneliğini bırakmış. Yeniden dene.")
+            raise Red(tr("The phone has dropped its notification subscription. Try again."))
         self.kapici.abone(abone["adres"], abone)
 
     def yap(self, komut, v, kim, kok=""):
@@ -886,7 +889,7 @@ class Restoran:
         if komut == "durum":
             n = v.get("n", 0)
             if not isinstance(n, int) or n < 0:
-                raise Red("Geçersiz istek.")
+                raise Red(yon("Invalid request."))
             m.bakan[kim] = (v.get("sohbet"), time.time()) if v.get("bakiyor") else (None, 0)
             ayar, acik = r.ayarlar(), m.sohbet.get(v.get("sohbet"))
             uyeler = {s.hak(a) for a in s.uyeler(ayar)}
@@ -896,10 +899,10 @@ class Restoran:
                     "kota": self.kota.goster(uyeler), "yedek": self.yedek.goster(),
                     **({"telefon": self.telefon_bilgi()} if kim == "pc" else {})}
         if komut == "ekip":
-            ayar, kurulu = r.ayarlar(), s.kurulu_olanlar()
+            ayar, kurulu, surum = r.ayarlar(), s.kurulu_olanlar(), guncelle.surum()
             return {"ad": ayar.get("ad", ""), "yedek_sef": ayar.get("yedek_sef", ""), "eklentiler": eklentiler(), **({"acilis": acilis()} if kim == "pc" else {}),
                     "kurucu": KURUCU.exists() and (any(a not in kurulu for a in s.EKIP if a not in s.EK) or not TAILSCALE_EXE.exists()),
-                    "iz": ekip_izi(ayar), "surum": guncelle.surum(),
+                    "iz": ekip_izi(ayar), "surum": {**surum, "not": dil.KOD == "tr" and surum.get("not_tr") or surum.get("not", "")}, "diller": [[kod, ad] for kod, (_, ad) in dil.DILLER.items()],
                     "ekip": [{"ad": a, "isim": g, "tur": t, **dict(zip(("iyi", "zayif", "bedel"), s.bilgi(a))), "ana": a not in s.EK,
                               "grup": s.grup(a), "hak": s.hak(a), "seviye": s.seviyeler(a), "efor": ayar["efor"].get(model, ""),
                               "kurulu": a in kurulu, "acik": a in kurulu and a not in ayar["gizli_uyeler"]}
@@ -907,23 +910,23 @@ class Restoran:
         if komut == "uye":
             ad, acik = v.get("ad"), v.get("acik") is True
             if ad not in s.EKIP:
-                raise Red("Bilinmeyen üye.")
+                raise Red(yon("Unknown member."))
             if acik and s.EKIP[ad][1] in s.DISARI:  # Aboneliği yoksa nedenini şimdi söylesin.
                 try:
                     s.hesap_bak(ad)
                 except r.Bekle as hata:
-                    raise Red(f"{s.EKIP[ad][0]} açılamadı: {hata}") from hata
+                    raise Red(tr("{0} could not be turned on: {1}", s.EKIP[ad][0], hata)) from hata
             adlar = {a for a in s.EKIP if s.grup(a) == s.grup(ad)} if v.get("grup") is True else {ad}
             with m.kilit:
                 gizli = [a for a in r.ayarlar()["gizli_uyeler"] if a not in adlar] + ([] if acik else sorted(adlar))
                 if s.kurulu_olanlar() <= set(gizli):
-                    raise Red("En az bir üye açık kalmalı.")
+                    raise Red(tr("At least one member has to stay on."))
                 r.ayar_koy(gizli_uyeler=gizli)
             return self.yap("ekip", {}, kim)
         if komut == "efor":  # Modelin ne kadar düşüneceği; boşsa modelin kendi varsayılanı.
             ad, seviye = v.get("ad"), v.get("seviye")
             if ad not in s.EKIP or seviye not in ("", *s.seviyeler(ad)):
-                raise Red("Bu üyede böyle bir efor seviyesi yok.")
+                raise Red(yon("This member has no such effort level."))
             with m.kilit:
                 efor = {k: x for k, x in r.ayarlar()["efor"].items() if k != s.EKIP[ad][2]}
                 r.ayar_koy(efor={**efor, s.EKIP[ad][2]: seviye} if seviye else efor)
@@ -931,7 +934,7 @@ class Restoran:
         if komut == "yedek_sef":
             ad = v.get("ad", "")
             if ad and ad not in s.uyeler(r.ayarlar()):
-                raise Red("Bu üye kapalı veya kurulu değil.")
+                raise Red(tr("This member is off or not installed."))
             with m.kilit:
                 r.ayar_koy(yedek_sef=ad)
             return {}
@@ -949,14 +952,21 @@ class Restoran:
             return {}
         if komut == "eklenti":
             if v.get("ad") not in s.EKLENTILER:
-                raise Red("Bilinmeyen eklenti.")
+                raise Red(yon("Unknown add-on."))
             with m.kilit:
                 r.ayar_koy(eklentiler={**r.ayarlar()["eklentiler"], v["ad"]: v.get("acik") is True})
             return {"eklentiler": eklentiler()}
+        if komut == "dil":  # Uygulamanın tek dili vardır: sayfa, mesajlar, bildirimler ve üyelerin cevapları.
+            if v.get("kod") not in dil.DILLER:
+                raise Red(yon("Invalid choice."))
+            with m.kilit:
+                r.ayar_koy(dil=v["kod"])
+                dil.sec(v["kod"])
+            return {}
         if komut == "ad":
             ad = " ".join(str(v.get("ad", "")).split())[:40]
             if not ad:
-                raise Red("Bir isim yaz.")
+                raise Red(tr("Write a name."))
             with m.kilit:
                 r.ayar_koy(ad=ad)
             return {"ad": ad}
@@ -971,7 +981,7 @@ class Restoran:
                 if "ad" in v:
                     ad = " ".join(str(v["ad"]).split())[:60]
                     if not ad:
-                        raise Red("Bir ad yaz.")
+                        raise Red(tr("Write a name for the chat."))
                     c["baslik"] = ad
                 if "arsiv" in v:
                     c["arsiv"] = v["arsiv"] is True
@@ -981,7 +991,7 @@ class Restoran:
             dosya, simdi = str(v.get("dosya", "")), time.time()
             yol = r.proje_yolu(m.acilan(v.get("sohbet"), dosya), dosya)
             if yol.suffix.lower() not in (".html", ".htm"):
-                raise Red("Yalnızca sayfa açılır.")
+                raise Red(yon("Only pages can be opened."))
             anahtar = secrets.token_urlsafe(32)
             self.acik_yerler = {k: x for k, x in self.acik_yerler.items() if x[1] > simdi} | {anahtar: (yol.parent, simdi + AC_SURESI)}
             return {"adres": f"/ac/{anahtar}/{quote(yol.name)}"}
@@ -1033,7 +1043,7 @@ class Restoran:
                 return {}
             adres = self.net.kok if self.net else self.telefon_bilgi()["adres"]
             if not adres:
-                raise Red(self.ev_hata or "Önce telefon erişimini aç.")
+                raise Red(self.ev_hata or tr("First turn on phone access."))
             kare = karekod.matris(f"{adres}/#k={self.kapici.kare_kodu()}")  # # sonrası sunucuya ve önizlemelere gitmez.
             return {**self.telefon_bilgi(), "kare": kare}
         elif komut == "yeni_cihaz":
@@ -1044,7 +1054,7 @@ class Restoran:
         elif komut == "telefon_kes":
             self.kapici.telefonlari_kes()
         else:
-            raise Red("Bilinmeyen komut.")
+            raise Red(yon("Unknown command."))
         return {}
 
 
@@ -1054,8 +1064,19 @@ def ekip_izi(ayar):
 
 
 def sayfa_izi():
-    """Güncelleme sayfayı değiştirince değişir; telefonda açık kalan eski sayfa kendini yeniler."""
-    return str(SAYFA.stat().st_mtime_ns)
+    """Güncelleme sayfayı veya kullanıcı dili değiştirince değişir; başka ekranda açık kalan eski sayfa kendini yeniler."""
+    return f"{SAYFA.stat().st_mtime_ns}{dil.KOD}"
+
+
+def sayfa_yaz(nonce):
+    """Sayfa seçilen dilde. Duran yazılar {{English}} biçimindedir, betiktekiler için yalnızca sayfada geçen çeviriler gider."""
+    ham = SAYFA.read_text(encoding="utf-8")
+    sozluk = json.dumps({k: c for k, c in dil.SOZLUK.items() if k in ham}, ensure_ascii=False).replace("<", "\\u003c")
+    sayfa = re.sub(r"\{\{(.+?)\}\}", lambda m: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(tr(m[1]))), ham)
+    for ad, deger in {"__NONCE__": nonce, "__SAYFA__": sayfa_izi(), "__DIL__": dil.KOD, "__YON__": "rtl" if dil.KOD in dil.SAGDAN else "ltr",
+                      "__SOZLUK__": sozluk}.items():
+        sayfa = sayfa.replace(ad, deger)
+    return sayfa
 
 
 def eklentiler():
@@ -1082,8 +1103,8 @@ def acilis(ac=None):
 def klasor_sor(simdiki):
     kod = ("import sys,tkinter as t;from tkinter import filedialog as f;k=t.Tk();k.withdraw();"
            "k.attributes('-topmost',True);sys.stdout.reconfigure(encoding='utf-8');"
-           "print(f.askdirectory(parent=k,title='Çalışma klasörü',initialdir=sys.argv[1]))")
-    return subprocess.run([sys.executable, "-c", kod, simdiki], capture_output=True, encoding="utf-8",
+           "print(f.askdirectory(parent=k,title=sys.argv[2],initialdir=sys.argv[1]))")
+    return subprocess.run([sys.executable, "-c", kod, simdiki, tr("Work folder")], capture_output=True, encoding="utf-8",
                           **r.GIZLI).stdout.strip()
 
 
@@ -1130,7 +1151,7 @@ class Istek(BaseHTTPRequestHandler):
             yol = r.proje_yolu(yer, unquote(ad))
             tur, veri = AC_TURU[yol.suffix.lower()[1:]], yol.read_bytes()
         except (OSError, ValueError, KeyError):
-            return self.yolla(404, {"hata": "Yok"})
+            return self.yolla(404, {"hata": tr("Not found")})
         kok = f"{self.server.kok}/ac/{anahtar}/"
         ek = [("Access-Control-Allow-Origin", "*"), ("Cross-Origin-Resource-Policy", "cross-origin"), (
             "Content-Security-Policy", "sandbox allow-scripts allow-modals allow-pointer-lock allow-forms; "
@@ -1151,13 +1172,13 @@ class Istek(BaseHTTPRequestHandler):
             return self.sonuc_ver(m[1], m[2])
         if self.adres_dogru() and (m := re.fullmatch(r"/foto/([\w-]+)/([0-9a-f]{16}(?:\.yerel)?\.jpg)", self.path)):
             if not self.kim():
-                return self.yolla(401, {"hata": "Giriş gerekli"})
+                return self.yolla(401, {"hata": tr("Sign-in required")})
             with contextlib.suppress(OSError):
                 if m[1] in self.server.restoran.mutfak.sohbet:
                     return self.yolla(200, (SOHBETLER / m[1] / m[2]).read_bytes(), "image/jpeg")
         yol = self.path.partition("?")[0]  # Bildirim /?s=sohbet adresini açar.
         if not self.adres_dogru() or yol not in ("/", "/sw.js", "/manifest.json", "/simge.png"):
-            return self.yolla(404, {"hata": "Yok"})
+            return self.yolla(404, {"hata": tr("Not found")})
         if yol == "/sw.js":
             return self.yolla(200, SW.read_bytes(), "text/javascript; charset=utf-8")
         if yol == "/simge.png":
@@ -1169,10 +1190,9 @@ class Istek(BaseHTTPRequestHandler):
             bas = f"/#k={self.server.restoran.kapici.simge_kodu()}" if kim == "telefon" and "Mac OS X" in self.headers.get("User-Agent", "") else "/"
             return self.yolla(200, {"name": ad, "short_name": ad, "id": "/", "start_url": bas, "scope": "/", "display": "standalone",
                                     "icons": [{"src": "/simge.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
-                                    "lang": "tr"}, "application/manifest+json")
+                                    "lang": dil.KOD, "dir": "rtl" if dil.KOD in dil.SAGDAN else "ltr"}, "application/manifest+json")
         n = secrets.token_urlsafe(16)
-        sayfa = SAYFA.read_text(encoding="utf-8").replace("__NONCE__", n).replace("__SAYFA__", sayfa_izi())
-        self.yolla(200, sayfa.encode(), "text/html; charset=utf-8", [(
+        self.yolla(200, sayfa_yaz(n).encode(), "text/html; charset=utf-8", [(
             "Content-Security-Policy", f"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; "
             f"img-src 'self' data: blob:; script-src 'nonce-{n}'; worker-src 'self'; manifest-src 'self'; frame-src {self.server.kok}/ac/; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")])
 
@@ -1189,13 +1209,13 @@ class Istek(BaseHTTPRequestHandler):
             komut, rst = self.path.removeprefix("/api/"), self.server.restoran
             if (not self.adres_dogru() or self.headers.get("Origin") != self.server.kok
                     or self.headers.get("Content-Type") != "application/json" or not 0 < boy <= GOVDE.get(komut, 200_000)):
-                return self.geri_cevir(403, "İzin yok", boy)
+                return self.geri_cevir(403, tr("Not allowed"), boy)
             yerelden, kim = self.server is rst.pc, self.kim()
             if komut != "gir" and not kim or komut == "gir" and boy > 2000:
-                return self.geri_cevir(401, "Giriş gerekli", boy)
+                return self.geri_cevir(401, tr("Sign-in required"), boy)
             v = json.loads(self.rfile.read(boy))
             if not isinstance(v, dict):
-                raise Red("Geçersiz istek.")
+                raise Red(yon("Invalid request."))
             if komut == "gir":
                 anahtar = str(v.get("anahtar", ""))
                 if "kod" in v:
@@ -1206,14 +1226,14 @@ class Istek(BaseHTTPRequestHandler):
                                                               "Max-Age=31536000"
                                                               + ("; Secure" if self.server.kok[4] == "s" else ""))])
             if komut in YALNIZ_PC and kim != "pc":
-                return self.yolla(403, {"hata": "Bu yalnızca bilgisayardan yapılır."})
+                return self.yolla(403, {"hata": tr("This can only be done on the computer.")})
             kod, cevap = 200, rst.yap(komut, v, kim, self.server.kok)
         except Red as hata:
             kod, cevap = 400, {"hata": str(hata)}
         except (ValueError, TypeError, KeyError):
-            kod, cevap = 400, {"hata": "Geçersiz istek."}
+            kod, cevap = 400, {"hata": yon("Invalid request.")}
         except Exception as hata:  # Disk dolu gibi; sayfa bunu "ulaşılamıyor" sanmasın.
-            kod, cevap = 500, {"hata": f"Restoranda sorun: {hata}"}
+            kod, cevap = 500, {"hata": tr("Problem in the restaurant: {0}", hata)}
         self.yolla(kod, cevap)
 
 
@@ -1250,6 +1270,8 @@ def main(acilista=False):
         if not acilista and not pencere_one_al():
             pencere_ac(KAPI, json.loads(ANAHTARLAR.read_text(encoding="utf-8"))["pc"])
         return
+    if "dil" not in r.ayarlar():  # Yazılmazsa sonraki açılış bu kopyayı Türkçe günlerden kalma sanır.
+        r.ayar_koy()
     threading.Thread(target=rst.yedek.izle, daemon=True).start()
     pencere_ac(rst.kapi, rst.kapici.v["pc"])
     bitis = time.time() + (300 if acilista else 30)  # Edge'in açılması için; bilgisayar yeni açılmışken yavaştır.

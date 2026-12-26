@@ -18,6 +18,7 @@ import urllib.request
 from urllib.parse import urlsplit
 
 import restoran as r
+from dil import yon
 
 SUNUCULAR = ("push.apple.com", "fcm.googleapis.com", "push.services.mozilla.com", "notify.windows.com")
 DILIM = 6 * 3600  # Apple aynı izin belgesinin saatlerce kullanılmasını, en çok bir gün geçerli olmasını istiyor.
@@ -69,7 +70,7 @@ def acik_anahtar(gizli):
 def nokta_oku(veri):
     x, y = int.from_bytes(veri[1:33], "big"), int.from_bytes(veri[33:], "big")
     if len(veri) != 65 or veri[0] != 4 or max(x, y) >= P or (y * y - x**3 + 3 * x - B) % P:
-        raise ValueError("Geçersiz bildirim anahtarı.")
+        raise ValueError(yon("The notification key is not valid."))
     return x, y
 
 
@@ -161,10 +162,10 @@ def abone_oku(v):
     y = urlsplit(adres)
     if (y.scheme != "https" or y.netloc != y.hostname or len(adres) > 2000
             or not any(f".{y.hostname}".endswith("." + s) for s in SUNUCULAR)):
-        raise ValueError("Bilinmeyen bildirim sunucusu.")
+        raise ValueError(yon("Unknown notification server."))
     nokta_oku(coz(telefon))
     if len(coz(kimlik)) != 16:
-        raise ValueError("Geçersiz bildirim anahtarı.")
+        raise ValueError(yon("The notification key is not valid."))
     return {"adres": adres, "telefon": telefon, "kimlik": kimlik}
 
 

@@ -9,6 +9,8 @@ restoran/isler/
 restoran/harita/
 restoran/*.db
 restoran/*.yeni
+install.log
+install.lnk
 kurulum.log
 kurulum.lnk
 

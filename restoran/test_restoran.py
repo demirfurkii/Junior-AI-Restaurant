@@ -12,8 +12,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import dil
 import restoran as r
 from sinav import SORULAR
+
+dil.sec("tr")  # Testlerin beklediği metinler Türkçe; öteki dillere test_dil.py bakar.
 
 # Windows konsolu cp1252 olabilir; Turkce ciktilar testleri dusurmesin.
 for akis in (sys.stdout, sys.stderr):

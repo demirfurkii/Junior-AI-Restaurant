@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 
 import restoran as r
+from dil import tr
 
 TAZE, PLANDA, ESKI = 300, 60, 1800  # Saniye: normalde, onay beklerken ve en son ne zamana kadar geçerli.
 AZ = 20  # Yüzde bu kadar veya altı kaldıysa plan onayından önce uyarılır.
@@ -32,7 +33,7 @@ def claude_coz(metin):
     sonuc = {ad: [] for ad, k in KAYNAK.items() if k == "claude"}
     for tur, model, yuzde, ek in re.findall(r"^Current (session|week)(?: \(([^)]*)\))?: (\d+)% used(.*)$", metin, re.M):
         saat = re.search(r"resets (.+?)(?: \(|$)", ek)
-        pencere = {"ad": "5 saat" if tur == "session" else "Hafta", "kalan": max(0, 100 - int(yuzde)),
+        pencere = {"ad": "5 hours" if tur == "session" else "Week", "kalan": max(0, 100 - int(yuzde)),
                    "saat": yerel_saat(saat[1]) if saat else None}
         ozel = [ad for ad in sonuc if ad in model.lower()]
         if ozel or model.lower() in ("", "all models"):
@@ -47,19 +48,19 @@ def agy_coz(durum):
     for grup in durum["command"]["data"]["groups"]:
         en_az = sonuc["google_claude" if "claude" in grup["name"].lower() else "antigravity"]
         for b in grup["buckets"]:
-            ad = {"weekly": "Hafta", "5h": "5 saat"}.get(b.get("window"))
+            ad = {"weekly": "Week", "5h": "5 hours"}.get(b.get("window"))
             kalan = b.get("remaining_fraction")
             if ad and type(kalan) in (int, float) and 0 <= kalan <= 1:
                 saat = b.get("reset_time")
                 p = {"ad": ad, "kalan": int(kalan * 100),
                      "saat": datetime.fromisoformat(saat.replace("Z", "+00:00")).timestamp() if saat else None}
                 en_az[ad] = min(en_az.get(ad, p), p, key=lambda x: (x["kalan"], -(x["saat"] or 0)))
-    return {hak: [en_az[ad] for ad in ("5 saat", "Hafta") if ad in en_az] for hak, en_az in sonuc.items()}
+    return {hak: [en_az[ad] for ad in ("5 hours", "Week") if ad in en_az] for hak, en_az in sonuc.items()}
 
 
 def gpt_coz(sinir):
     pencereler = [p for p in (sinir.get("primary"), sinir.get("secondary")) if p]
-    return {"gpt": [{"ad": {300: "5 saat", 10080: "Hafta"}[p["windowDurationMins"]], "kalan": max(0, 100 - int(p["usedPercent"])),
+    return {"gpt": [{"ad": {300: "5 hours", 10080: "Week"}[p["windowDurationMins"]], "kalan": max(0, 100 - int(p["usedPercent"])),
                      "saat": p.get("resetsAt")} for p in pencereler]}
 
 
@@ -115,5 +116,5 @@ class Kota:
         """{"opus": [pencereler]}; [] bilinmiyor, None ilk sonuç bekleniyor. Yenilenme saati geçmiş sayı gösterilmez."""
         simdi = time.time()
         return {ad: None if k not in self.an else [] if simdi - self.an[k] > ESKI else
-                [{**p, "az": p["kalan"] <= AZ} for p in self.v[ad] if not p["saat"] or p["saat"] > simdi]
+                [{**p, "ad": tr(p["ad"]), "az": p["kalan"] <= AZ} for p in self.v[ad] if not p["saat"] or p["saat"] > simdi]
                 for ad, k in KAYNAK.items() if ad in uyeler}

@@ -4,6 +4,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import advisors
 import chefs as c
+import dil
+
+dil.sec('tr')  # Beklenen metinler Türkçe.
 
 def quota(f=1):
     buckets=[dict(name=name,remaining_fraction=f) for name in ('Weekly quota','Five hour quota')]
@@ -113,7 +116,7 @@ class DisWeb(unittest.TestCase):
             self.assertEqual(c.agy_work(metin),str(len(self.gelen)-1))  # Son parçanın cevabı.
             self.assertGreater(len(self.gelen),2)
             self.assertLess(max(map(len,self.gelen)),100000)
-            self.assertEqual(''.join(p.split(' ---\n',1)[1] for p in self.gelen),c.ARACSIZ+metin)
+            self.assertEqual(''.join(p.split(' ---\n',1)[1] for p in self.gelen),c.yon(c.ARACSIZ)+metin)
             self.eksik=1
             with self.assertRaises(c.Blocked):c.agy_work(metin)
         self.assertIsNone(c.secret('x'*300000))  # Süzgeç uzun metinde kilitlenmesin.

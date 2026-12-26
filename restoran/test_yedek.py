@@ -9,9 +9,11 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
+import dil
 import kota
 import restoran as r
 import sunucu as u
+import test_restoran  # noqa: F401  (Türkçe metinler)
 import yedek as y
 
 KULLANIM = """You are currently using your subscription
@@ -28,7 +30,7 @@ class KotaTesti(unittest.TestCase):
         with mock.patch.object(kota, "yerel_saat", lambda m: m):
             v = kota.claude_coz(KULLANIM)
         self.assertEqual([(p["ad"], p["kalan"], p["saat"]) for p in v["opus"]],
-                         [("5 saat", 12, "Dec 25, 1:40pm"), ("Hafta", 73, "Jan 2, 12pm")])
+                         [("5 hours", 12, "Dec 25, 1:40pm"), ("Week", 73, "Jan 2, 12pm")])
         self.assertEqual((v["sonnet"][2]["kalan"], v["sonnet"][2]["saat"]), (95, None))
         self.assertEqual(kota.claude_coz("biçim değişti"), {"opus": [], "sonnet": [], "haiku": []})
 
@@ -45,17 +47,17 @@ class KotaTesti(unittest.TestCase):
                                 {"window": "5h", "remaining_fraction": bes}]}
         v = kota.agy_coz({"command": {"data": {"groups": [grup("Gemini Neon", .999, .5), grup("Gemini", .155, 1), grup("Claude Models", 1, .9)]}}})
         self.assertEqual({ad: [(p["ad"], p["kalan"]) for p in pencere] for ad, pencere in v.items()},
-                         {"antigravity": [("5 saat", 50), ("Hafta", 15)], "google_claude": [("5 saat", 90), ("Hafta", 100)]})
+                         {"antigravity": [("5 hours", 50), ("Week", 15)], "google_claude": [("5 hours", 90), ("Week", 100)]})
 
     def test_gpt(self):
         v = kota.gpt_coz({"primary": {"usedPercent": 0, "windowDurationMins": 300, "resetsAt": 5},
                           "secondary": {"usedPercent": 100, "windowDurationMins": 10080, "resetsAt": 9}})["gpt"]
-        self.assertEqual([(p["ad"], p["kalan"], p["saat"]) for p in v], [("5 saat", 100, 5), ("Hafta", 0, 9)])
+        self.assertEqual([(p["ad"], p["kalan"], p["saat"]) for p in v], [("5 hours", 100, 5), ("Week", 0, 9)])
 
     def test_bilinmeyen_ve_eski_sayi_gosterilmez(self):
         k, simdi = kota.Kota(), time.time()
         self.assertEqual(k.goster({"opus", "qwen4"}), {"opus": None})
-        k.v, k.an = {"opus": [{"ad": "5 saat", "kalan": 20, "saat": simdi + 99}, {"ad": "Hafta", "kalan": 9, "saat": simdi - 1}],
+        k.v, k.an = {"opus": [{"ad": "5 hours", "kalan": 20, "saat": simdi + 99}, {"ad": "Week", "kalan": 9, "saat": simdi - 1}],
                      "sonnet": []}, {"claude": simdi}
         v = k.goster({"opus", "sonnet"})
         self.assertEqual(([(p["ad"], p["az"]) for p in v["opus"]], v["sonnet"]), ([("5 saat", True)], []))
@@ -91,7 +93,7 @@ class YedekTesti(unittest.TestCase):
     def bak(self, simdi, drive=True):
         with mock.patch.object(y, "drive_bul", lambda: self.drive if drive else None):
             self.y.bak(simdi)
-        return sorted((self.drive / y.KLASOR).glob("*"))
+        return sorted((self.drive / dil.yon(y.KLASOR)).glob("*"))
 
     def test_gizler_ve_acilir(self):
         once = (self.s / "a.json").read_bytes()

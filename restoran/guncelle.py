@@ -16,6 +16,13 @@ import time
 import zipfile
 from pathlib import Path
 
+try:
+    from dil import tr, yon
+except Exception:  # Dil dosyası bozuksa da güncelleme sürsün.
+    def tr(metin, *deger):
+        return metin.format(*deger)
+    yon = tr
+
 KOK = Path(__file__).resolve().parents[1]
 YER = KOK / ".junior/guncelleme"  # Önceki sürümün yedeği ve son kontrolün sonucu.
 SURUYOR = YER / "suruyor"  # Dosyalar değişmeye başlayınca konur, yeni sürüm açılınca kalkar.
@@ -65,7 +72,7 @@ def indir(ad, sure):
     s = subprocess.run([CURL, "-q", "-fsSL", "--max-time", str(sure), "--max-filesize", "20000000", ADRES + ad],
                        capture_output=True, **GIZLI)
     if s.returncode:
-        raise OSError(s.returncode, "internete ulaşılamadı" if s.returncode in (6, 7, 28) else f"curl {s.returncode}")
+        raise OSError(s.returncode, tr("the internet could not be reached") if s.returncode in (6, 7, 28) else f"curl {s.returncode}")
     return s.stdout
 
 
@@ -106,7 +113,7 @@ def kur(yeni):
     """Yalnızca paketteki dosyalar değişir; sohbet, ayar, giriş ve iş dosyaları pakette olmaz."""
     veri = indir(ZIP, 60)
     if hashlib.sha256(veri).hexdigest() != yeni["ozet"]:
-        raise OSError(0, "eksik indi")  # Yayın o an yenileniyor olabilir, sonraki açılışta yeniden denenir.
+        raise OSError(0, yon("the download was incomplete"))  # Yayın o an yenileniyor olabilir, sonraki açılışta yeniden denenir.
     with zipfile.ZipFile(io.BytesIO(veri)) as z:
         dosyalar = {ad.partition("/")[2]: z.read(ad) for ad in z.namelist()}
     with zipfile.ZipFile(YER / "onceki.zip", "w", zipfile.ZIP_DEFLATED) as z:
@@ -161,7 +168,7 @@ def pencere_ac(no):
         p.title("Junior AI Restaurant")
         p.resizable(False, False)
         p.attributes("-topmost", True)
-        tkinter.Label(p, text=f"Sürüm {no} kuruluyor.\nRestoran birazdan kendiliğinden açılacak.", font=("Segoe UI", 12),
+        tkinter.Label(p, text=tr("Installing version {0}.\nThe restaurant will open by itself in a moment.", no), font=("Segoe UI", 12),
                       padx=40, pady=30).pack()
         p.iconphoto(True, tkinter.PhotoImage(file=KOK / "restoran/simge.png"))
         p.eval("tk::PlaceWindow . center")
@@ -186,13 +193,13 @@ def ac(arg):
                 geri_al()
             yeni = bak("acilis" in arg)
             if yeni and yeni["no"] == durum.get("olmadi") and time.time() < durum["yeniden"]:
-                yeni, durum["hata"] = None, f"Sürüm {yeni['no']} bu bilgisayarda açılmadı."
+                yeni, durum["hata"] = None, tr("Version {0} did not start on this computer.", yeni["no"])
             if yeni:
                 pencere = pencere_ac(yeni["no"])
                 kur(yeni)
         except Exception as hata:
-            yeni, durum["hata"] = None, "Yeni sürüm kurulmadı: " + (
-                "imzası tutmuyor." if isinstance(hata, ValueError) else f"{getattr(hata, 'strerror', '') or hata}.")
+            neden = yon("its signature doesn't match") if isinstance(hata, ValueError) else getattr(hata, "strerror", "") or hata
+            yeni, durum["hata"] = None, tr("The new version was not installed: {0}.", neden)
             if SURUYOR.exists():
                 geri_al()
         surec = baslat(arg)
@@ -202,7 +209,7 @@ def ac(arg):
             surec.kill()
             surec.wait()
             geri_al()
-            durum.update(olmadi=yeni["no"], yeniden=int(time.time()) + 86400, hata=f"Sürüm {yeni['no']} bu bilgisayarda açılmadı.")
+            durum.update(olmadi=yeni["no"], yeniden=int(time.time()) + 86400, hata=tr("Version {0} did not start on this computer.", yeni["no"]))
             baslat(arg)
         if pencere:
             pencere.destroy()

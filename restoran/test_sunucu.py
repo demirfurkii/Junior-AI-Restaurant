@@ -68,6 +68,24 @@ class Salon(unittest.TestCase):
             self.assertNotEqual(self.iste("durum", {}, self.pc)[1]["sayfa"], iz)
         self.assertGreater(self.iste("ekip", {}, self.pc)[1]["surum"]["no"], 0)
 
+    def test_dil_secilir(self):
+        self.addCleanup(u.dil.sec, u.dil.KOD)
+        iz = self.iste("durum", {}, self.pc)[1]["sayfa"]
+        self.assertEqual(self.iste("dil", {"kod": "xx"}, self.pc)[0], 400)
+        yenilik = mock.patch.object(u.guncelle, "surum", lambda: {"no": 9, "not": "New", "not_tr": "Yeni"})
+        with yenilik:
+            self.assertEqual(self.iste("ekip", {}, self.pc)[1]["surum"]["not"], "Yeni")
+        self.assertEqual(self.iste("dil", {"kod": "de"}, self.pc)[:2], (200, {}))
+        with yenilik:
+            self.assertEqual(self.iste("ekip", {}, self.pc)[1]["surum"]["not"], "New")
+        self.assertEqual(r.ayarlar()["dil"], "de")
+        b = http.client.HTTPConnection("127.0.0.1", self.r.kapi, timeout=5)
+        b.request("GET", "/")
+        self.assertIn('<html lang="de"', b.getresponse().read().decode())
+        b.close()
+        self.assertNotEqual(self.iste("durum", {}, self.pc)[1]["sayfa"], iz)  # Öteki cihazların açık sayfası kendini yeniler.
+        self.assertEqual(self.iste("sohbet", {"sohbet": "yok", "ad": "x"}, self.pc)[1]["hata"], u.dil.SOZLUK["Chat not found."])
+
     def test_mesaj_sirasi(self):
         m, kapi, gelen = self.r.mutfak, threading.Event(), []
 
@@ -283,7 +301,7 @@ class Salon(unittest.TestCase):
         with mock.patch.object(s, "sor", side_effect=sor):
             no = self.iste("gonder", {"metin": "@sonnet @gpt @qwen4 fikrin?", "kip": "sohbet", "sef": "opus"}, self.pc)[1]["sohbet"]
             c = self.bekle(no)
-        self.assertEqual(sorted(k for k, _ in c["gecmis"]), ["Claude Sonnet", "Mutfak", "Qwen 3.5 4B", "Sen"])
+        self.assertEqual(sorted(k for k, *_ in c["gecmis"]), ["Claude Sonnet", "Mutfak", "Qwen 3.5 4B", "Sen"])
         self.assertEqual(u.Mutfak().sohbet[no]["gecmis"], c["gecmis"])
         self.assertEqual(len(self.iste("durum", {"sohbet": no, "n": 3}, self.pc)[1]["sohbet"]["yeni"]), 1)
 
@@ -357,7 +375,7 @@ class Salon(unittest.TestCase):
                 mock.patch.object(r, "sefe_sor", side_effect=[("```\nx\n```", 1), r.Bekle("limit")]):
             self.iste("onay", {"sohbet": no, "no": c["plan"]["no"]}, self.pc)
             c = self.bekle(no)
-        self.assertIn(["Mutfak", "Sorun: beklenmedik"], c["gecmis"])
+        self.assertIn(["Mutfak", "Sorun: beklenmedik", {"ton": "kotu"}], c["gecmis"])
         self.assertTrue(any(ek and "geri" in ek[0] for _, _, *ek in c["gecmis"]))
         self.assertEqual(len(c["plan"]["isler"]), 1)
 
@@ -953,7 +971,7 @@ class Salon(unittest.TestCase):
         self.assertEqual(self.iste("eklenti", {"ad": "caveman", "acik": False}, self.pc)[0], 200)
         self.assertEqual(self.iste("ekip", anahtar=self.pc)[1]["ad"], "Şule'nin Mutfağı")
         # Seçilmeyen ayar dosyaya yazılmaz; yoksa yeni sürümün varsayılanı eskiye takılır.
-        self.assertEqual(set(json.loads(r.AYAR_DOSYASI.read_text(encoding="utf-8"))), {"ad", "eklentiler"})
+        self.assertEqual(set(json.loads(r.AYAR_DOSYASI.read_text(encoding="utf-8"))), {"ad", "eklentiler", "dil"})
 
     def test_funnel_izni_adresiyle_soylenir(self):
         bekliyor = "import time; print('Funnel is not enabled on your tailnet.\\nhttps://login.tailscale.com/f/funnel?node=abc', flush=True); time.sleep(9)"

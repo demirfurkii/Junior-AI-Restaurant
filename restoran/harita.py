@@ -7,13 +7,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+from dil import yon
+
 KOMUTLAR = ["def", "outline", "callers", "callees", "tests", "importers", "query"]
 ARAC = {
     "name": "ara",
-    "description": ("Projenin kod haritasında arar; dosya okumaktan çok daha ucuzdur, önce bunu kullan. "
-                    "def AD: nerede tanımlı. outline DOSYA: dosyadaki sınıf ve fonksiyonlar, satır numaralarıyla. "
-                    "callers AD: kim çağırıyor. callees AD: neyi çağırıyor. tests AD: hangi testler deniyor. "
-                    "importers DOSYA: kim içe aktarıyor. query SORU: geniş arama (İngilizce kod adlarıyla)."),
+    "description": yon("Searches the project's code map; much cheaper than reading files, use this first. "
+                       "def NAME: where it is defined. outline FILE: classes and functions in the file, with line numbers. "
+                       "callers NAME: who calls it. callees NAME: what it calls. tests NAME: which tests try it. "
+                       "importers FILE: who imports it. query QUESTION: broad search (with the names used in the code)."),
     "inputSchema": {"type": "object", "additionalProperties": False, "required": ["komut", "ad"], "properties": {
         "komut": {"type": "string", "enum": KOMUTLAR}, "ad": {"type": "string", "maxLength": 200}}},
     "annotations": {"readOnlyHint": True},
@@ -31,14 +33,14 @@ def graphify(cikti, *arg):
 def ara(proje, cikti, arg, taze):
     komut, ad = arg.get("komut"), str(arg.get("ad") or "").strip()
     if komut not in KOMUTLAR or not ad or ad.startswith("-") or len(ad) > 200 or "\n" in ad:
-        raise ValueError("Geçersiz arama.")
+        raise ValueError(yon("Invalid search."))
     if not taze:  # Değişen dosya yoksa bir saniye sürer.
         Path(cikti).mkdir(parents=True, exist_ok=True)
         kod, metin = graphify(cikti, "extract", proje, "--code-only", "--no-cluster", "--out", cikti)
         if kod:
-            raise ValueError("Harita çıkarılamadı, Grep kullan. " + metin[-300:])
+            raise ValueError(yon("The map could not be made, use Grep. ") + metin[-300:])
         taze.append(True)
-    return graphify(cikti, komut, ad, "--graph", f"{cikti}/graphify-out/graph.json")[1][:8000] or "Sonuç yok."
+    return graphify(cikti, komut, ad, "--graph", f"{cikti}/graphify-out/graph.json")[1][:8000] or yon("No results.")
 
 
 def yanit(istek, proje, cikti, taze):
@@ -67,7 +69,7 @@ def main():
         try:
             cevap = {"result": yanit(istek, proje, cikti, taze)}
         except (KeyError, TypeError, AttributeError):
-            cevap = {"error": {"code": -32601, "message": "Desteklenmiyor"}}
+            cevap = {"error": {"code": -32601, "message": "Not supported"}}
         print(json.dumps({"jsonrpc": "2.0", "id": istek["id"], **cevap}), flush=True)
 
 
