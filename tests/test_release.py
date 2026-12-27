@@ -99,13 +99,13 @@ class Updating(Release):
         return "".join(file.read_text(encoding="utf-8") for file in (self.data / "logs").glob("*.log"))
 
     def until(self, condition: Callable[[], Any]) -> None:
-        try:
-            def now() -> object:
+        def now() -> Any:
             try:
                 return condition()
             except OSError:  # Looked at a file in the moment in which the update replaces it.
                 return None
-        wait_for(now, 25)
+        try:
+            wait_for(now, 25)
         except AssertionError as error:
             raise AssertionError(self.log()) from error
 
