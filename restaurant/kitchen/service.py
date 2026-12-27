@@ -416,6 +416,13 @@ class Kitchen:
         with self.lock:
             self.writing.get(name, {}).pop(member.name, None)
         try:
+            if step.kind == "open" and (new := browser.asks_for(step, owner)):
+                goes = team.goes_to(member) or member.name
+                new = replace(new, why=tr("A browser window opens on your computer, for this answer only. What is read there goes to {0}.", goes))
+                if self._ask_permission(name, member, new, talk.stop) != "allow":
+                    self.chats.say(name, KITCHEN, tr("Not allowed: {0}", f"`{new.what}`"))
+                    return f"[browser open] {new.what}\n{tr_core('Failed')}:\n" + tr_core("The user did not allow this step. Don't try it in another way; answer without it.") + "\n"
+                browser.connect(new.what, owner)
             if step.kind != "look":
                 step = browser.prepare(step, talk.folder, owner)
         except Refused as error:
@@ -445,7 +452,7 @@ class Kitchen:
             while not asking.given.wait(0.3):
                 process.check(stop)
                 if isinstance(step, browser.Step):
-                    if time.monotonic() > end or not browser.connected():
+                    if time.monotonic() > end or step.kind != "connect" and not browser.connected():
                         return "deny"
                 elif time.monotonic() > end or computer.mode() != computer.ASK:  # Changed in the meantime: then the setting decides.
                     return "allow" if computer.mode() == computer.ALL else "deny"
@@ -495,6 +502,10 @@ class Kitchen:
             raise
         if planner is chef:
             chef = by  # Whoever takes over from a chef without quota keeps the job.
+        if tasks is None:  # Nothing to plan: the chef does it as in the chat, with the same permissions.
+            chat.plan = pending
+            self._set_status(name, tr("Thinking: {0}", chef.name))
+            return self._answer(name, replace(request, targets=[[chef.id, request.question]], to_chef=True), talk)
         plan = Plan(chef.id, tasks, checker=roles.get("check", ""), research=note, skills=request.skills, asked=request.chef)
         lines = [f"{number}. **{known[task.member].name}** → `{task.file}` ({tr('will change') if task.exists else tr('new file')}): {task.outcome}"
                  for number, task in enumerate(tasks, 1)]

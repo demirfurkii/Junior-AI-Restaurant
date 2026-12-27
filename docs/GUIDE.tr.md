@@ -79,12 +79,15 @@ Arşivdekiler listenin sonundadır. Ayarlar → **Sohbetler** → **Sohbetleri y
 
 ### Tarayıcıda
 
-Artı düğmesi → **Tarayıcı**. Ekip kendine ait bir tarayıcı penceresi açar ve yalnızca orada izin verdiğin sitelere girebilir. Edge, Chrome,
-Brave veya Chromium gerekir; ek bir şey kurulmaz.
+Ne yapılacağını yazman yeter, Sohbet veya İş yap kipinde, örneğin "github.com'da yeni ne var?". Bir site gerekince bilgisayarında veya
+telefonunda bir kart, ekibin o siteyi kullanıp kullanamayacağını sorar. İzin verirsen yalnızca bu cevap için bir tarayıcı penceresi açılır. Edge,
+Chrome, Brave veya Chromium gerekir; ek bir şey kurulmaz. Bilgisayar yetkisi **İzin yok** ise ekip site istemez.
+
+Sık kullandığın veya giriş isteyen siteleri bir kez ayarlayabilirsin: artı düğmesi → **Tarayıcı**.
 
 1. Bilgisayarda izin verdiğin siteleri her satıra bir tane yaz. Sitede oturum açman gerekiyorsa **Giriş yapmak için aç** düğmesine bas,
    kendin giriş yap ve o pencereyi kapat.
-2. **Bağla** düğmesine bas ve ne yapılacağını Sohbet kipinde yaz. Telefondan da bağlayabilirsin.
+2. **Bağla** düğmesine bas ve ne yapılacağını yaz. Telefondan da bağlayabilirsin.
 3. İş bitene kadar kendi başına çalışır: sayfalara bakar, onları açar, bağlantıları izler ve arama kutularını sormadan kullanır.
 4. Bir şeyi değiştirebilecek her adımdan önce sana sorulur; sayfanın resmini ve ögenin çevresindeki çerçeveyi görürsün: düğmeler, alanlara
    yazma, dosya yükleme ve "Sil" veya "Çıkış yap" gibi okumaktan fazlasını çağrıştıran bağlantılar. Emin olamadığında sorar.
@@ -107,6 +110,9 @@ Mesaj kutusunu **Sohbet**'ten **İş yap**'a çevir. Her sohbet kendi seçimini 
    bilgisayarında çalışacak testi görürsün. Değişmesini istediğin şeyi İş yap kipinde yaz, plan düzeltilir. Görevi başkasına
    vermek için yanındaki listeyi veya **Hepsini birine ver**'i kullan.
 4. **Onayla.** Dosyalar sırayla yazılır ve test edilir. Sonunda bir rapor ve değişen satırlar gelir.
+
+Proje dosyalarıyla ilgili olmayan bir iş, örneğin bilgisayarda bir şey bulmak veya bir web sitesinde işlem yapmak, plan istemez. Baş şef onu
+hemen, [Sohbet](#bilgisayarda) kipindeki gibi sorarak kendisi yapar.
 
 İşi kendin de dağıtabilirsin: `@qwen4 menu.py, @sonnet hesap.py`.
 

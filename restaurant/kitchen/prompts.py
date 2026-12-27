@@ -55,7 +55,9 @@ Give only this JSON and keep the key names exactly as they are:
 {{"summary": "1-3 sentences for the user, {3}", "tasks": [{{"member": "<first>", "file": "calc.py",
 "outcome": "what will have changed when this task is done: in the same language, no jargon, at most 15 words", "task": "...",
 {2}, "extra": ["a file that exists in the project or is written by an earlier task"]}}]}}
-The user approves the plan before anything is written, so don't ask for permission. Only if the job can't be planned without
+If the request isn't about creating or changing files of the project, but needs something done on the user's computer, in a program or on a
+website, or needs only an answer, give only {{"act": true}}: then you get to do it yourself, step by step. Never say that you can't reach
+the computer, the browser or the internet. The user approves the plan before anything is written, so don't ask for permission. Only if the job can't be planned without
 an answer from the user, leave tasks empty and ask in summary."""
 OTHER_WRITES_TEXTS = """The task texts and the tests will be written by {0}, don't write them. In "task" say in 1-4 sentences what
 that task does and what you decided (names, behaviour, limits, what you saw in the photo if there is one). Leave "test" empty."""

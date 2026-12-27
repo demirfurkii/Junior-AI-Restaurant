@@ -161,10 +161,30 @@ def autostart(on: bool | None = None) -> bool | None:
     return False
 
 
+def _desktop() -> Path:  # Often inside OneDrive.
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as key:
+        return Path(os.path.expandvars(winreg.QueryValueEx(key, "Desktop")[0]))
+
+
+def _renew_old_icon() -> None:
+    """Before version 7 the setup made a desktop icon without a picture, so it shows the one of Python. It gets ours and starts the program of today."""
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        icon = _desktop() / "Junior AI Restaurant.lnk"
+        old = icon.read_bytes().lower()
+        if not all(text.encode("utf-16-le").lower() in old for text in ("salon.py", str(paths.ROOT / "restoran"))):  # Made anew already, or of another copy.
+            return
+        text = ("$l=(New-Object -ComObject Shell.Application).NameSpace($env:ICON_AT).ParseName($env:ICON_NAME).GetLink;"
+                "$l.Arguments=$env:ICON_ARGUMENTS;$l.WorkingDirectory=$env:ICON_FOLDER;$l.SetIconLocation($env:ICON_PICTURE,0);$l.Save()")
+        values = {"ICON_AT": str(icon.parent), "ICON_NAME": icon.name, "ICON_ARGUMENTS": f'"{paths.ROOT / "start.pyw"}" open', "ICON_FOLDER": str(paths.ROOT),
+                  "ICON_PICTURE": str(paths.WEB / "icon.ico")}
+        subprocess.run([_POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", text], env=os.environ | values, check=True, capture_output=True, timeout=30, **QUIET)
+
+
 def register(number: int) -> None:
     with contextlib.suppress(OSError), winreg.OpenKey(winreg.HKEY_CURRENT_USER, INSTALLED_KEY, 0, winreg.KEY_READ | winreg.KEY_WRITE) as key:
         if winreg.QueryValueEx(key, "InstallLocation")[0].lower() == str(paths.ROOT).lower():
             winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, str(number))
+    _renew_old_icon()
     if (paths.ROOT / ".git").exists():  # Somebody develops here.
         return
     program = str(Path(sys.executable).with_name("python.exe")).replace("%", "%%")

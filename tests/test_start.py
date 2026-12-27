@@ -171,6 +171,28 @@ class Programs(Case):
 
 @unittest.skipUnless(system.WINDOWS, "Windows")
 class CommandFile(Case):
+
+    @unittest.skipUnless(system.WINDOWS, "Windows")
+    def test_an_old_desktop_icon_gets_its_picture(self) -> None:
+        root = self.home / "Çağrı ğ"
+        desktop = self.home / "Masaüstü ğ"
+        for folder in (root / "restoran", desktop):
+            folder.mkdir(parents=True)
+        self.patch(paths, "ROOT", root)
+        self.patch(system.windows, "_desktop", lambda: desktop)
+        icon = desktop / "Junior AI Restaurant.lnk"
+        icon.write_bytes(b"")
+        make = ("$l=(New-Object -ComObject Shell.Application).NameSpace($env:AT).ParseName('Junior AI Restaurant.lnk').GetLink;"
+                "$l.Path=$env:PROGRAM;$l.Arguments='salon.py';$l.WorkingDirectory=$env:FOLDER;$l.Save()")
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", make], check=True, capture_output=True,
+                       env=os.environ | {"AT": str(desktop), "PROGRAM": sys.executable, "FOLDER": str(root / "restoran")})
+        real_register(13)
+        new = icon.read_bytes()
+        for text in (f'"{root / "start.pyw"}" open', str(paths.WEB / "icon.ico")):
+            self.assertIn(text.encode("utf-16-le"), new)
+        self.assertNotIn("salon.py".encode("utf-16-le"), new)
+        real_register(13)
+        self.assertEqual(icon.read_bytes(), new)
     def test_it_starts_the_program_from_any_folder(self) -> None:
         root = self.home / "Gökçe's & 100% restaurant"
         root.mkdir()

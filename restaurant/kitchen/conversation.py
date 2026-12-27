@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Sequence
 
-from .. import settings, team
+from .. import settings, system, team
 from ..chats.photos import ONLY_LOCAL
 from ..consult import consult, whole
 from ..errors import Postponed
@@ -186,7 +186,7 @@ def reply(member: Member, talk: Talk) -> str:
         rules += skills.style("caveman") + skills.originality()
     if able and not local:
         rules += computer.rule(talk.folder)
-    if not local and browser.connected():
+    if not local and (browser.connected() or able and system.browser()):
         rules += browser.rule()
     note, everything = other_chat(member, talk)
 

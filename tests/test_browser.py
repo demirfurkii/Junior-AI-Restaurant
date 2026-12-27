@@ -63,7 +63,7 @@ class Fake:
     """Stands in for the window."""
 
     def __init__(self) -> None:
-        self.owner, self.closed, self.done = None, threading.Event(), []
+        self.owner, self.closed, self.done, self.sites = None, threading.Event(), [], []
 
     def prepare(self, one, folder):
         return browser.replace(one, what="Publish · github.com", picture="PICTURE", box=(0, 0, 1, 1), free=one.kind == "open")
@@ -120,6 +120,49 @@ class Permission(KitchenCase):
         self.settle(name)
         self.assertEqual((self.window.done, self.said(name)[-1][1]), (["open"], "Read."))
         self.assertEqual(step("click", item=1, free=True).free, False)  # Not for the member to decide.
+
+    def alone(self) -> None:
+        """Nothing is connected and no site is allowed: the way it is when the user has set up nothing."""
+        self.patch(browser, "_now", None)
+        self.patch(browser, "_Browser", lambda: self.window)
+        self.patch(system, "browser", lambda: self.home / "browser.exe")
+        settings.save(browser_sites=[])
+
+    def test_the_member_asks_for_a_site_itself(self) -> None:
+        self.alone()
+        name = self.begin('{"browser": "open", "url": "www.github.com/a"}', '{"browser": "open", "url": "https://gist.github.com"}', "Read.")
+        asked = self.asked_for(name)
+        self.assertEqual((asked["kind"], asked["what"], asked["single"], self.window.done), ("connect", "github.com", True, []))
+        self.assertIn("Anthropic", asked["why"])
+        self.kitchen.permit(name, asked["id"], "allow")
+        self.settle(name)
+        self.assertEqual((self.window.done, self.said(name)[-1][1]), (["open", "open"], "Read."))  # The second one belongs to the same site.
+        self.assertTrue(self.window.closed.is_set())
+        self.assertEqual(settings.load()["browser_sites"], [])  # Only for this answer.
+        self.assertEqual(browser.sites(), [])
+
+    def test_a_refused_site_stays_closed(self) -> None:
+        self.alone()
+        name = self.begin('{"browser": "open", "url": "https://github.com"}', "Then not.")
+        self.kitchen.permit(name, self.asked_for(name)["id"], "deny")
+        self.settle(name)
+        self.assertEqual((self.window.done, browser.connected()), ([], False))
+
+    def test_another_site_is_asked_for_and_disconnecting_ends_it(self) -> None:
+        name = self.begin('{"browser": "look"}', '{"browser": "open", "url": "https://example.org"}', '{"browser": "open", "url": "https://github.com"}', "End.")
+        self.assertEqual(self.asked_for(name)["what"], "example.org")
+        browser.disconnect()
+        self.kitchen.permit(name, self.asked_for(name)["id"], "deny")
+        self.settle(name)
+        self.assertEqual((self.window.done, self.said(name)[-1][1]), (["look"], "End."))  # Not asked again after the user has ended it.
+
+    def test_work_that_is_no_plan_is_done_at_once(self) -> None:
+        self.alone()
+        self.answers["opus"] = ['{"act": true}', '{"browser": "open", "url": "https://github.com"}', "Read it."]
+        name = self.kitchen.send(None, "What is new on github.com?", mode="work", folder=str(self.project))
+        self.kitchen.permit(name, self.asked_for(name)["id"], "allow")
+        self.settle(name)
+        self.assertEqual((self.window.done, self.said(name)[-1][1], self.chat(name).plan), (["open"], "Read it.", None))
 
     def test_disconnecting_refuses_the_open_question(self) -> None:
         name = self.begin('{"browser": "click", "item": 1}', "Then not.")

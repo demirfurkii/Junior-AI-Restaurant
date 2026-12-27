@@ -25,9 +25,10 @@ Tek bir yapay zekâ yeter, hangisini istersen: zaten ödediğin bir abonelik, bi
 - **Tek sohbet, birçok model.** Normal yazarsan baş şef cevaplar. Başkalarına sormak için `@opus`, `@gpt` veya `@herkes` yaz.
   Her üye baş şef olabilir.
 - **İş yap kipi.** Şef proje klasörünü okur ve plan hazırlar. Onaylamadan önce istediğin görevi başkasına verebilirsin.
+  İş dosyalarla ilgili değilse plan olmaz, şef işi adım adım kendisi yapar.
 - **Bilgisayarında.** Yapılacak şeyi söyle; üye programı açar, komutu çalıştırır veya dosyayı okur. İzin verilmesin mi, her
   adımda sorulsun mu, hep izinli mi olsun, sen seçersin.
-- **Tarayıcıda.** Bir tarayıcı penceresi bağla, izin verdiğin sitelerde ekibe iş ver. Sayfaları kendisi açar, bağlantıları izler,
+- **Tarayıcıda.** Bir web sitesinde ekibe iş ver. Siteyi kullanmak için bir kez izin ister, sonra sayfaları kendisi açar, bağlantıları izler,
   arama yapar. Bir düğmeye basmadan, alan doldurmadan veya dosya yüklemeden önce sayfanın resmini bilgisayarında veya
   telefonunda görür, adıma izin verir veya vermezsin.
 - **Geri alınabilen değişiklikler.** Dosyalar değişmeden önce kopyalanır. Test geçmezse dosya eski haline döner.

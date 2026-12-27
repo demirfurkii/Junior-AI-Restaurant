@@ -81,12 +81,15 @@ chats are at the end of the list. Settings → **Chats** → **Manage chats** ha
 
 ### In the browser
 
-Plus button → **Browser**. The team gets a browser window of its own and can only open the sites you allow there. This needs Edge, Chrome,
-Brave or Chromium; nothing is installed.
+Just write what should be done, in Chat or in Work mode, for example "What is new on github.com?". When a site is needed, a card asks you,
+on the computer or on your phone, whether the team may use it. If you allow it, a browser window opens for this answer only. This needs Edge,
+Chrome, Brave or Chromium; nothing is installed. If work on the computer is set to **Not allowed**, the team doesn't ask for sites.
+
+Sites you use often, and those that need you to be signed in, can be set up once: plus button → **Browser**.
 
 1. On the computer, enter the allowed sites, one per line. If a site needs you to be signed in, choose **Open to sign in**, sign in
    yourself and close that window.
-2. Choose **Connect** and write what should be done, in Chat mode. You can also connect from your phone.
+2. Choose **Connect** and write what should be done. You can also connect from your phone.
 3. It works on its own until the job is done: it looks at pages, opens them, follows links and uses search boxes without asking.
 4. Before anything that could change something you are asked, with a picture of the page and a frame around the element: buttons, text
    in fields, uploads, and links that sound like more than reading, such as "Delete" or "Sign out". When it can't tell, it asks.
@@ -111,6 +114,9 @@ Switch the message box from **Chat** to **Work**. Every chat remembers its own c
    instructions and the test that will run on your computer. If you want something changed, write it in Work mode and the
    plan is corrected. To give a task to somebody else, use the list next to it, or **Give all to one member**.
 4. **Approve.** The files are written one after another and tested. At the end you get a report and the changed lines.
+
+A job that isn't about project files, such as finding something on this computer or doing something on a website, needs no plan. The head chef
+does it at once, with the same questions as in [Chat](#on-the-computer).
 
 You can also hand out the work yourself: `@qwen4 menu.py, @sonnet bill.py`.
 

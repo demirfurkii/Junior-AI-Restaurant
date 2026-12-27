@@ -79,8 +79,8 @@ def _workers(chef: Member, request: str, empty: set[str]) -> dict[str, Member]:
 
 
 def make(member: Member, chef: Member, talk: Talk, pending: Plan | None = None, writer: Member | None = None, found: Sequence[str] | None = None,
-         empty: Sequence[str] = ()) -> tuple[str, list[Task]]:
-    """The plan: (summary or question for the user, tasks).
+         empty: Sequence[str] = ()) -> tuple[str, list[Task] | None]:
+    """The plan: (summary or question for the user, tasks), see plan.read().
 
     member: makes the plan. chef: the head chef, usually the same. pending: a plan the user hasn't approved but written about, so that it can
     be corrected instead of made anew. writer: writes the texts and tests of the tasks afterwards. found: [researcher, note].

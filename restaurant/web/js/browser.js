@@ -41,7 +41,7 @@ export function browserLine() {
   const line = h("div", { class: "browser-line", role: "status", hidden: true });
   const draw = () => {
     line.hidden = !state.browser?.on;
-    redraw(line, icon("globe"), h("span", null, tr("Browser connected: {0}", list(state.browser?.sites || []))), button(tr("Disconnect"), () => change({ on: false }), { kind: "small danger" }));
+    redraw(line, icon("globe"), h("span", null, tr("Browser connected: {0}", list(state.browser?.now || []))), button(tr("Disconnect"), () => change({ on: false }), { kind: "small danger" }));
   };
   on("browser", draw);
   draw();

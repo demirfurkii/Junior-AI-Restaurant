@@ -105,11 +105,13 @@ def wanted_files(answer: str) -> list[str]:
         return []
 
 
-def read(answer: str, folder: Path | str, members: Iterable[str]) -> tuple[str, list[Task]]:
-    """(summary, tasks) of a plan. Every file has to be inside the project folder."""
+def read(answer: str, folder: Path | str, members: Iterable[str]) -> tuple[str, list[Task] | None]:
+    """(summary, tasks) of a plan. Tasks are None if it is no job for a plan: then the chef does it itself, see service._plan(). Every file has to be inside the project folder."""
     members = set(members)
     try:
         content = from_model(answer)
+        if content.get("act") is True and not content.get("tasks"):
+            return "", None
         tasks = []
         for given in content.get("tasks") or []:
             if given["member"] not in members:

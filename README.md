@@ -26,10 +26,10 @@ computer. Everything else is optional.
 - **One chat, several models.** Write normally and the head chef answers. Write `@opus`, `@gpt` or `@everyone` to ask
   others. Any member can be the head chef.
 - **Work mode.** The chef reads your project folder and prepares a plan. Give any task to someone else before you
-  approve it.
+  approve it. If the job isn't about files, there is no plan: the chef does it itself, step by step.
 - **On your computer.** Ask for something to be done, and a member opens the program, runs the command or reads the file.
   You choose whether that is not allowed, asked before every step, or always allowed.
-- **In the browser.** Connect a browser window and give the team a job on the sites you allow. It opens pages, follows links and
+- **In the browser.** Give the team a job on a website. It asks once whether it may use the site, then opens pages, follows links and
   searches by itself. Before it presses a button, fills in a field or uploads a file, you see a picture of the page on your
   computer or phone and allow the step or refuse it.
 - **Changes you can take back.** Files are copied before they change. If a test fails, the file goes back to how it was.

@@ -148,7 +148,7 @@ def state(r: Restaurant, given: dict, visitor: Visitor) -> dict:
         r.quota.refresh(meters, planning)
     return {"run": r.run, "version": new, "page": pages.fingerprint(), "team": r.team_print(), "chats": chats, "removed": removed if same_run else [],
             "open": opened, "quota": r.quota.show(meters), "backup": r.backup.state(), "computer": visitor.computer,
-            "browser": {"on": browsing.connected(), "sites": settings.load()["browser_sites"]},
+            "browser": {"on": browsing.connected(), "sites": settings.load()["browser_sites"], "now": browsing.sites()},
             **({"phone": r.phone_state()} if visitor.computer else {})}
 
 
