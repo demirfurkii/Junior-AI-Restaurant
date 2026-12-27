@@ -168,6 +168,19 @@ class Windows(Setup):
         self.assertEqual((list((self.home / "Desktop").iterdir()), list((self.home / "Menu").iterdir())), ([], []))
         self.assertIn("False", self.powershell(f"Test-Path 'HKCU:\\Software\\{self.key}\\Listed'"))
 
+    def test_another_web_server_is_not_taken_for_the_restaurant(self):
+        try:
+            other = http.server.HTTPServer(("127.0.0.1", 80), Publisher)  # Where an address without a port leads.
+        except OSError:
+            other = None  # There is one already, as on the computers of GitHub.
+        if other:
+            other.files = {"": b"Welcome"}
+            threading.Thread(target=other.serve_forever, daemon=True).start()
+            self.addCleanup(other.server_close)
+            self.addCleanup(other.shutdown)
+        self.assertEqual(self.setup("RUN"), ["DONE"], getattr(self, "output", ""))
+        self.assertEqual(json.loads((self.app / "data/running.json").read_text(encoding="utf-8"))["port"], self.port)
+
     def test_python_is_missing(self):
         real = Path(sys.base_prefix)
 

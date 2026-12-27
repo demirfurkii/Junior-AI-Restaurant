@@ -339,7 +339,9 @@ function Register-App {
 }
 function Test-Answers {
   try {
-    $request = [Net.WebRequest]::Create("http://127.0.0.1:$((Read-Json "$app\data\running.json").port)/"); $request.Proxy = $null; $request.Timeout = 5000
+    $port = (Read-Json "$app\data\running.json").port
+    if (-not $port) { return $false }  # Not open yet. Without a port the address would lead to any other web server on this computer.
+    $request = [Net.WebRequest]::Create("http://127.0.0.1:$port/"); $request.Proxy = $null; $request.Timeout = 5000
     $request.GetResponse().Close(); $true
   } catch { $false }
 }

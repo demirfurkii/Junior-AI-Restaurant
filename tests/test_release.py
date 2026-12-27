@@ -100,7 +100,12 @@ class Updating(Release):
 
     def until(self, condition: Callable[[], Any]) -> None:
         try:
-            wait_for(condition, 25)
+            def now() -> object:
+            try:
+                return condition()
+            except OSError:  # Looked at a file in the moment in which the update replaces it.
+                return None
+        wait_for(now, 25)
         except AssertionError as error:
             raise AssertionError(self.log()) from error
 
