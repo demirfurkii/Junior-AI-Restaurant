@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, Callable
 from urllib.parse import quote
 
-from .. import codemap, i18n, ledger, paths, remote, secretstore, services, settings, system, team, updates
+from .. import codemap, google, i18n, ledger, paths, remote, secretstore, services, settings, system, team, updates
 from ..backup import folder as synchronized_folder
 from ..chats import exporting
 from ..chats.importing import histories
@@ -172,6 +172,7 @@ def team_list(r: Restaurant, given: dict, visitor: Visitor) -> dict:
             "version": version | {"note": i18n.code() == "tr" and version.get("note_tr") or version.get("note", "")},
             "setup_done": chosen["setup_done"], "computer": computer.mode(), "message_limit": settings.LIMIT_MESSAGE, "windows": system.WINDOWS, "has_tailscale": tunnel.installed(),
             **({"autostart": system.autostart(), "chat_location": chosen["chat_location"], "drive_folder": str(synchronized_folder() or ""),
+                "google": {"offered": google.offered(), "account": chosen["google_account"]},
                 "paid_claude": chosen["paid_claude"], "data": str(paths.DATA), "screen": system.has_screen(), "server": chosen["server"], "frame": chosen["frame"]} if visitor.computer else {})}
 
 
@@ -268,13 +269,19 @@ def configure(r: Restaurant, given: dict, visitor: Visitor) -> None:
         if given["chat_location"] not in ("computer", "drive"):
             raise Refused(tr_core("Invalid choice."))
         settings.save(chat_location=given["chat_location"])
-        r.backup.look()
+        r.backup.soon() if google.connected() else r.backup.look()
     if "drive_folder" in given:
         folder = _text(given, "drive_folder")
         if folder and not Path(folder).is_dir():
             raise Refused(tr("This folder doesn't exist: {0}", folder))
         settings.save(drive_folder=folder)
         r.backup.look()
+    if "google" in given:
+        if given["google"] is True:
+            google.connect(r.backup.soon)
+        else:
+            google.disconnect()
+            r.backup.look()
 
 
 # --- Chats --------------------------------------------------------------------------------------------------------------------

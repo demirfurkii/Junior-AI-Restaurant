@@ -27,6 +27,7 @@ DEFAULTS: dict[str, Any] = {
     "paid_claude": False,  # Lets Claude Code work with a sign-in that is billed per use.
     "chat_location": "computer",  # Or "drive": also copied to a folder that syncs.
     "drive_folder": "",
+    "google_account": "",  # Its address, if the restaurant itself is connected to Google Drive, see google.py.
     "last_backup": 0,
     "backup_problem": "",
     "setup_done": False,

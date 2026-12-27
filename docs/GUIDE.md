@@ -344,8 +344,10 @@ The data folder contains your chats and photos (`chats`), the files of chats wit
 and the log. `access.json` and `secrets.json` contain sign-ins and keys: never share them.
 
 **Google Drive.** If you choose this under Settings → **Chats**, every change is also copied to the folder `Junior AI Restaurant` in
-your Drive, and once a day a zip file is added to `Junior AI Restaurant Backup`. The Google Drive program has to be on the
-computer; you can also choose the folder of another synchronizing program. The live copies contain everything you write,
+your Drive, and once a day a zip file is added to `Junior AI Restaurant Backup`. Press **Connect** and sign in on Google's own page;
+no other program is needed. The restaurant only sees the files it has put into Drive itself. If you already use the Google Drive
+program or another one that synchronizes, you can choose its folder instead. A chat you delete for good goes into the bin of your
+Drive. To withdraw the permission completely, remove the restaurant in your Google account under third-party connections. The live copies contain everything you write,
 including a password if you type one; in the daily files such lines are hidden. The daily files are never deleted.
 
 **Moving to another computer.** Export all chats as JSON and import them there, or use Google Drive on both. You can also copy

@@ -1,4 +1,4 @@
-"""Copies of the chats in a folder that another program carries to the cloud, such as the one of Google Drive.
+"""Copies of the chats in a folder that is carried to the cloud: by google.py, or by another program such as the one of Google Drive.
 
 If the user has chosen this, every change is copied there, chats from the user's other computers are fetched, and once a day a zip file is
 added in which lines that look like passwords are hidden. No copy is ever deleted, except that of a chat the user deletes for good.
@@ -10,11 +10,12 @@ import logging
 import os
 import re
 import shutil
+import threading
 import time
 from pathlib import Path
 from typing import Any, Iterator
 
-from . import paths, settings, storage, system
+from . import google, paths, settings, storage, system
 from .chats import exporting, photos
 from .chats.store import Chat, Chats
 from .errors import KitchenError
@@ -28,7 +29,9 @@ _log = logging.getLogger(__name__)
 
 
 def folder() -> Path | None:
-    """The synchronized folder: the one the user picked, or that of Google Drive."""
+    """The synchronized folder: the one the user picked, or that of Google Drive. With a Google account it is one of our own."""
+    if google.connected():
+        return google.folder()
     chosen = settings.load()["drive_folder"]
     if chosen:
         return Path(chosen) if Path(chosen).is_dir() else None
@@ -80,6 +83,7 @@ class Backup:
         self._chats = chats
         self._sent: dict[Path, float] = {}  # Copy -> time of the original when it was copied.
         self._synced, self._tried = 0.0, 0.0
+        self._google, self._lock = google.Drive(), threading.Lock()
         self.problem = ""
 
     def state(self) -> dict[str, Any]:
@@ -87,8 +91,16 @@ class Backup:
         on = chosen["chat_location"] == "drive"
         return {"on": on, "last": max(self._synced, chosen["last_backup"]) if on else 0, "problem": self.problem if on else ""}
 
+    def soon(self) -> None:
+        """Look now, but don't let the user wait for the uploads."""
+        threading.Thread(target=self.look, daemon=True, name="backup now").start()
+
     def look(self, now: float | None = None) -> None:
         """Do what is due. A problem stays on the screen until it is solved."""
+        with self._lock:
+            self._look(now)
+
+    def _look(self, now: float | None) -> None:
         now = now or time.time()
         if settings.load()["chat_location"] != "drive":
             self.problem = ""
@@ -96,14 +108,23 @@ class Backup:
         try:
             drive = folder()
             if not drive:
-                raise OSError(tr("The Google Drive folder was not found"))
+                raise OSError(tr("Connect your Google account, so that the chats can be copied.") if google.offered() and not settings.load()["drive_folder"]
+                              else tr("The Google Drive folder was not found"))
+            online = google.connected()
+            if online:
+                deleted = self._deleted()
+                self._google.receive(LIVE, lambda name: name not in self._chats and name not in deleted)
             unreadable = self._synchronize(drive / LIVE)
+            if online:
+                self._google.send(DAILY)
             self._synced = now
             self.problem = tr("Chats that could not be read from Drive: {0}", unreadable) if unreadable else ""
             if settings.load()["last_backup"] < _last_time(now) and now - self._tried >= AGAIN and any(True for _ in self._chats):
                 self._tried = now
                 write_zip(self._chats, drive)
                 settings.save(last_backup=int(now))
+                if online:
+                    self._google.send(DAILY)
         except Exception as error:  # Whatever the reason is, the user has to see it and the next round has to come.
             self.problem = str(error) or type(error).__name__
             _log.warning("Backup: %s", type(error).__name__)
@@ -163,3 +184,5 @@ class Backup:
                     path.unlink(missing_ok=True)
             with contextlib.suppress(OSError):
                 (drive / LIVE / name).rmdir()
+            if google.connected():
+                self._google.forget(f"{LIVE}/{name}")

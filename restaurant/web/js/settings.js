@@ -236,10 +236,16 @@ function chats(page) {
         (chat_location) => configure({ chat_location }).catch(say), { kind: "fill long" }),
       hint(team.chat_location === "drive" ? tr("They come back on a new computer. Everything you write goes to your Google account, including a password if you type one.")
         : tr("If the computer breaks, the chats are gone too.")),
-      team.chat_location === "drive" && setting(tr("Folder"), team.drive_folder || tr("No Google Drive folder was found on this computer."), button(tr("Choose"), async () => {
-        const folder = await pickFolder();
-        if (folder) await configure({ drive_folder: folder });
-      }, small)),
+      team.chat_location === "drive" && team.google.offered && (team.google.account
+        ? setting(tr("Google account"), team.google.account, button(tr("Disconnect"), () => configure({ google: false }), small))
+        : setting(tr("Google account"), tr("Google opens in your browser. The restaurant only sees the files it has put into Drive itself."),
+          button(tr("Connect"), () => configure({ google: true }), { kind: "small primary", icon: "cloud" }))),
+      team.chat_location === "drive" && !team.google.account && setting(team.google.offered ? tr("Or a folder") : tr("Folder"),
+        team.drive_folder || (team.google.offered ? tr("The folder of a program that synchronizes, if you have one.") : tr("No Google Drive folder was found on this computer.")),
+        button(tr("Choose"), async () => {
+          const folder = await pickFolder();
+          if (folder) await configure({ drive_folder: folder });
+        }, small)),
       backup?.problem ? note("bad", backup.problem) : backup?.on && backup.last > 0 && note("good", tr("Last synced: {0}", moment(backup.last))),
     ];
   };

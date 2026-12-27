@@ -332,8 +332,10 @@ Veri klasöründe sohbetlerin ve fotoğrafların (`chats`), proje klasörü seç
 kayıt dosyası durur. `access.json` ve `secrets.json` giriş bilgisi ve anahtar içerir: kimseyle paylaşma.
 
 **Google Drive.** Ayarlar → **Sohbetler** bölümünde bunu seçersen her değişiklik Drive'daki `Junior AI Restaurant` klasörüne de
-kopyalanır, günde bir kez `Junior AI Restaurant Backup` klasörüne bir zip eklenir. Bilgisayarda Google Drive programı
-olmalıdır; başka bir eşitleme programının klasörünü de seçebilirsin. Canlı kopyada yazdığın her şey vardır, yazdıysan şifre de;
+kopyalanır, günde bir kez `Junior AI Restaurant Backup` klasörüne bir zip eklenir. **Bağla**'ya basıp Google'ın kendi sayfasında giriş
+yap; başka program gerekmez. Restoran yalnızca Drive'a kendi koyduğu dosyaları görür. Google Drive programını veya eşitleme yapan başka
+bir programı zaten kullanıyorsan onun klasörünü de seçebilirsin. Tamamen sildiğin sohbet Drive'ının çöp kutusuna gider. İzni bütünüyle
+kaldırmak için Google hesabındaki üçüncü taraf bağlantılarından restoranı çıkar. Canlı kopyada yazdığın her şey vardır, yazdıysan şifre de;
 günlük dosyalarda böyle satırlar gizlenir. Günlük dosyalar hiç silinmez.
 
 **Başka bilgisayara taşımak.** Bütün sohbetleri JSON olarak dışa aktarıp orada al, veya ikisinde de Google Drive'ı kullan.

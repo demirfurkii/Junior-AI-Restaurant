@@ -185,7 +185,7 @@ class Restaurant:
         """Changes when the page has to ask for the team again."""
         chosen = settings.load()
         shown = [sorted((member.id, member.name, member.offered) for member in team.installed().values()),
-                 *(chosen[name] for name in ("hidden_members", "effort", "auto_members", "addons", "chef", "backup_chef", "name", "language", "computer", "server"))]
+                 *(chosen[name] for name in ("hidden_members", "effort", "auto_members", "addons", "chef", "backup_chef", "name", "language", "computer", "server", "google_account", "chat_location"))]
         return zlib.crc32(repr(shown).encode())
 
     # --- Notifications ----------------------------------------------------------------------------------------------------
