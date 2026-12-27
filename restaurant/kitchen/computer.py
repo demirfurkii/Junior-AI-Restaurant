@@ -24,7 +24,7 @@ SECONDS = 180  # Of one command.
 _LONGEST = 12_000  # Characters of a result.
 _LONGEST_LOCAL = 9000
 _FIELDS = {"run": "command", "open": "what", "read": "path", "write": "path"}
-_SECRET = ("access.json", "secrets.json", "salon.json", "server-key")  # Sign-ins and keys of the restaurant itself.
+_SECRET = ("access.json", "secrets.json", "salon.json", "server-key", "remote-debugging", "/browser-profile")  # Sign-ins and keys of the restaurant itself.
 
 RULE = """
 
@@ -106,7 +106,7 @@ def _start(folder: Path) -> Path:
     return folder if folder.is_dir() else Path.home()
 
 
-def _place(name: str, folder: Path) -> Path:
+def place(name: str, folder: Path) -> Path:
     path = Path(name).expanduser()
     return (path if path.is_absolute() else _start(folder) / path).resolve()
 
@@ -116,8 +116,9 @@ def check(step: Step, folder: Path) -> None:
     text = step.what.lower().replace("\\", "/")
     closed = any(name in text for name in _SECRET)
     if step.kind in ("read", "write"):
-        path = _place(step.what, folder)
-        own = path.is_relative_to(paths.DATA.resolve()) and not path.is_relative_to(paths.WORK.resolve())
+        path = place(step.what, folder)
+        own = path.is_relative_to(paths.DATA.resolve()) and not path.is_relative_to(paths.WORK.resolve()) \
+            or path.is_relative_to(system.browser_profile().resolve())
         closed = closed or own or path.name.lower() in _SECRET
         if any(path.match(pattern) for pattern in HIDDEN):
             raise Refused(tr("{0} looks like a file with keys or passwords. The team doesn't open such files.", path.name))
@@ -153,9 +154,9 @@ def do(step: Step, folder: Path, stop: Stop) -> tuple[bool, str]:
     try:
         check(step, folder)
         if step.kind == "read":
-            return True, _read(_place(step.what, folder))
+            return True, _read(place(step.what, folder))
         if step.kind == "write":
-            return True, _write(_place(step.what, folder), step.content)
+            return True, _write(place(step.what, folder), step.content)
         line, environment = system.shell_command(step.what) if step.kind == "run" else system.open_command(step.what)
         well, output, late = process.run_openly(line, _start(folder), SECONDS, environment, stop)
         if late:

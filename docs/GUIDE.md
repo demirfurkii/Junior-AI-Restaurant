@@ -79,6 +79,27 @@ the work stops halfway, the messages in the line wait until you send them.
 **Order.** Click a chat's name to rename, export, archive or delete it. Search looks in names and in messages. Archived
 chats are at the end of the list. Settings → **Chats** → **Manage chats** handles many at once.
 
+### In the browser
+
+Plus button → **Browser**. The team gets a browser window of its own and can only open the sites you allow there. This needs Edge, Chrome,
+Brave or Chromium; nothing is installed.
+
+1. On the computer, enter the allowed sites, one per line. If a site needs you to be signed in, choose **Open to sign in**, sign in
+   yourself and close that window.
+2. Choose **Connect** and write what should be done, in Chat mode. You can also connect from your phone.
+3. It works on its own until the job is done: it looks at pages, opens them, follows links and uses search boxes without asking.
+4. Before anything that could change something you are asked, with a picture of the page and a frame around the element: buttons, text
+   in fields, uploads, and links that sound like more than reading, such as "Delete" or "Sign out". When it can't tell, it asks.
+
+Only the address of a link is opened, the page doesn't get a click. A badly built site can still change something when an address is
+opened, so allow only sites you trust. One answer can take up to 40 steps; write again to let it go on.
+
+The window has its own profile: it isn't signed in anywhere you didn't sign in with it. It is connected through a private pipe, no port is
+opened. The connection ends with the answer, after 15 minutes without use, or at once with **Disconnect**. Passwords, codes and payment
+fields can't be filled in by the team, and lines that look like keys are left out of what it reads. Everything else on the page goes to the
+AI you ask, so don't allow sites whose contents it shouldn't see. When a page asks "Really delete?", the answer is always Cancel. Local
+models can't use the browser.
+
 ## Work
 
 Switch the message box from **Chat** to **Work**. Every chat remembers its own choice.

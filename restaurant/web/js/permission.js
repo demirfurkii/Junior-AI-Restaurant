@@ -47,6 +47,13 @@ export function permissionButton(changed) {
   return element;
 }
 
+/** The page as it is right now, with a frame around what is going to be clicked or filled in. */
+function picture(asked) {
+  const frame = h("span", { class: "target" });
+  [frame.style.left, frame.style.top, frame.style.width, frame.style.height] = asked.box.map((part) => `${part * 100}%`);
+  return h("div", { class: "page-picture" }, h("img", { src: `data:image/jpeg;base64,${asked.picture}`, alt: tr("Picture of the page") }), frame);
+}
+
 /** The card for one step that waits for an answer. */
 export function permissionCard(chat, asked) {
   const answer = (value) => async () => {
@@ -54,8 +61,9 @@ export function permissionCard(chat, asked) {
     await refresh();
   };
   return h("section", { class: "ticket asking", role: "alert", "aria-label": tr("Permission") },
-    h("header", null, icon("computer"), h("h3", null, `${asked.by}: ${asked.title}`), h("span", { class: "chip accent" }, tr("waiting for your approval"))),
+    h("header", null, icon(asked.single ? "globe" : "computer"), h("h3", null, `${asked.by}: ${asked.title}`), h("span", { class: "chip accent" }, tr("waiting for your approval"))),
     asked.why && h("p", { dir: "auto" }, asked.why),
-    codeBlock(asked.what, ""), asked.content && codeBlock(asked.content, tr("Content")),
-    h("footer", null, button(tr("Don't allow"), answer("deny")), button(tr("Allow all for this answer"), answer("rest")), button(tr("Allow"), answer("allow"), { kind: "primary", icon: "check" })));
+    asked.picture && picture(asked),
+    asked.single ? h("p", null, h("b", null, asked.what)) : codeBlock(asked.what, ""), asked.content && codeBlock(asked.content, tr("Content")),
+    h("footer", null, button(tr("Don't allow"), answer("deny")), !asked.single && button(tr("Allow all for this answer"), answer("rest")), button(tr("Allow"), answer("allow"), { kind: "primary", icon: "check" })));
 }

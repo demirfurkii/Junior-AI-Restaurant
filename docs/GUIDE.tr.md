@@ -77,6 +77,26 @@ mesajlar sen gönderene kadar bekler.
 **Düzen.** Sohbetin adına basınca adını değiştirir, dışa aktarır, arşivler veya silersin. Arama hem adlara hem mesajlara bakar.
 Arşivdekiler listenin sonundadır. Ayarlar → **Sohbetler** → **Sohbetleri yönet** birçok sohbetle birden iş yapar.
 
+### Tarayıcıda
+
+Artı düğmesi → **Tarayıcı**. Ekip kendine ait bir tarayıcı penceresi açar ve yalnızca orada izin verdiğin sitelere girebilir. Edge, Chrome,
+Brave veya Chromium gerekir; ek bir şey kurulmaz.
+
+1. Bilgisayarda izin verdiğin siteleri her satıra bir tane yaz. Sitede oturum açman gerekiyorsa **Giriş yapmak için aç** düğmesine bas,
+   kendin giriş yap ve o pencereyi kapat.
+2. **Bağla** düğmesine bas ve ne yapılacağını Sohbet kipinde yaz. Telefondan da bağlayabilirsin.
+3. İş bitene kadar kendi başına çalışır: sayfalara bakar, onları açar, bağlantıları izler ve arama kutularını sormadan kullanır.
+4. Bir şeyi değiştirebilecek her adımdan önce sana sorulur; sayfanın resmini ve ögenin çevresindeki çerçeveyi görürsün: düğmeler, alanlara
+   yazma, dosya yükleme ve "Sil" veya "Çıkış yap" gibi okumaktan fazlasını çağrıştıran bağlantılar. Emin olamadığında sorar.
+
+Bağlantının yalnızca adresi açılır, sayfaya tıklama gitmez. Kötü yapılmış bir site, adres açılınca da bir şey değiştirebilir; bu yüzden yalnızca
+güvendiğin sitelere izin ver. Bir cevap en çok 40 adım sürer; devam etmesi için yeniden yaz.
+
+Pencerenin profili ayrıdır: onunla giriş yapmadığın hiçbir yerde oturumun açık olmaz. Bağlantı özel bir borudan geçer, port açılmaz. Cevap
+bitince, 15 dakika kullanılmayınca veya **Bağlantıyı kes** düğmesiyle hemen kapanır. Ekip şifre, kod ve ödeme alanlarını dolduramaz; anahtara
+benzeyen satırlar okuduklarından çıkarılır. Sayfadaki öteki her şey sorduğun yapay zekâya gider; görmesini istemediğin sitelere izin verme.
+Sayfa "Gerçekten silinsin mi?" diye sorarsa cevap her zaman İptal olur. Yerel modeller tarayıcıyı kullanamaz.
+
 ## İş yap
 
 Mesaj kutusunu **Sohbet**'ten **İş yap**'a çevir. Her sohbet kendi seçimini hatırlar.

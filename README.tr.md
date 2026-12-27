@@ -27,7 +27,12 @@ Tek bir yapay zekâ yeter, hangisini istersen: zaten ödediğin bir abonelik, bi
 - **İş yap kipi.** Şef proje klasörünü okur ve plan hazırlar. Onaylamadan önce istediğin görevi başkasına verebilirsin.
 - **Bilgisayarında.** Yapılacak şeyi söyle; üye programı açar, komutu çalıştırır veya dosyayı okur. İzin verilmesin mi, her
   adımda sorulsun mu, hep izinli mi olsun, sen seçersin.
+- **Tarayıcıda.** Bir tarayıcı penceresi bağla, izin verdiğin sitelerde ekibe iş ver. Sayfaları kendisi açar, bağlantıları izler,
+  arama yapar. Bir düğmeye basmadan, alan doldurmadan veya dosya yüklemeden önce sayfanın resmini bilgisayarında veya
+  telefonunda görür, adıma izin verir veya vermezsin.
 - **Geri alınabilen değişiklikler.** Dosyalar değişmeden önce kopyalanır. Test geçmezse dosya eski haline döner.
+- **Fotoğraf herkese.** Sohbette fotoğraf göster. Üye fotoğraf göremiyorsa önce başka bir üye anlatır; yerel modelin varsa bunu o
+  yapar ve fotoğraf bilgisayarından çıkmaz.
 - **Sohbetlerini getir.** ChatGPT, Claude, Gemini, Copilot, Grok, DeepSeek, Mistral, Perplexity ve başka uygulamalardan içe
   aktar, istediğin modelle sürdür. Markdown, web sayfası, düz metin veya JSON olarak dışa aktar.
 - **API modelleri.** OpenAI, Anthropic, Google, OpenRouter, DeepSeek, Mistral ve başkalarının anahtarını veya kendi model
@@ -45,6 +50,8 @@ Tek bir yapay zekâ yeter, hangisini istersen: zaten ödediğin bir abonelik, bi
 Hepsinin ayrıntısı [kılavuzda](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md).
 
 ![Aynı soruya tek sohbette cevap veren dört üye](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/chat.png)
+
+![Bir üye web sayfasında Yayınla düğmesine basmak istiyor; kartta sayfanın resmi ve düğmenin çevresinde çerçeve var](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/browser.png)
 
 ## Windows'a kurulum
 
@@ -119,6 +126,9 @@ olursa ne yapacağın [kılavuzda](https://github.com/demirfurkii/Junior-AI-Rest
 - Ekip sohbette bilgisayarında iş yapabilir. Baştaki ayarda her adımdan önce sana sorar. Her şeye izin verirsen, yanılan veya
   bir web sayfasının yanılttığı bir model dosya silebilir veya dışarı gönderebilir. Giriş yapmış telefonlar da adım
   onaylayabilir; kaybettiğin telefonun girişini kapat.
+- Tarayıcı penceresinin profili ayrıdır; onunla giriş yapmadığın hiçbir yerde oturumun açık olmaz. Ekip şifre, kod ve ödeme
+  bilgisi yazamaz, bağlantı cevapla birlikte biter. Sayfada okudukları sorduğun modele gider; yalnızca içeriğini görebileceği
+  sitelere izin ver.
 - Testler ve eklentiler senin yetkinle çalışan programlardır. Onaylamadan önce plandaki teste bak, yalnızca güvendiğin
   eklentileri ekle, projelerini git'te tut.
 

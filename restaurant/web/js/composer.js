@@ -1,5 +1,6 @@
 // Where the user writes: the text, photos, another chat to read, who answers, and what waits in line.
 import { ask } from "./api.js";
+import { browserLine, openBrowser } from "./browser.js";
 import { followEnd } from "./chat.js";
 import { chef, hearChef, mode, roles, setChef, setEffort, setMode } from "./choices.js";
 import { h, touch, write as setText } from "./dom.js";
@@ -366,13 +367,14 @@ export function composer(importing) {
       suggest();
     } },
     { label: tr("Stages: who does what?"), icon: "stages", work: openStages },
+    { label: tr("Browser"), icon: "globe", hint: tr("Lets the team work on sites you allow."), work: openBrowser },
   ]));
   const tools = h("div", { class: "tools" }, plus, modes, stages, permissionButton(() => fit()), h("span", { class: "space" }), counter, chefButton, send);
   fit = fitting(tools, 4);
   const form = h("form", { class: "composer", onsubmit: (event) => {
     event.preventDefault();
     run(send, submit);
-  } }, line, h("div", { class: "composer-box" }, suggestions, attached, area, tools), goesTo, files);
+  } }, browserLine(), line, h("div", { class: "composer-box" }, suggestions, attached, area, tools), goesTo, files);
 
   const carries = (event) => event.dataTransfer?.types.includes("Files");
   addEventListener("dragover", (event) => {

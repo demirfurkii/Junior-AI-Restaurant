@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import os
 import shlex
 import shutil
@@ -13,10 +14,14 @@ import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
+from typing import Callable
+
+from .. import paths
 
 __all__ = ["QUIET", "kill_tree", "minimal_environment", "test_environment", "find_program", "is_genuine", "join_command", "lock",
            "protect", "unprotect", "restrict", "download", "root_certificate", "autostart", "register", "has_screen", "show_window",
-           "window_open", "tell", "choose_folder", "drive_folders", "shell_command", "open_command", "open_terminal", "desktop_icon", "start_ollama"]
+           "window_open", "browser", "browser_profile", "start_piped", "tell", "choose_folder", "drive_folders", "shell_command", "open_command",
+           "open_terminal", "desktop_icon", "start_ollama"]
 
 QUIET = {"start_new_session": True}
 SERVICE = "junior-ai-restaurant.service"
@@ -134,6 +139,31 @@ def show_window(url: str, title: str, color: str = "", only_front: bool = False)
 def window_open() -> bool | None:
     """The page is a tab in the user's own browser; whether it is still open can only be told from its requests."""
     return None
+
+
+def browser() -> Path | None:
+    names = ("google-chrome", "microsoft-edge", "brave-browser", "chromium", "chromium-browser")
+    return next(filter(None, map(find_program, names)), None)
+
+
+def browser_profile() -> Path:
+    """Outside the data folder, so that its cookies are in no copy of it. The name keeps copies of the restaurant apart."""
+    return Path.home() / ".local/share/junior-ai-restaurant-browser" / hashlib.sha256(str(paths.DATA).encode()).hexdigest()[:8] / "browser-profile"
+
+
+def start_piped(line: list[str]) -> tuple[int, int, Callable[[], object]]:
+    """A browser that is controlled through a pipe: (what it says, what it is told, waits for its end). It expects its ends as 3 and 4."""
+    (its_in, tell), (hear, its_out) = os.pipe(), os.pipe()
+    ends = [fcntl.fcntl(end, fcntl.F_DUPFD_CLOEXEC, 10) for end in (its_in, its_out)]
+    try:
+        begun = os.posix_spawn(line[0], line, os.environ, file_actions=[(os.POSIX_SPAWN_DUP2, end, place) for end, place in zip(ends, (3, 4))])
+    except OSError:
+        os.close(tell), os.close(hear)
+        raise
+    finally:
+        for end in (its_in, its_out, *ends):
+            os.close(end)
+    return hear, tell, lambda: os.waitpid(begun, 0)
 
 
 def tell(title: str, text: str) -> None:

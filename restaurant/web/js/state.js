@@ -17,7 +17,7 @@ export const state = {
 const listeners = new Map();
 
 /** Call the listener when one of these topics changes: chats, chat (the open one), folder (of a new one), choices, team, quota, backup, phone,
-    computer, online. Returns how to stop that. */
+    computer, browser, online. Returns how to stop that. */
 export function on(topics, listener) {
   const names = topics.split(" ");
   for (const name of names) listeners.set(name, (listeners.get(name) || new Set()).add(listener));

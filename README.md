@@ -29,7 +29,12 @@ computer. Everything else is optional.
   approve it.
 - **On your computer.** Ask for something to be done, and a member opens the program, runs the command or reads the file.
   You choose whether that is not allowed, asked before every step, or always allowed.
+- **In the browser.** Connect a browser window and give the team a job on the sites you allow. It opens pages, follows links and
+  searches by itself. Before it presses a button, fills in a field or uploads a file, you see a picture of the page on your
+  computer or phone and allow the step or refuse it.
 - **Changes you can take back.** Files are copied before they change. If a test fails, the file goes back to how it was.
+- **Photos for everyone.** Show a photo in the chat. If a member can't see photos, another one describes it first; a local
+  model does that if you have one, so the photo stays on your computer.
 - **Bring your chats along.** Import them from ChatGPT, Claude, Gemini, Copilot, Grok, DeepSeek, Mistral, Perplexity and
   other apps, and carry on with any model. Export them as Markdown, web pages, plain text or JSON.
 - **API models.** Add a key from OpenAI, Anthropic, Google, OpenRouter, DeepSeek, Mistral and others, or the address of
@@ -48,6 +53,8 @@ computer. Everything else is optional.
 The [guide](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.md) describes each of these in detail.
 
 ![Four members answering the same question in one chat](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/chat.png)
+
+![A member wants to press Publish on a web page: the card shows a picture of the page with a frame around the button](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/browser.png)
 
 ## Install on Windows
 
@@ -124,6 +131,9 @@ step and what to do if one looks different on your phone.
 - In a chat the team can work on your computer. As delivered it asks you before every step. If you allow everything, a model
   that is wrong or is misled by a web page can delete files or send them away. Signed-in phones can approve steps too, so
   sign out a phone you have lost.
+- The browser window has a profile of its own and isn't signed in anywhere you didn't sign in with it. The team can't type
+  passwords, codes or payment data, and the connection ends with the answer. What it reads on a page goes to the model you
+  ask, so allow only sites whose contents it may see.
 - Tests and plugins are programs that run with your own rights. Look at the test in the plan before you approve it, add
   only plugins you trust, and keep your projects in git.
 

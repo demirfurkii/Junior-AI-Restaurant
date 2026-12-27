@@ -16,13 +16,15 @@ import webbrowser
 import winreg
 from ctypes import wintypes
 from pathlib import Path
+from typing import Callable
 from urllib.parse import urlsplit
 
 from .. import paths
 
 __all__ = ["QUIET", "kill_tree", "minimal_environment", "test_environment", "find_program", "is_genuine", "join_command", "lock",
            "protect", "unprotect", "restrict", "download", "root_certificate", "autostart", "register", "has_screen", "show_window",
-           "window_open", "tell", "choose_folder", "drive_folders", "shell_command", "open_command", "open_terminal", "desktop_icon", "start_ollama"]
+           "window_open", "browser", "browser_profile", "start_piped", "tell", "choose_folder", "drive_folders", "shell_command", "open_command",
+           "open_terminal", "desktop_icon", "start_ollama"]
 
 QUIET = {"creationflags": subprocess.CREATE_NO_WINDOW}
 LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")
@@ -191,6 +193,10 @@ def _app_browser() -> Path | None:
     return None
 
 
+def browser() -> Path | None:
+    return _app_browser()
+
+
 def _profile() -> Path:
     """The window's own browser profile. The usual copy has kept it in the same place since version 1; any other copy gets one of its own."""
     usual = str(paths.DATA).lower() == str(Path.home() / "Junior-AI-Restaurant" / "data").lower()
@@ -215,6 +221,28 @@ def _frame(color: str) -> list[str]:
     except OSError:
         return []
     return [f"--load-extension={folder}"]
+
+
+def browser_profile() -> Path:
+    """Of the window the team works in. Outside the data folder, so that its cookies are in no copy of it."""
+    return _profile().parent / "browser-profile" / _profile().name
+
+
+def start_piped(line: list[str]) -> tuple[int, int, Callable[[], object]]:
+    """A browser that is controlled through a pipe: (what it says, what it is told, waits for its end)."""
+    (its_in, tell), (hear, its_out) = os.pipe(), os.pipe()
+    handles = [msvcrt.get_osfhandle(end) for end in (its_in, its_out)]
+    try:
+        for handle in handles:
+            os.set_handle_inheritable(handle, True)
+        begun = subprocess.Popen([line[0], f"--remote-debugging-io-pipes={handles[0]},{handles[1]}", *line[1:]],
+                                 startupinfo=subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles}))
+    except OSError:
+        os.close(tell), os.close(hear)
+        raise
+    finally:
+        os.close(its_in), os.close(its_out)
+    return hear, tell, begun.wait
 
 
 def show_window(url: str, title: str, color: str = "", only_front: bool = False) -> None:

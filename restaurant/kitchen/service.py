@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import binascii
 import contextlib
+import json
 import logging
 import re
 import secrets
@@ -22,8 +23,9 @@ from ..i18n import later, tr, tr_core
 from ..plugins import skills
 from ..providers import ollama
 from ..quota import Quota
+from ..privacy import Mask
 from ..team import Member
-from . import computer, conversation, planning, project, rounds
+from . import browser, computer, conversation, planning, project, rounds
 from .conversation import Talk
 from .plan import Plan, new_id as new_plan_id
 from .prompts import STAGES
@@ -58,12 +60,12 @@ def _photo(text: Any) -> bytes:
 class Asking:
     """A step on the computer that waits for the user's answer."""
     by: str
-    step: computer.Step
+    step: computer.Step | browser.Step
     id: str = field(default_factory=new_plan_id)
     answer: str = ""  # "allow", "rest": everything until this answer is finished, or "deny"
     given: threading.Event = field(default_factory=threading.Event)
 
-    def show(self) -> dict[str, str]:
+    def show(self) -> dict[str, Any]:
         return {"id": self.id, "by": self.by} | self.step.show()
 
 
@@ -351,11 +353,14 @@ class Kitchen:
                     else:
                         with self._turn(name, by):
                             answer = reply(by)
-                    step = computer.wanted(answer) if computer.mode() != computer.OFF else None
+                    step = browser.wanted(answer) or (computer.wanted(answer) if computer.mode() != computer.OFF else None)
                     if not step:
                         break
                     if len(steps) >= computer.MOST:
                         raise Postponed(tr("It was stopped after {0} steps on the computer. Write again to let it go on.", computer.MOST))
+                    if isinstance(step, browser.Step):
+                        steps.append(self._take_browser_step(name, by, step, talk, steps))
+                        continue
                     free, outcome = self._take_step(name, by, step, talk, free)
                     steps.append(outcome)
                 with self.lock:  # The finished answer takes the place of the one that was being written.
@@ -369,6 +374,7 @@ class Kitchen:
                     _log.exception("An answer failed")
                 self.chats.say(name, KITCHEN, tr("{0} couldn't answer: {1}", member.name, error), tone="bad")
             finally:
+                browser.finish(steps)
                 with self.lock:
                     self.writing.get(name, {}).pop(member.name, None)
                     waiting.remove(member.name)
@@ -405,7 +411,30 @@ class Kitchen:
         self._set_status(name, tr("Thinking: {0}", member.name))
         return free, computer.result(step, well, output, local)
 
-    def _ask_permission(self, name: str, member: Member, step: computer.Step, stop: Callable[[], bool]) -> str:
+    def _take_browser_step(self, name: str, member: Member, step: browser.Step, talk: Talk, owner: list[str]) -> str:
+        """The step and its result for the member. Whatever could change something is asked every time, also if everything on the computer is allowed."""
+        with self.lock:
+            self.writing.get(name, {}).pop(member.name, None)
+        try:
+            if step.kind != "look":
+                step = browser.prepare(step, talk.folder, owner)
+        except Refused as error:
+            return f"[browser {step.kind}] {tr_core('Failed')}:\n{error}\n"
+        told = Mask().hide(step.what.partition("?")[0][:300])  # An address can have a key after the "?".
+        if step.kind != "look" and not step.free and self._ask_permission(name, member, step, talk.stop) != "allow":
+            self.chats.say(name, KITCHEN, tr("Not allowed: {0}", f"`{told}`"))
+            return f"[browser {step.kind}] {told}\n{tr_core('Failed')}:\n" + tr_core("The user did not allow this step. Don't try it in another way; answer without it.") + "\n"
+        self._set_status(name, tr("{0} is working in the browser", member.name))
+        well, output = browser.do(step, talk.stop, owner)
+        _log.info("Step in the browser in chat %s by %s: %s, %s", name, member.id, step.kind, "ok" if well else "failed")
+        if step.kind != "look":
+            line = f"**{member.name}** · {step.title()}: `{told}`"
+            self.chats.say(name, KITCHEN, line if well else f"{line}\n{output[:200]}", tone="good" if well else "bad")
+        self._set_status(name, tr("Thinking: {0}", member.name))
+        told += f" = {json.dumps(step.content, ensure_ascii=False)}" if step.kind == "type" else ""  # Only for the member, which starts anew with every step.
+        return f"[browser {step.kind}] {told}\n{tr_core('Result') if well else tr_core('Failed')}:\n{output}\n"
+
+    def _ask_permission(self, name: str, member: Member, step: computer.Step | browser.Step, stop: Callable[[], bool]) -> str:
         asking = Asking(member.name, step)
         with self.lock:
             self.asking.setdefault(name, []).append(asking)
@@ -415,7 +444,10 @@ class Kitchen:
         try:
             while not asking.given.wait(0.3):
                 process.check(stop)
-                if time.monotonic() > end or computer.mode() != computer.ASK:  # Changed in the meantime: then the setting decides.
+                if isinstance(step, browser.Step):
+                    if time.monotonic() > end or not browser.connected():
+                        return "deny"
+                elif time.monotonic() > end or computer.mode() != computer.ASK:  # Changed in the meantime: then the setting decides.
                     return "allow" if computer.mode() == computer.ALL else "deny"
             return asking.answer
         finally:
@@ -430,7 +462,7 @@ class Kitchen:
             asking = next((one for one in self.asking.get(name, ()) if one.id == asked and not one.given.is_set()), None)
             if not asking:
                 raise Refused(tr("This question has already been answered."))
-            if answer not in ("allow", "rest", "deny"):
+            if answer not in ("allow", "rest", "deny") or answer == "rest" and isinstance(asking.step, browser.Step):
                 raise Refused(tr_core("Invalid choice."))
             asking.answer = answer
             asking.given.set()

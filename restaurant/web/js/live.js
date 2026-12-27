@@ -95,7 +95,7 @@ function take(answer, chat) {
   for (const id of answer.removed) state.chats.delete(id);
   if (changed.length || answer.removed.length) topics.push("chats");
   if (chat === state.current && answer.open && takeChat(answer.open)) topics.push("chat");
-  for (const name of ["quota", "backup", "phone", "computer"]) {
+  for (const name of ["quota", "backup", "phone", "computer", "browser"]) {
     if (same(still(name, state[name]), still(name, answer[name]))) continue;
     state[name] = answer[name];
     topics.push(name);

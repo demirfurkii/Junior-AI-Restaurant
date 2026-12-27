@@ -15,7 +15,7 @@ from ..process import Stop, never
 from ..providers import api
 from ..providers.base import Heard
 from ..team import Member
-from . import computer, project
+from . import browser, computer, project
 from .plan import wanted_files
 from .prompts import CHAT_ASKS_FOR_FILES, DESCRIBE
 
@@ -186,6 +186,8 @@ def reply(member: Member, talk: Talk) -> str:
         rules += skills.style("caveman") + skills.originality()
     if able and not local:
         rules += computer.rule(talk.folder)
+    if not local and browser.connected():
+        rules += browser.rule()
     note, everything = other_chat(member, talk)
 
     def compose(files: str) -> str:

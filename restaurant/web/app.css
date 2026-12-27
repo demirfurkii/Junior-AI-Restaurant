@@ -463,6 +463,12 @@ input[type="checkbox"] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; a
 .ticket-options > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .ticket-options > div > span { color: var(--faint); font-size: 0.875rem; }
 .ticket-options .member-button { flex-shrink: 0; max-width: 65%; }
+.page-picture { position: relative; overflow: hidden; margin-top: 0.6rem; border: 1px solid var(--line-strong); border-radius: var(--r1); }
+.page-picture img { display: block; width: 100%; }
+.page-picture .target { position: absolute; outline: 3px solid var(--bad); outline-offset: 2px; border-radius: 3px; box-shadow: 0 0 0 100vmax #0003; }
+.browser-line { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; padding: 0.35rem 0.4rem 0.35rem 0.8rem; border-radius: var(--r1); background: var(--accent-soft); color: var(--accent); font-size: var(--small); font-weight: 600; }
+.browser-line[hidden] { display: none; }
+.browser-line span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .asking > p { margin: 0.35rem 0 0.6rem; overflow-wrap: anywhere; }
 .asking .code { margin-top: 0.6rem; }
 .asking .code pre { max-height: 40dvh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }  /* The whole command is seen before it is allowed. */

@@ -16,6 +16,8 @@ autostart(on=None)        does the restaurant start with the computer? None: it 
 register(number)          the system's list of programs shows this version, and "junior-restaurant" works as a command
 has_screen()              somebody can see a window on this computer
 show_window(url, title, color)  opens the restaurant's window; window_open() tells if it is still there, None: that can't be told
+browser()                 a browser the team can work in; browser_profile() is the folder of its own profile
+start_piped(line)         starts it: (what it says, what it is told, waits for its end)
 tell(title, text)         shows a problem to somebody who has no terminal in front of them
 choose_folder(start, t)   the system's own folder dialog; "" if cancelled, None if there is none
 drive_folders()           folders that are synchronized with Google Drive

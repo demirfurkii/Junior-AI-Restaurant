@@ -22,7 +22,9 @@ from restaurant.providers.base import Answer
 from restaurant.team import Member
 
 # For the whole run, not only within a test: whatever still goes on after a test must not reach this computer or a real service either.
+real_browser = system.browser()
 system.find_program = lambda name: None
+system.browser = lambda: None
 system.autostart = lambda on=None: None
 real_register, system.register = system.register, lambda number: None
 system.start_ollama = lambda: False

@@ -24,7 +24,7 @@ from ..chats.importing import histories
 from ..chats.store import Chat
 from ..errors import Postponed, Refused
 from ..i18n import tr, tr_core
-from ..kitchen import computer, project
+from ..kitchen import browser as browsing, computer, project
 from ..kitchen.planning import searches_web
 from ..kitchen.prompts import STAGES
 from ..plugins import install, mcp, servers, skills
@@ -148,6 +148,7 @@ def state(r: Restaurant, given: dict, visitor: Visitor) -> dict:
         r.quota.refresh(meters, planning)
     return {"run": r.run, "version": new, "page": pages.fingerprint(), "team": r.team_print(), "chats": chats, "removed": removed if same_run else [],
             "open": opened, "quota": r.quota.show(meters), "backup": r.backup.state(), "computer": visitor.computer,
+            "browser": {"on": browsing.connected(), "sites": settings.load()["browser_sites"]},
             **({"phone": r.phone_state()} if visitor.computer else {})}
 
 
@@ -500,6 +501,22 @@ def server_install(r: Restaurant, given: dict, visitor: Visitor) -> dict:
     remote.read_address(address)
     line = [sys.executable, "-X", "utf8", str(paths.ROOT / "start.pyw"), "server", "install", address]
     return {"opened": system.open_terminal([*line, "--wait"]) if system.has_screen() else False, "command": system.join_command(line)}
+
+
+@command()
+def browser(r: Restaurant, given: dict, visitor: Visitor) -> None:
+    """Connects or disconnects the browser. A phone may do it too: which sites it opens is decided on the computer."""
+    browsing.connect() if given.get("on") is True else browsing.disconnect()
+
+
+@command(computer=True)
+def browser_sites(r: Restaurant, given: dict, visitor: Visitor) -> None:
+    settings.save(browser_sites=browsing.clean_sites(given.get("sites")))
+
+
+@command(computer=True)
+def browser_sign_in(r: Restaurant, given: dict, visitor: Visitor) -> None:
+    browsing.sign_in()
 
 
 @command(computer=True)
