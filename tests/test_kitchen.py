@@ -10,6 +10,7 @@ import unittest
 from restaurant import paths, settings, team
 from restaurant.chats.store import Chat, Chats, Request, new_id
 from restaurant.errors import Postponed, QuotaExhausted, Refused
+from restaurant.i18n import tr
 from restaurant.kitchen import service
 from restaurant.kitchen.service import Kitchen
 from restaurant.plugins import servers
@@ -160,6 +161,47 @@ class Talking(KitchenCase):
         for bad in (["no photo"], [base64.b64encode(b"GIF89a").decode()], [PHOTO] * 7, "x", [None]):
             with self.assertRaises(Refused):
                 self.kitchen.send(name, "x", photos=bad)
+
+    def test_a_local_model_describes_the_photo_for_those_who_cannot_see_it(self) -> None:
+        reader = team.photo_reader()
+        self.assertEqual(reader.service, "local")
+        self.answers |= {reader.id: "It says OPEN", "antigravity": ["Then come in", "Yes"]}
+        name = self.send("@antigravity What does it say?", photos=[PHOTO])
+        self.assertEqual(self.whom(), [reader.id, "antigravity"])
+        self.assertEqual([len(asked.given["photos"]) for asked in self.asked], [1, 0])
+        self.assertIn("It says OPEN", self.asked[1].text)
+        self.assertEqual([by for by, _ in self.said(name)], ["user", reader.name, "Antigravity"])
+        self.send("@antigravity Sure?", name)
+        self.assertEqual(self.whom(), [reader.id, "antigravity", "antigravity"])  # A photo is described only once.
+        self.assertIn("It says OPEN", self.asked[2].text)
+
+    def test_a_photo_sent_before_is_described_later(self) -> None:
+        reader = team.photo_reader()
+        self.answers |= {"opus": "A sign", reader.id: "It says OPEN", "antigravity": "Yes"}
+        name = self.send("Look", photos=[PHOTO])
+        self.send("@antigravity Is it open?", name)
+        self.assertEqual(self.whom(), ["opus", reader.id, "antigravity"])
+
+    def test_what_a_private_photo_shows_stays_here(self) -> None:
+        self.answers |= {"gemma": "SECRET PLAN", "qwen4": "SECRET PLAN", "qwen8": "Fine", "opus": "Hello", "antigravity": "Hello"}
+        name = self.send("@qwen8 Look", photos=[PHOTO])
+        self.assertIn("SECRET PLAN", self.asked[-1].text)
+        for member in ("opus", "antigravity"):
+            self.send(f"@{member} Hello", name)
+            self.assertEqual(self.asked[-1].member, member)
+            self.assertNotIn("SECRET PLAN", self.asked[-1].text)
+
+    def test_a_plan_from_a_photo(self) -> None:
+        reader = team.photo_reader()
+        self.answers |= {reader.id: "Build a clock", "antigravity": as_json({**TASK, "member": "antigravity"})}
+        name = self.send("Build this", mode="work", photos=[PHOTO], chef="antigravity")
+        self.assertIn("Build a clock", self.asked[1].text)
+        self.assertIsNotNone(self.chat(name).plan)
+
+    def test_nobody_reads_the_photo(self) -> None:
+        self.answers[team.photo_reader().id] = Postponed("no")
+        name = self.send("@antigravity Look", photos=[PHOTO])
+        self.assertIn(tr("can't see photos. These members can: {0}.", "")[:12], self.said(name)[-1][1])
 
     def test_what_cannot_be_sent(self) -> None:
         for arguments in ({"text": "  "}, {"text": "@opus"}, {"text": "x" * 20_001}, {"text": "x", "mode": "dance"}, {"text": "x", "chef": "nobody"},
@@ -426,6 +468,7 @@ class Stages(KitchenCase):
         self.send("Build this", mode="work", photos=[PHOTO], chef="antigravity", roles={"research": "opus"})
         self.assertEqual([len(asked.given["photos"]) for asked in self.asked], [1, 0])
         self.assertIn("A red car", self.asked[1].text)
+        settings.save(hidden_members=[name for name, member in team.known().items() if member.photos])  # Nobody is left who can see it.
         name = self.send("Build this", mode="work", photos=[PHOTO], chef="antigravity")
         self.assertEqual(self.results[-1], service.PROBLEM)
         self.assertIsNone(self.chat(name).plan)

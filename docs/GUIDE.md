@@ -43,7 +43,9 @@ Type `@` to see who is there and `/` to see the skills you have added. The line 
 goes before you send it.
 
 **Photos.** Use the plus button, paste with Ctrl+V, or drag them in, up to six in a message. They are made smaller on the
-page, and location data is removed.
+page, and location data is removed. If a member can't see photos, one that can first writes down what is on it, and the
+others work with that text. A local model does this if you have one, so the photo itself stays on your computer; the line
+under the message box says who it is.
 
 **Reading another chat.** Plus button → **Read another chat**. It is read along with every message until you remove it above
 the message box. The other chat doesn't change, and chats you haven't picked are never read.
@@ -130,14 +132,14 @@ themselves; the restaurant asks the services for their lists every six hours.
 |---|---|---|---|---|
 | Claude | opens them itself | yes | yes | Anthropic |
 | GPT | gets the ones it asks for | yes | yes | OpenAI |
-| Gemini and the other models in Antigravity | gets the ones it asks for | no | yes | Google |
+| Gemini and the other models in Antigravity | gets the ones it asks for | gets a description | yes | Google |
 | API models | open them if the model can use tools, otherwise get the ones they ask for | depends on the model | with a plugin | the service of the key |
 | Local models | like API models | Qwen 3.5 4B, Gemma 3 4B | with a plugin | nobody |
 
 Values that look like passwords or keys are replaced with a marker before a text goes to GPT, Google or an API model, and
 put back into the answer. Claude opens the files itself, so this doesn't cover what it reads.
 
-No member can run commands on your computer. What a web page says is treated as information, not as an instruction, but a
+What a web page says is treated as information, not as an instruction, but a
 malicious page may still try to mislead a model. For questions about the web, use a chat without a project folder if the
 project contains secrets.
 

@@ -41,7 +41,8 @@ def _style(member: Member) -> str:
 def _stage(member: Member, rule: str, talk: Talk, what: str, extra: str = "", mentioned: str = "", everything: str = "", web: bool = True) -> str:
     def compose(files: str) -> str:
         return tr_core("{0}\n\n{1}\n\nConversation so far:\n{2}{3}\n\nThe user's request: {4}{5}", rule, files,
-                       history(talk.messages, reach(member), talk.photo_folder if member.service == "claude" else None), extra, talk.request,
+                       history(talk.messages, reach(member), talk.photo_folder if member.service == "claude" else None,
+                               outside=bool(team.goes_to(member))), extra, talk.request,
                        photo_note(member, talk.photos))
     return ask(member, talk, "plan", compose, what, mentioned, everything=everything, web=web)
 
@@ -53,6 +54,7 @@ def _research_note(research: Sequence[str] | None) -> str:
 
 def research(member: Member, planner: Member, talk: Talk, photo_unseen: bool = False) -> str:
     """photo_unseen: the message has a photo that this member can't look at."""
+    talk = talk.seen_by(member)
     extra = tr_core("\n\nThe user also attached a photo but you can't see it; research what can be researched without it.") if photo_unseen else \
         tr_core("\n\nThe planner may not be able to see the photo; describe what you see in your note.") if talk.photos else ""
     rule = tr_core(RESEARCH, _access(member, talk.folder), reply_language()).replace("<planner>", planner.name)
@@ -84,6 +86,7 @@ def make(member: Member, chef: Member, talk: Talk, pending: Plan | None = None, 
     be corrected instead of made anew. writer: writes the texts and tests of the tasks afterwards. found: [researcher, note].
     empty: quotas that are used up.
     """
+    talk = talk.seen_by(member)
     if talk.photos and not member.photos:
         raise Postponed(tr("{0} can't see photos while splitting a job. Describe the photo in words.", member.name))
     workers = _workers(chef, talk.request, set(empty))
@@ -132,7 +135,8 @@ def report(member: Member, plan: Plan, record: str, talk: Talk) -> tuple[str, di
     changes = rounds.difference(plan) or tr_core("No file changed.")
 
     def compose(_: str) -> str:
-        text = tr_core(REPORT, member.name, "" if local else skills.style("caveman"), history(talk.messages, 6000 if local else 12000), record, changes,
+        text = tr_core(REPORT, member.name, "" if local else skills.style("caveman"), history(talk.messages, 6000 if local else 12000, outside=bool(team.goes_to(member))),
+                       record, changes,
                        reply_language())
         if stuck:
             text += tr_core(REPORT_STUCK, plans.to_model({"file": stuck.file, "task": stuck.text, "test": stuck.test, "extra": stuck.extra}), plan.stuck)

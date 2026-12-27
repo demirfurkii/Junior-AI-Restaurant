@@ -164,9 +164,9 @@ def team_list(r: Restaurant, given: dict, visitor: Visitor) -> dict:
                         "cost": cost, "core": member.core, "installed": name in installed, "on": name in installed and name not in chosen["hidden_members"],
                         "efforts": member.efforts, "effort": chosen["effort"].get(member.model, ""), "photos": member.photos, "goes_to": team.goes_to(member),
                         "auto": name in chosen["auto_members"], "searches": searches_web(member)})
-    version = updates.current()
+    version, reader = updates.current(), team.photo_reader()
     return {"print": r.team_print(), "name": chosen["name"], "language": i18n.code(), "languages": [[code, own] for code, (_, own) in i18n.LANGUAGES.items()],
-            "members": members, "chef": team.default_chef(), "backup_chef": chosen["backup_chef"], "stages": {name: tr(title) for name, title in STAGES.items()},
+            "members": members, "photo_reader": reader.id if reader else "", "chef": team.default_chef(), "backup_chef": chosen["backup_chef"], "stages": {name: tr(title) for name, title in STAGES.items()},
             "addons": _addons(), "skills": [{"name": skill.name, "title": skill.title, "way": skill.way} for skill in skills.added().values()],
             "version": version | {"note": i18n.code() == "tr" and version.get("note_tr") or version.get("note", "")},
             "setup_done": chosen["setup_done"], "computer": computer.mode(), "message_limit": settings.LIMIT_MESSAGE, "windows": system.WINDOWS, "has_tailscale": tunnel.installed(),

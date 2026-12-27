@@ -179,6 +179,14 @@ def default_chef() -> str:
     return order[0] if order else ""
 
 
+def photo_reader() -> Member | None:
+    """Who describes a photo for the members that can't see it: a local model if there is one, because then the photo stays here. Never an
+    API model, it costs money. Qwen 4B copies text more exactly than Gemma."""
+    seeing = [member for member in active().values() if member.photos and member.service != "api"]
+    best = settings.load()["worker"]
+    return min(seeing, key=lambda member: (member.service != "local", member.id != best, member.id != "qwen4"), default=None)
+
+
 def may_be_picked(member: Member) -> bool:
     """Without being asked for by name. An API model costs money with every request, so the user has to allow it."""
     return member.service != "api" or member.id in settings.load()["auto_members"]

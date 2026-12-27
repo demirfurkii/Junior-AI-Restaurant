@@ -44,6 +44,7 @@ class Message:
     read: dict[str, Any] | None = None  # Another chat that was read for it: {"title", "by", "outside"}
     undo: str = ""  # The round this message reports; its files can be put back.
     tone: str = ""  # "good" or "bad"
+    seen: list[str] = field(default_factory=list)  # The photos this message describes for the members that can't see them.
 
     def dump(self) -> dict[str, Any]:
         return _filled(self, ("by", "text"))

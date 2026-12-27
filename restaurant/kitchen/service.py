@@ -310,8 +310,32 @@ class Kitchen:
                 answers[by] = text
             self.chats.touch(name)
 
+    def _describe_photos(self, name: str, talk: Talk, members: Sequence[Member]) -> Talk:
+        """If one of them can't see the photos, somebody who can writes down first what is on them. If that fails, whoever is asked says so."""
+        blind, reader = [member for member in members if not member.photos], team.photo_reader()
+        photos = conversation.unread_photos(talk, blind) if blind and reader else []
+        if not photos or team.goes_to(reader) and not talk.photos:  # The page has said who reads the photos of this message, not older ones.
+            return talk
+        with self.lock:
+            before = self.status.get(name, "")
+        self._set_status(name, tr("{0} is reading the photo", reader.name))
+        try:
+            with self._turn(name, reader):
+                text = conversation.describe(reader, photos, talk.stop)
+        except Stopped:
+            raise
+        except KitchenError as error:
+            _log.warning("%s couldn't read a photo: %s", reader.name, error)
+            return talk
+        finally:
+            if before:
+                self._set_status(name, before)
+        self.chats.say(name, reader.name, text, seen=[photo.name for photo in photos])
+        return replace(talk, messages=[*talk.messages, self.chats.get(name).messages[-1]], described=True)
+
     def _answer(self, name: str, request: Request, talk: Talk) -> str:
         known = team.known()
+        talk = self._describe_photos(name, talk, [known[member] for member, _ in request.targets])
         waiting, results = [known[member].name for member, _ in request.targets], set()
 
         def one(target: Sequence[str]) -> None:
@@ -323,7 +347,7 @@ class Kitchen:
                 by, free = member, False
                 while True:
                     if request.to_chef:
-                        by, answer = self._with_backup(name, by, reply, bool(talk.photos))
+                        by, answer = self._with_backup(name, by, reply, bool(talk.photos) and not talk.described)
                     else:
                         with self._turn(name, by):
                             answer = reply(by)
@@ -421,15 +445,19 @@ class Kitchen:
         planner = known[roles.get("plan", request.chef)]
         writer = known[roles.get("prompts", request.chef)]
         writer = None if writer is planner else writer
-        note, photos_seen = None, talk.photos
+        note = None
         try:
             talk.folder.mkdir(parents=True, exist_ok=True)
+            researcher = known[roles["research"]] if "research" in roles else None
+            if not (researcher and researcher.photos):  # Otherwise the research note says what is on the photo.
+                talk = self._describe_photos(name, talk, [planner, *([researcher] if researcher else [])])
+            photos_seen = talk.photos
             if "research" in roles:
                 note, photos_seen = self._research(name, known[roles["research"]], planner, talk, pending)
             empty = [member.meter for member in team.active().values() if self.quota.empty(member.meter)]
             own = replace(talk, photos=photos_seen)
             by, (summary, tasks) = self._with_backup(name, planner, lambda who: planning.make(
-                who, who if planner is chef else chef, own, pending, writer, note, empty), bool(photos_seen))
+                who, who if planner is chef else chef, own, pending, writer, note, empty), bool(photos_seen) and not talk.described)
         except Exception:
             chat.plan = pending  # The plan the user already had must not get lost because nobody could answer.
             raise
@@ -452,11 +480,11 @@ class Kitchen:
             self.chats.say(name, KITCHEN, tr("The research note ({0}) is still here, no new research was done.", pending.research[0]))
             self._set_status(name, tr("{0} is splitting the job", planner.name))
             return pending.research, ()
-        if talk.photos and not (member.photos or planner.photos):
+        if talk.photos and not (member.photos or planner.photos or talk.described):
             raise Postponed(tr("{0} can't see photos while splitting a job. Describe the photo in words.", planner.name))
-        unseen = bool(talk.photos) and not member.photos
+        unseen = bool(talk.photos) and not member.photos and not talk.described
         own = replace(talk, photos=() if unseen else talk.photos, other=None)
-        by, text = self._with_backup(name, member, lambda who: planning.research(who, planner, own, unseen), bool(own.photos))
+        by, text = self._with_backup(name, member, lambda who: planning.research(who, planner, own, unseen), bool(own.photos) and not talk.described)
         self.chats.say(name, by.name, f"**{tr('Research')}**\n\n{text}")
         self._set_status(name, tr("{0} is splitting the job", planner.name))
         return [by.name, text], talk.photos if planner.photos else ()  # Otherwise the researcher has described it in the note.

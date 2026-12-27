@@ -140,11 +140,14 @@ function targets() {
 function drawGoesTo() {
   const who = targets(), work = mode() === "work";
   if (!who.length) return setText(goesTo, "");
-  const outside = who.some((member) => !isLocal(member)), blind = draft().photos.length > 0 && who.filter((member) => !member.photos).map((member) => member.name);
+  const blind = draft().photos.length > 0 && who.filter((member) => !member.photos).map((member) => member.name);
+  const reader = blind.length > 0 && state.members.get(state.team.photo_reader);  // Describes the photo for them.
+  if (reader && !who.includes(reader)) who.push(reader);
+  const outside = who.some((member) => !isLocal(member));
   const planner = state.members.get(work ? roles().plan || chef() : ""), parts = [
     !outside ? tr("Stays on your computer ({0}).", list(who.map((member) => member.name)))
       : work ? tr("This conversation and the project files needed go to {0}.", destinations(who)) : tr("Goes to {0}.", destinations(who)),
-    blind.length > 0 && tr("{0} can't see photos.", list(blind)),
+    blind.length > 0 && (reader ? tr("{0} can't see photos, so {1} describes them first.", list(blind), reader.name) : tr("{0} can't see photos.", list(blind))),
     planner && isLocal(planner) && tr("A local model's plan may be weak, read it before you approve."),
   ];
   goesTo.classList.toggle("local", !outside);

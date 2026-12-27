@@ -42,7 +42,9 @@ Kimler olduğunu görmek için `@`, eklediğin becerileri görmek için `/` yaz.
 metnin nereye gideceğini söyler.
 
 **Fotoğraf.** Artı düğmesiyle, Ctrl+V ile yapıştırarak veya sürükleyip bırakarak eklenir; bir mesaja en çok altı tane. Sayfada
-küçültülür, konum bilgisi silinir.
+küçültülür, konum bilgisi silinir. Fotoğraf göremeyen bir üye varsa, görebilen biri önce fotoğrafta ne olduğunu yazar, ötekiler
+o yazıyla çalışır. Yerel modelin varsa bunu o yapar, fotoğrafın kendisi bilgisayarından çıkmaz; kimin okuyacağı mesaj kutusunun
+altında yazar.
 
 **Başka sohbeti okutmak.** Artı düğmesi → **Başka sohbeti okut**. Mesaj kutusunun üstünden kaldırana kadar her mesajla birlikte
 okunur. Öteki sohbet değişmez, seçmediğin sohbetler hiç okunmaz.
@@ -124,14 +126,14 @@ katılır; listelere altı saatte bir bakılır.
 |---|---|---|---|---|
 | Claude | kendisi açar | görür | yapar | Anthropic |
 | GPT | istediklerini alır | görür | yapar | OpenAI |
-| Gemini ve Antigravity'deki öteki modeller | istediklerini alır | görmez | yapar | Google |
+| Gemini ve Antigravity'deki öteki modeller | istediklerini alır | anlatımını alır | yapar | Google |
 | API modelleri | araç kullanabiliyorsa kendisi açar, yoksa istediklerini alır | modele bağlı | eklentiyle | anahtarın servisi |
 | Yerel modeller | API modelleri gibi | Qwen 3.5 4B, Gemma 3 4B | eklentiyle | hiçbir yer |
 
 Şifre veya anahtar gibi görünen değerlerin yerine, metin GPT'ye, Google'a veya bir API modeline gitmeden önce işaret konur ve
 cevapta geri yazılır. Claude dosyaları kendisi açtığı için bu, onun okuduklarını kapsamaz.
 
-Hiçbir üye bilgisayarında komut çalıştıramaz. Web sayfalarında yazanlar talimat değil, bilgi sayılır; yine de kötü niyetli bir
+Web sayfalarında yazanlar talimat değil, bilgi sayılır; yine de kötü niyetli bir
 sayfa modeli yanıltmayı deneyebilir. Projende gizli bilgi varsa internet sorularını klasör seçmediğin bir sohbette sor.
 
 **Yerel modeller** küçüktür. Net işlerde iyidirler: bir fonksiyon, bir özet, bir dönüştürme. Dosyanın tamamını yeniden yazdıkları
