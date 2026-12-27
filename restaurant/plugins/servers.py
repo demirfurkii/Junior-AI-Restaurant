@@ -5,7 +5,7 @@ import json
 import re
 import shlex
 import threading
-from pathlib import Path
+from pathlib import PureWindowsPath
 from typing import Any
 
 from .. import paths, secretstore, storage
@@ -74,7 +74,7 @@ def read(text: str) -> dict[str, dict[str, Any]]:
         if not parts:
             raise Refused(tr("Write an address, a command or the JSON from the plugin's page."))
         program = [part for part in parts[1:] if not part.startswith("-")]
-        name = re.sub(r"(@[\w.^~-]+)?$", "", program[0].rpartition("/")[2] if program else Path(parts[0]).stem)
+        name = re.sub(r"(@[\w.^~-]+)?$", "", program[0].rpartition("/")[2] if program else PureWindowsPath(parts[0]).stem)
         listed = {name: {"command": parts[0], "args": parts[1:]}}
     return {clean_name(name): _clean(entry) for name, entry in listed.items()}
 

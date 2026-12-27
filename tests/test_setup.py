@@ -71,7 +71,7 @@ class Publisher(http.server.BaseHTTPRequestHandler):
 
 class Setup(unittest.TestCase):
     def setUp(self) -> None:
-        self.home = Path(tempfile.mkdtemp(prefix="junior-test-")) / "Çığ Öz"  # Letters that old programs trip over.
+        self.home = Path(tempfile.mkdtemp(prefix="junior-test-")).resolve() / "Çığ Öz"  # Letters that old programs trip over.
         self.home.mkdir()
         self.addCleanup(shutil.rmtree, self.home.parent, True)
         self.source = self.home / "Downloads/Junior-AI-Restaurant"
@@ -104,6 +104,13 @@ class Scripts(unittest.TestCase):
 class Windows(Setup):
     def setUp(self) -> None:
         super().setUp()
+        wrong = self.home / "PowerShell 7/Microsoft.PowerShell.Security"  # As if setup was started from PowerShell 7: its modules don't work here.
+        wrong.mkdir(parents=True)
+        (wrong / "Microsoft.PowerShell.Security.psd1").write_text("@{ ModuleVersion = '7.0.0.0'; PowerShellVersion = '7.0'; "
+                                                                  "CmdletsToExport = 'Get-AuthenticodeSignature' }", encoding="ascii")
+        path = mock.patch.dict(os.environ, {"PSModulePath": f"{wrong.parent};{os.environ.get('PSModulePath', '')}"})
+        path.start()
+        self.addCleanup(path.stop)
         self.app, self.port = self.home / "Restaurant", free_ports()
         for name in ("Desktop", "Menu"):
             (self.home / name).mkdir()

@@ -59,7 +59,7 @@ class Case(unittest.TestCase):
     language = os.environ.get("JUNIOR_TEST_LANGUAGE", "en")
 
     def setUp(self) -> None:
-        self.home = Path(tempfile.mkdtemp(prefix="junior-test-"))
+        self.home = Path(tempfile.mkdtemp(prefix="junior-test-")).resolve()
         self.addCleanup(remove, self.home)
         before = paths.DATA
         self.addCleanup(paths.use, before)

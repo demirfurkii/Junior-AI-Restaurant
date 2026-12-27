@@ -240,12 +240,14 @@ _POWERSHELL = str(SYSTEM32 / "WindowsPowerShell/v1.0/powershell.exe")
 # The text comes in a variable of the environment: so nothing in it has to be escaped, and it can be longer than a command line.
 # Out-String, because PowerShell can end before it has written a table.
 _RUN = r"""
+$env:PSModulePath = "$PSHOME\Modules;$([Environment]::GetEnvironmentVariable('PSModulePath', 'Machine'))"
 [Console]::OutputEncoding=[Text.Encoding]::UTF8; $OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'
 $text=$env:RESTAURANT_TEXT; Remove-Item Env:RESTAURANT_TEXT; $global:LASTEXITCODE=0; $global:RestaurantWell=$false
 & ([scriptblock]::Create($text + "`n" + '$global:RestaurantWell=$?')) | Out-String -Stream -Width 200
 if ($LASTEXITCODE) { exit $LASTEXITCODE }; if (-not $global:RestaurantWell) { exit 1 }; exit 0
 """
 _OPEN = r"""
+$env:PSModulePath = "$PSHOME\Modules;$([Environment]::GetEnvironmentVariable('PSModulePath', 'Machine'))"
 [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Stop'; $w=$env:RESTAURANT_TEXT; Remove-Item Env:RESTAURANT_TEXT
 if ($w -match '^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|org|net|io|dev|ai|app|tv|gov|edu|[a-z]{2})(/\S*)?$' -and -not (Test-Path -LiteralPath $w)) { $w="https://$w" }
 if ($w -match '^(https?|mailto|ms-settings):' -or (Test-Path -LiteralPath $w)) { Start-Process -FilePath $w; "Opened: $w"; exit 0 }

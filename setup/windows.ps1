@@ -16,6 +16,7 @@ param([switch]$Yes, [string]$Language, [switch]$Uninstall,
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+$env:PSModulePath = "$PSHOME\Modules;$([Environment]::GetEnvironmentVariable('PSModulePath', 'Machine'))"  # Started from PowerShell 7 it would look for its commands in that one's folders.
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Web.Extensions
 
 function L($text) {  # The text in the chosen language, with the other arguments in the places of {0}, {1}.
