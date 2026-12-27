@@ -1,234 +1,187 @@
 # Junior AI Restaurant
 
-**Claude, GPT, Gemini ve ücretsiz yerel modeller, Windows bilgisayarındaki tek bir sohbet penceresinde ekip olarak
-çalışır.**
+**Claude, GPT, Gemini, API modelleri ve ücretsiz yerel modeller tek sohbet penceresinde, tek ekip olarak çalışır. Windows ve Linux için.**
 
 [![Son sürüm](https://img.shields.io/github/v/release/demirfurkii/Junior-AI-Restaurant?label=s%C3%BCr%C3%BCm&color=1f43a8)](https://github.com/demirfurkii/Junior-AI-Restaurant/releases/latest)
-![Windows 10 ve 11](https://img.shields.io/badge/Windows-10%20%7C%2011-1f43a8)
+[![Testler](https://github.com/demirfurkii/Junior-AI-Restaurant/actions/workflows/tests.yml/badge.svg)](https://github.com/demirfurkii/Junior-AI-Restaurant/actions/workflows/tests.yml)
+![Windows ve Linux](https://img.shields.io/badge/sistem-Windows%20%7C%20Linux-1f43a8)
 ![18 dil](https://img.shields.io/badge/dil-18-1f43a8)
 [![MIT lisansı](https://img.shields.io/badge/lisans-MIT-1f43a8)](LICENSE)
 
-[English](README.md) · **Türkçe**
+[English](README.md) · **Türkçe** · [Kılavuz](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md)
 
-Ne istediğini yazarsın; baş şef işi görevlere böler, testleri yazar, hangisini kimin yapacağını önerir. Sen planı
-onaylamadan hiçbir şey çalışmaz. Sonra ekip dosyaları yazar, testler senin bilgisayarında koşar. Sonucu beğenmezsen
-bütün turu tek tıkla geri alırsın.
+İşi anlat; baş şef görevlere böler, testleri yazar, kimin ne yapacağını önerir. Sen planı onaylamadan hiçbir şey çalışmaz.
+Sonra ekip dosyaları yazar, testler bilgisayarında çalışır. Sonucu beğenmezsen bütün tur tek tıkla geri alınır.
 
-Elindeki aboneliklerle çalışır, API anahtarı kullanmaz.
+Tek bir yapay zekâ yeter, hangisini istersen: zaten ödediğin bir abonelik, bir API anahtarı veya bilgisayarında çalışan
+ücretsiz bir model. Gerisi isteğe bağlıdır.
 
-![Onay bekleyen üç görevli bir plan; her görevin yanında kimin yapacağını seçtiğin liste var](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/plan.png)
+![Onay bekleyen üç görevlik plan; her görevin yanında kimin yapacağını seçmek için bir liste var](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/plan.png)
 
-<sub>Ekran görüntülerindeki sohbetler ve kota sayıları örnektir.</sub>
+<sub>Resimlerdeki sohbetler ve kota sayıları örnek veridir.</sub>
 
 ## Neler yapar
 
-- **Tek sohbette birkaç model.** Normal yazınca baş şef cevaplar. `@opus`, `@gemma` veya `@herkes` yazınca ötekilere
-  sorarsın.
-- **İş yap kipi.** Şef proje klasörünü okur, plan hazırlar. Her görevi başka üyeye verebilir, ne kadar düşüneceğini
-  seçebilirsin.
-- **Şefin kendi işini de paylaştır.** Araştırma, planlama, promptlar ve son kontrol ayrı modellere gidebilir.
+- **Tek sohbet, birçok model.** Normal yazarsan baş şef cevaplar. Başkalarına sormak için `@opus`, `@gpt` veya `@herkes` yaz.
+  Her üye baş şef olabilir.
+- **İş yap kipi.** Şef proje klasörünü okur ve plan hazırlar. Onaylamadan önce istediğin görevi başkasına verebilirsin.
+- **Bilgisayarında.** Yapılacak şeyi söyle; üye programı açar, komutu çalıştırır veya dosyayı okur. İzin verilmesin mi, her
+  adımda sorulsun mu, hep izinli mi olsun, sen seçersin.
 - **Geri alınabilen değişiklikler.** Dosyalar değişmeden önce kopyalanır. Test geçmezse dosya eski haline döner.
-- **Kalan hak gözünün önünde.** Ekip panelinde her aboneliğin kalanı yazar. Baş şefin hakkı bitince yedek şef
-  devralabilir.
-- **Yerel modeller.** Qwen ve Gemma ekran kartında ücretsiz çalışır, onlara yazdıkların bilgisayarında kalır.
-- **Telefon.** Karekodu okutup aynı sohbetleri her yerden kullanırsın. Telefona bir şey kurulmaz.
-- **Web araştırması, fotoğraf, bildirim, sohbetlerde arama, kendi renklerin** ve istersen sohbetlerinin kendi Google
-  Drive'ında bir kopyası.
+- **Sohbetlerini getir.** ChatGPT, Claude, Gemini, Copilot, Grok, DeepSeek, Mistral, Perplexity ve başka uygulamalardan içe
+  aktar, istediğin modelle sürdür. Markdown, web sayfası, düz metin veya JSON olarak dışa aktar.
+- **API modelleri.** OpenAI, Anthropic, Google, OpenRouter, DeepSeek, Mistral ve başkalarının anahtarını veya kendi model
+  sunucunun adresini ekle. Yalnızca sen isteyince kullanılırlar.
+- **Eklentiler.** GitHub'dan veya herkese açık kayıttan beceri ve MCP sunucusu ekle: belgeler, veritabanları, tasarım araçları.
+  Tek model değil, bütün ekip kullanır.
+- **Kendi sunucunda.** Ayarlara adresini yaz, restoran SSH ile oraya kendini kursun. Bilgisayarın ve telefonun onu aynı anda
+  kullanır.
+- **Telefonun.** Karekodu okut, aynı sohbetleri her yerden kullan. Telefona hiçbir şey kurulmaz.
+- **Yerel modeller.** Ekran kartında çalışırlar, ücretsizdirler, onlara yazdıkların bilgisayarında kalır.
+- **Kota gözünün önünde.** Ekip panelinde her abonelikten ne kaldığı görünür. Baş şefin hakkı bitince yedek şef devralabilir.
 
-Hepsi [kılavuzda](restoran/OKUBENI.md) ayrıntılı anlatılır.
+Hepsinin ayrıntısı [kılavuzda](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md).
 
-![Dört üye aynı soruyu tek sohbette cevaplıyor](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/chat.png)
+![Aynı soruya tek sohbette cevap veren dört üye](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/chat.png)
 
-## Gerekenler
+## Windows'a kurulum
 
-- Windows 10 (1809 veya sonrası, 64 bit) ya da Windows 11. Mac'te ve Linux'ta çalışmaz.
-- Ücretli bir Claude aboneliği: Pro, Max, Ultra veya Team.
-- İsteğe bağlı: GPT üyeleri için ChatGPT Plus, Pro veya Team; Google üyeleri için Google AI Pro veya Ultra.
-- İsteğe bağlı: yerel modeller için en az 4 GB belleği olan NVIDIA veya AMD ekran kartı.
+1. [Son sürümü indir](https://github.com/demirfurkii/Junior-AI-Restaurant/releases/latest/download/Junior-AI-Restaurant.zip)
+   ve çıkar (sağ tık → **Tümünü ayıkla**).
+2. Çıkan klasörde **Install**'a çift tıkla, açılan pencerede **Kur**'a bas.
+3. Restoran açılır ve hangi yapay zekâyı bağlamak istediğini sorar.
 
-Gerisini kurucu getirir.
+![Üç adımlı kurulum penceresi](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/setup.png)
 
-## Kur
+Windows 10 (1809 ve sonrası, 64 bit) veya Windows 11 gerekir, yönetici yetkisi gerekmez. Uygulamanın kendisi yaklaşık 1
+MB'dir. Kurulumun kurduğu tek başka şey Python'dur (33 MB, python.org'dan), o da bilgisayarında yoksa.
 
-1. [Son sürümü
-   indir](https://github.com/demirfurkii/Junior-AI-Restaurant/releases/latest/download/Junior-AI-Restaurant.zip), bir
-   klasöre çıkar (sağ tık → **Tümünü ayıkla**).
-2. Çıkan klasördeki **Install.cmd** dosyasına çift tıkla. Ekibini ve [sohbetlerinin nerede
-   saklanacağını](#sohbetler-nerede-saklanır) seç, **Kur**'a bas.
-3. Açılan sayfada Claude hesabına gir. GPT, Gemini, Google Drive veya telefonu seçtiysen onların giriş sayfaları da
-   sırayla açılır.
+Kurulum, kod imzalama sertifikası olmayan bir betiktir; Windows uyarabilir. **Çalıştır**'ı seç, "Windows kişisel
+bilgisayarınızı korudu" yazarsa **Ek bilgi → Yine de çalıştır**. İstersen önce [windows.ps1](setup/windows.ps1) dosyasını oku.
 
-![Kurulum penceresi: solda seçimler, sağda adımlar ve inen boyut](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/setup.png)
+## Linux'a kurulum
 
-Restoran kullanılabilir olunca kendisi açılır ve ona isim vermeni ister. Yerel modeller o sırada hâlâ iniyor olabilir;
-kurulum penceresini "Restoranın hazır" yazana kadar kapatma. Yarıda kalırsa Install.cmd'yi yeniden aç, kaldığı yerden
-sürer.
+```sh
+curl -fsSL https://github.com/demirfurkii/Junior-AI-Restaurant/releases/latest/download/install.sh | sh
+```
 
-Kurucu, kod imza sertifikası olmayan bir betiktir; bu yüzden Windows uyarabilir. **Çalıştır**'a, "bilgisayarınızı
-korudu" yazıyorsa **Ek bilgi → Yine de çalıştır**'a bas. İstersen önce [install.ps1](restoran/install.ps1) dosyasını
-oku.
+Python 3.10 veya üstü gerekir, güncel her dağıtımda vardır. İstersen önce [betiği](setup/linux.sh) oku.
 
-### Yapay zekâna da kurdurabilirsin
+- **Masaüstünde** menünde bir uygulama olur.
+- **Sunucuda, normal kullanıcıyla** o kullanıcının servisi olarak çalışır.
+- **Sunucuda, root ile** kendi kullanıcısı olan bir sistem servisi olur; bu kullanıcı sistemin geri kalanını değiştiremez.
+  Python yoksa dağıtımın kendi paketinden kurulur.
 
-Çıkardığın klasörü, bilgisayarında komut çalıştırabilen yapay zekânla aç (Claude Code, Codex, Cursor, Antigravity gibi)
-ve şunu yaz:
+Sunucuda sayfaya yalnızca sunucunun kendisinden ulaşılır. Kurulum, kendi bilgisayarında çalıştıracağın bir `ssh` komutu ve
+tek kullanımlık bir adres yazar; adresi açınca içeridesin. `junior-restaurant link` istediğin zaman yenisini yazar. Kendi
+alan adını veya telefonunu kullanmayı [kılavuz](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md#sunucuda) anlatır.
 
-> README.md'yi oku ve restoranı kur.
+## Bir yapay zekâ bağla
 
-### Ne iner
+Aşağıdakilerin herhangi birini **Ayarlar → Yapay zekâ servisleri** veya **API modelleri** bölümünden bağla. Uygulama bir
+programı ancak yanındaki **Kur** düğmesine basınca, kendi yayıncısından indirir; giriş de yayıncının kendi sayfasında
+yapılır.
 
-| Program | Ne için | İndirme |
+| Elinde olan | Kurulan | İndirme |
 |---|---|---|
-| Python, Claude Code, graphify | restoranın kendisi, baş şef, kod haritası | 0,4 GB |
-| Ollama ve yerel modeller | ücretsiz üyeler. Ekran kartının belleğine göre 1–3 model seçilir, 4 GB'tan küçükse atlanır | 5–14 GB |
-| Google Drive, istersen | sohbetleri Drive'da saklamak | 0,3 GB |
-| Tailscale, istersen | telefondan girmek | 0,2 GB |
-| ChatGPT uygulaması, istersen | GPT üyeleri | 1,9 GB |
-| Antigravity, istersen | Google üyeleri | 0,3 GB |
+| Claude Pro, Max, Team veya Enterprise | Claude Code | 330 MB |
+| ChatGPT Plus, Pro veya Team | Codex | 210 MB |
+| Google AI Pro veya Ultra | Antigravity | 340 MB |
+| Bir API anahtarı | hiçbir şey | – |
+| En az 4 GB belleği olan ekran kartı | Ollama ve ücretsiz bir model | 2,1 GB, her model için 3-5 GB |
 
-Hepsi yayımcısının kendi kaynağından iner. Kurulu olan atlanır.
+![Ayarlarda yapay zekâ servisleri ve API modelleri](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/services.png)
+
+## Telefon
+
+![Telefonda açılış sayfası, bir plan ve biten bir iş](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/phone.png)
+
+Bilgisayarda **Telefonu bağla**'ya bas ve telefonun kamerasını karekoda tut. Telefona uygulama da VPN de gerekmez. Evde aynı
+Wi-Fi yeter; her yerden kullanmak için bilgisayarda ücretsiz [Tailscale](https://tailscale.com/download) programı veya kendi
+alan adın gerekir. Her kod bir kez çalışır, 10 dakika sonra geçersiz olur.
+
+İçeri giren bilgisayarında iş çalıştırabilir, bu yüzden kodu paylaşma. Bütün adımlar ve telefonunda farklı görünen bir şey
+olursa ne yapacağın [kılavuzda](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md#telefon).
+
+## Gizlilik ve güvenlik
+
+- Yazdıkların, kullandığın modelin şirketine gider: Anthropic, OpenAI, Google veya API anahtarının servisi. Yerel modeller
+  bilgisayarında çalışır. Metnin nereye gittiği her zaman mesaj kutusunun altında yazar.
+- Restoranın kendi sunucusu yoktur, kullanım verisi toplamaz. Sohbetler, ayarlar ve girişler bilgisayarında kalır. API
+  anahtarları Windows hesabına bağlı olarak şifrelenir, Linux'ta yalnızca senin kullanıcının okuyabildiği bir dosyada durur.
+- Abonelikler yayıncıların resmî ve değiştirilmemiş programlarıyla, kendi hesabınla kullanılır. Restoran şifreni hiç görmez ve
+  sen seçmedikçe istek başına ücret alan bir modele geçmez.
+- `.env`, anahtar ve kimlik dosyaları okunmaz da değiştirilmez de; bunu yalnızca izin verdiğin bir komut yapabilir. Şifre gibi görünen değerlerin yerine, metin GPT'ye,
+  Google'a veya bir API modeline gitmeden önce işaret konur. Claude proje dosyalarını kendisi açtığı için bu, onun
+  okuduklarını kapsamaz. Hiçbir süzgeç her şeyi yakalayamaz: sohbete, göreve veya koda gizli bilgi yazma.
+- Ekip sohbette bilgisayarında iş yapabilir. Baştaki ayarda her adımdan önce sana sorar. Her şeye izin verirsen, yanılan veya
+  bir web sayfasının yanılttığı bir model dosya silebilir veya dışarı gönderebilir. Giriş yapmış telefonlar da adım
+  onaylayabilir; kaybettiğin telefonun girişini kapat.
+- Testler ve eklentiler senin yetkinle çalışan programlardır. Onaylamadan önce plandaki teste bak, yalnızca güvendiğin
+  eklentileri ekle, projelerini git'te tut.
+
+Güvenlik açığı mı buldun? Lütfen herkese açık sorun kaydı yerine
+[özel olarak](https://github.com/demirfurkii/Junior-AI-Restaurant/security/advisories/new) bildir.
+
+## Güncelleme ve kaldırma
+
+Restoran açılırken, sunucuda günde bir kez, yeni sürüm var mı bakar ve kendisi kurar. Sohbetler, ayarlar ve bağlı telefonlar
+kalır. Yalnızca yayınlayanın imzaladığı sürümler kabul edilir; yeni sürüm bilgisayarında açılmazsa öncekisi geri konur.
+
+- **Windows:** Ayarlar → Uygulamalar → Junior AI Restaurant → **Kaldır**. Pencere, sohbetlerin kalsın mı diye sorar.
+- **Linux:** `junior-restaurant uninstall` aynı soruyu sorar.
+
+Python ve yapay zekâ programları kalır; artık gerekmiyorlarsa onları öteki programlar gibi kaldır.
 
 ## Diller
 
 English, Türkçe, Deutsch, Français, Español, Português (Brasil), Italiano, Nederlands, Polski, Русский, Українська,
-العربية, हिन्दी, Bahasa Indonesia, Tiếng Việt, 日本語, 한국어 ve 简体中文.
+العربية, हिन्दी, Bahasa Indonesia, Tiếng Việt, 日本語, 한국어 ve 简体中文. Uygulama bilgisayarının diliyle başlar, ekip senin
+yazdığın dilde cevap verir.
 
-![Almanca başlangıç sayfası, Japonca bir plan ve Arapça başlangıç sayfası](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/languages.png)
+![Almanca açılış sayfası, Japonca plan ve Arapça açılış sayfası](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/languages.png)
 
-Kurulum, Windows'unun dilinde açılır; o dil listede yoksa İngilizce açılır. Dili oradan veya sonra **Ayarlar → Dil**'den
-değiştirirsin. Ekip, hangi dilde yazarsan o dilde cevap verir.
+Türkçe dışındaki çevirileri makine yaptı, o dilleri konuşanlar denetlemedi. Dilinde yanlış duran bir şey görürsen düzeltebilirsin:
+her dil [`restaurant/locales`](restaurant/locales) içinde tek dosyadır.
 
-Türkçe dışındaki çevirileri makine yaptı, anadili o olan kimse kontrol etmedi. Kendi dilinde yanlış bir şey görürsen
-bildir veya düzelt: her dil [`restoran/diller`](restoran/diller) içinde bir dosyadır. Yeni dil eklemek için o
-dosyalardan birini yeni dil koduyla çoğalt, her satırın sağ tarafını çevir ve kodu [`restoran/dil.py`](restoran/dil.py)
-içindeki `DILLER` listesine ekle. Eksik satır İngilizce görünür.
+## Bir şey çalışmazsa
 
-## Sohbetler nerede saklanır
-
-- **Kendi diskimde:** yalnızca bu bilgisayarda. Drive'a hiçbir şey yazılmaz; bilgisayar bozulursa sohbetler de gider.
-- **Google Drive'da:** restoran bu bilgisayardaki sohbetlerle çalışır, her değişikliği yarım dakika içinde Drive'ındaki
-  `Junior AI Restaurant` klasörüne yazar, fotoğrafları da. Ayrıca her gün tarihli bir yedek alır. Yeni bilgisayara kurup
-  aynı Google hesabıyla Drive'ı seçince sohbetlerin geri gelir. Yazdığın her şey, şifre yazdıysan o da Google hesabına
-  gider. Aynı sohbeti iki bilgisayarda birden sürdürme, Drive'da son yazılan kalır.
-
-Ekibin yazdığı proje dosyaları her iki seçimde de yalnızca bu bilgisayarda durur. Seçimi değiştirmek için Install.cmd'yi
-yeniden aç; daha önce Drive'a yazılanlar silinmez.
-
-## Üyeleri aç, kapat
-
-GPT veya Google aboneliğin yoksa bir şey yapman gerekmez: hesabı uygun olmayan üyeyi kurucu kapatır, şef ona iş vermez.
-İstediğin üyeyi **Ayarlar**'dan açıp kapatırsın. Açarken restoran hesabını kontrol eder, uygun değilse nedenini yazar.
-Kurulumda atladığın programları **Eksikleri kur** getirir.
-
-## Telefon
-
-![Telefonda başlangıç sayfası, bir plan ve bitmiş bir iş](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/phone.png)
-
-Restoran internette bir adrese açılır, telefona program veya VPN kurulmaz. Yeni telefon, bilgisayar ekranındaki karekodu
-okutarak girer. Karekod bir kez işe yarar ve 10 dakika geçerlidir. Giren kişi bilgisayarında iş çalıştırabilir; karekodu
-kimseyle paylaşma.
-
-**Bilgisayarda**
-
-1. Kurarken telefonu seçmediysen **Ayarlar → Eksikleri kur** ile Tailscale'i kur. Ücretsiz hesap yeter.
-2. Sol altta **Telefonu bağla → İnternete aç**. İlk seferde bir izin bağlantısı çıkar: aç, onayla, düğmeye yeniden bas.
-   Karekod o pencerede çıkar. Windows Güvenlik Duvarı sorarsa **İptal** yeterli.
-
-**Telefonda**
-
-3. Kamerayı ekrandaki karekoda tut, çıkan bağlantıya dokun. İlk seferde adresin açılması 10 dakikayı bulabilir; bu arada
-   karekodun süresi dolarsa **Yeni karekod**'a bas.
-4. **Paylaş → Ana Ekrana Ekle → Ekle**, sonra gelen simgeye dokun. Restoran artık oradan uygulama gibi açılır.
-5. Bildirim istersen simgeden aç, sol üstteki düğme → **Ayarlar → Bildirimler**. Bildirimde yalnızca sohbetin adı ve
-   durumu yazar.
-
-<details>
-<summary>Telefonunda bir adım farklı görünüyorsa</summary>
-
-- iPhone'da **Paylaş** görünmüyorsa önce Safari'nin menü düğmesine dokun. **Ana Ekrana Ekle** listenin aşağısındadır,
-  yoksa en alttaki **Eylemleri Düzenle**'den eklenir. **Web Uygulaması Olarak Aç** açık kalsın.
-- Android'de Chrome'da sağ üstteki **⋮** → **Yükle ve kısayol oluştur** (bazı sürümlerde **Ana ekrana ekle**).
-- Karekod okutamıyorsan veya simge giriş isterse şifreyle gir: **Telefonu bağla → Şifre, adres ve erişim ayarları**.
-  Başka yerde kullanmadığın, en az 12 karakterlik bir şifre kaydet, **Yeni cihaza izin ver**'e bas, telefonda 10 dakika
-  içinde şifreni yaz.
-
-</details>
-
-Telefon, bilgisayar uyanık ve restoran penceresi açıkken çalışır. Windows açılınca restoran da kendiliğinden gelsin
-istersen **Ayarlar → Bilgisayarla birlikte başlasın**. İnternetten kaldırmak için **Telefonu bağla → Şifre, adres ve
-erişim ayarları → İnternet erişimini kapat**.
-
-## Gizlilik ve güvenlik
-
-- Yazdığın, kullandığın modelin şirketine gider: Claude için Anthropic, GPT için OpenAI, Antigravity için Google. Yerel
-  modeller bilgisayarında çalışır. Başka şirketin modeli şef olunca metnin nereye gittiği ekranda yazar.
-- Restoranın kendi sunucusu yoktur, kullanım verisi toplamaz. Girişlerin, sohbetlerin ve ayarların kurulum klasöründe
-  durur.
-- `.env`, anahtar ve kimlik dosyaları okunmaz ve değiştirilmez. Görev GPT veya Google modeline gitmeden önce şifre gibi
-  görünen değerin yerine işaret konur. Bu süzgeç her şeyi yakalayamaz; sohbete ve görevlere gizli bilgi yazma.
-- Testler senin Windows hesabınla çalışan koddur. Onaylamadan önce plandaki teste bak, projelerini git'te tut.
-- Restorana internetten yalnızca sen açarsan girilir; yeni cihaz karekod veya şifre ister.
-
-## Yeni sürüm, kaldırma
-
-Restoran her açılışta GitHub'da yeni sürüm var mı bakar, varsa kendisi kurar. Sohbetler, işler, ayarlar ve bağlı
-telefonlar kalır. Yeni sürüm bilgisayarında açılmazsa eskisine döner. Yalnızca yayınlayanın imzaladığı sürüm kurulur.
-Sürüm numarası **Ayarlar**'ın altında yazar.
-
-Elle kurmak için restoranı kapat, yeni zip'i çıkar, içindeki Install.cmd'yi aç.
-
-Kaldırmak için **Ayarlar → Bilgisayarla birlikte başlasın**'ı kapat, sonra masaüstü simgesini,
-`%USERPROFILE%\Junior-AI-Restaurant` klasörünü (sohbetlerin de oradadır) ve `%LOCALAPPDATA%\Junior-AI-Restaurant`
-klasörünü sil. Programları Windows'un Uygulamalar ayarından kaldırırsın.
-
-## Sorun çıkarsa
-
-| Belirti | Yapılacak |
+| Gördüğün | Ne yapmalı |
 |---|---|
-| "Kurulum durdu" | Altında yazan nedeni gider, **Yeniden dene**'ye bas. |
-| "winget yok" | Microsoft Store'dan **Uygulama Yükleyicisi**'ni kur veya güncelle, yeniden dene. |
-| "Claude oturumu kapalı" veya "abonelikle değil" | Install.cmd'yi yeniden aç, abonelik hesabınla gir. Console (API) hesabı ücret çıkmasın diye kabul edilmez. |
-| Sol altta "Drive sorunu" | Google Drive uygulamasını aç, hesabına gir. Restoran bu arada çalışır, Drive gelince eksikleri yazar. |
-| Bir üye görünmüyor | **Ayarlar**'dan aç. Orada "Kurulu değil" yazıyorsa **Eksikleri kur**. |
-| "Hakkı bitti" | İş kaybolmaz. Hak yenilenince **Devam et**'e bas ya da mesaj kutusunun altından başka şef seç. |
-| Yerel model çok yavaş | Ekran kartına sığmıyordur. **Ayarlar**'dan önce Qwen 3 8B'yi kapat. |
-| Simgeye tıklanınca pencere açılmıyor | `restoran` klasöründe `python sunucu.py` çalıştır, hatayı oku. 8765 numaralı kapıdan söz ediyorsa o kapıyı başka program tutuyordur. |
-| "imzası doğrulanamadı" | Program resmî kaynaktan gelmemiş veya bozuk. Resmî kaynaktan yeniden kur. |
-| "Codex hesabı değişti" | ChatGPT hesabını bilerek değiştirdiysen kurulum klasöründeki `.junior\astra-account.sha256` dosyasını sil. |
-| "Antigravity ayarında incelenmesi gereken seçenek var" | Yazan ayar izinleri veya ücreti etkileyebilir. `agy` içinde `/config` ile varsayılana döndür. |
-| Telefonda "karekod kullanılmış veya süresi dolmuş" | Bilgisayarda **Telefonu bağla**, çıkan yeni karekodu okut. |
-| Telefonda "Yeni cihaz girişi kapalı" | Karekodla gir ya da bilgisayarda **Yeni cihaza izin ver**'e basıp 10 dakika içinde şifreni yaz. |
-| Telefonda adres açılmıyor | Bilgisayar uyanık, restoran açık mı? Adres yeniyse 10 dakika bekle. |
-| Bildirim gelmiyor | iPhone'da iOS 16.4 veya üstü gerekir ve restoran ana ekrandaki simgeden açılmalı. Telefonun Ayarlar → Bildirimler bölümüne de bak. O an ekranında duran sohbet için bildirim gelmez. |
-| Şifre unutuldu | Karekodla girmek için şifre gerekmez. Yeni şifre kaydedersen bütün telefonlar yeniden girer. |
+| Kurulum penceresinde "Bir sorun çıktı" | Nedeni altında yazar. Düzeltip **Yeniden dene**'ye bas; kaldığı yerden sürer. |
+| Bir servisin yanında "Giriş yapılmadı" | Ayarlar → Yapay zekâ servisleri bölümünde **Giriş yap**'a bas. |
+| Claude'un yanında "Kullandıkça ücretli" | Console hesabıyla giriş yapılmış. Aboneliğinle giriş yap; istediğin buysa ücretli kullanıma orada izin ver. |
+| "Hakkı bitti" | Hiçbir şey kaybolmaz. Kota yenilenince **Devam et**'e bas veya mesaj kutusunun altından başka şef seç. |
+| Yerel model çok yavaş | Büyük ihtimalle ekran kartına sığmıyor. Daha küçüğünü dene. |
+| Hiçbir şey açılmıyor | Nedeni kayıtta yazar. Windows: restoranın klasöründe `data\logs`. Linux: `junior-restaurant logs`. |
+| Telefon, karekodun kullanıldığını veya süresinin dolduğunu söylüyor | Yeniden **Telefonu bağla**'ya basıp yeni kodu okut. |
+| Adres telefonda açılmıyor | Bilgisayar uyanık, restoran açık mı? Yepyeni bir internet adresinin açılması 10 dakika sürebilir. |
 
-Başka bir şeyse [sorun bildir](https://github.com/demirfurkii/Junior-AI-Restaurant/issues); `install.log` dosyasının son
-satırlarını veya ekrandaki mesajı ekle. Şifre, adres ve karekod ekleme.
+Daha fazlası [kılavuzda](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md#sorular-ve-sorunlar). Başka bir şey mi var? Ekrandaki mesajı ve kaydın son satırlarını
+yazarak [sorun bildir](https://github.com/demirfurkii/Junior-AI-Restaurant/issues). Şifre, adres ve karekod ekleme.
 
-## Geliştirenler için
+## Geliştiriciler için
 
-Restoran yalnızca Python'un standart kütüphanesiyle yazıldı, ekranı derleme istemeyen tek bir HTML sayfasıdır. Testler:
+Python 3.10 veya üstü, yalnızca standart kitaplık; sayfa, derleme adımı olmayan düz HTML, CSS ve JavaScript.
 
-```powershell
-cd restoran
-python -m unittest
-cd ..
-python -m unittest test_chefs
+```sh
+python -m restaurant          # bütün komutlar
+python -m restaurant serve    # penceresiz çalıştır
+python -m unittest            # bütün testler; gerçek sohbetlerine, hesaplarına ve ayarlarına dokunmazlar
 ```
 
-Dosya adları ve kod açıklamaları Türkçe, ekrandaki metinler kodda İngilizcedir; çeviriler `restoran/diller` içindedir.
-Hangi dosyanın ne yaptığı [kılavuzda](restoran/OKUBENI.md#dosyalar) yazar.
+Programın nasıl kurulduğunu, dil ve yapay zekâ servisi eklemeyi [docs/DEVELOPMENT.md](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/DEVELOPMENT.md) anlatır (İngilizce).
+Katkılar memnuniyetle karşılanır.
 
-## Lisans ve kullanılanlar
+## Lisans ve teşekkür
 
 Junior AI Restaurant [MIT lisansıyla](LICENSE) yayınlanır.
 
-Restoranla üç eklenti gelir, lisansları `.claude/skills` içindedir: ponytail (MIT), antialgorithm (MIT) ve caveman
-(Apache-2.0). Claude Code, Codex, Antigravity, Ollama, graphify, Tailscale ve Google Drive ayrı kurulur ve kendi
-koşullarıyla kullanılır.
+[`restaurant/skills`](restaurant/skills) içinde kendi lisans dosyalarıyla üç beceri bulunur: ponytail (MIT), antialgorithm (MIT)
+ve caveman (Apache-2.0). İsteğe bağlı kod haritası graphify'ı kullanır; uygulama onu **Kur**'a basınca PyPI'dan indirir.
 
-Bu bağımsız bir projedir; Anthropic, OpenAI, Google veya burada adı geçen öteki programların yapımcılarıyla bir bağı
-yoktur. Ürün adları sahiplerinindir. Kendi hesaplarını kullanırsın, o hizmetlerin koşullarına uymak sana aittir.
+Bu bağımsız bir projedir. Anthropic, OpenAI, Google veya burada adı geçen öteki programların yapımcılarıyla bağlantısı, onların
+onayı yoktur. Ürün adları sahiplerinindir. Kendi hesaplarını kullanırsın, o servislerin koşullarına uymak senin
+sorumluluğundadır.
 
-Kurulumu yapan yapay zekâ için adımlar İngilizce sayfada: [Installing with an AI
-assistant](README.md#installing-with-an-ai-assistant).
+Kurulumu senin yerine yapacak bir yapay zekâ için yönergeler [İngilizce sayfanın sonunda](README.md#installing-with-an-ai-assistant).

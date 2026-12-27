@@ -1,9 +1,9 @@
 @echo off
-rem Opens the setup window: restoran\install.ps1
-if exist "%~dp0restoran\install.ps1" (
-  start "" /min conhost.exe powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0restoran\install.ps1" %*
+rem Opens the setup window: setup\windows.ps1
+if exist "%~dp0setup\windows.ps1" (
+  start "" /min conhost.exe powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0setup\windows.ps1" %*
 ) else (
-  title Junior AI Restaurant Setup
+  title Junior AI Restaurant
   echo.
   echo   Please extract the zip file first:
   echo.

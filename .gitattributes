@@ -1,3 +1,4 @@
-# Windows misreads these files when their line endings or UTF-8 mark change.
-*.cmd -text
-*.ps1 -text
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary
