@@ -227,6 +227,26 @@ function manageChats() {
   const shown = dialog({ title: tr("Manage chats"), content: list.element, footer: [actions], size: "wide" });
 }
 
+/** Google's page can't say all of this, so the restaurant says it before. */
+function askGoogle() {
+  const shown = dialog({ title: tr("Before you go to Google"), content: [
+    h("ul", { class: "tool-list" }, [
+      [tr("What you allow"), tr("The restaurant may put files into your Google Drive, and see and change only those. It can't open your other files or your e-mails.")],
+      [tr("What is copied"), tr("Your chats and photos, with everything you have written, including a password if you typed one.")],
+      [tr("Who gets it"), tr("Only your own Google account. The files go there directly from this computer; the makers of this app get nothing.")],
+      [tr("What Google's page shows"), tr("Perhaps not the name Junior AI Restaurant, because Google hasn't checked it yet. Look at the permission: it should only be about the files used with this app.")],
+      [tr("If you change your mind"), tr("Press Disconnect here at any time. You can withdraw the permission itself in your Google account. The copies stay in your Drive until you delete them.")],
+    ].map(([title, text]) => h("li", null, h("b", null, title), h("small", null, text)))),
+    h("div", { class: "row" }, link(tr("Privacy"), `${HOME}/blob/main/docs/PRIVACY.md`)),
+  ], footer: [
+    button(tr("Cancel"), () => shown.close()),
+    button(tr("Continue to Google"), async () => {
+      await configure({ google: true });
+      shown.close();
+    }, { kind: "primary" }),
+  ] });
+}
+
 function chats(page) {
   const place = () => {
     const { team, backup } = state;
@@ -239,7 +259,7 @@ function chats(page) {
       team.chat_location === "drive" && team.google.offered && (team.google.account
         ? setting(tr("Google account"), team.google.account, button(tr("Disconnect"), () => configure({ google: false }), small))
         : setting(tr("Google account"), tr("Google opens in your browser. The restaurant only sees the files it has put into Drive itself."),
-          button(tr("Connect"), () => configure({ google: true }), { kind: "small primary", icon: "cloud" }))),
+          button(tr("Connect"), askGoogle, { kind: "small primary", icon: "cloud" }))),
       team.chat_location === "drive" && !team.google.account && setting(team.google.offered ? tr("Or a folder") : tr("Folder"),
         team.drive_folder || (team.google.offered ? tr("The folder of a program that synchronizes, if you have one.") : tr("No Google Drive folder was found on this computer.")),
         button(tr("Choose"), async () => {
