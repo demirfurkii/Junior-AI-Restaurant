@@ -52,6 +52,8 @@ okunur. Öteki sohbet değişmez, seçmediğin sohbetler hiç okunmaz.
 Yapılacak şeyi söyle, örneğin "Spotify'ı aç" veya "İndirilenler'de 1 GB'tan büyük hangi dosyalar var?". Üye program, dosya ve
 web adresi açabilir, komut çalıştırabilir, metin dosyası okuyup yazabilir. Her adım sohbete yazılır.
 
+![İzin bekleyen bir komut](permission.png)
+
 Mesaj kutusunun altındaki bilgisayar düğmesi bunun sınırını belirler:
 
 | | |

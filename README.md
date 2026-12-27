@@ -43,6 +43,8 @@ computer. Everything else is optional.
 - **Quota at a glance.** The team panel shows what is left of each subscription. When the head chef runs out, a backup
   chef can take over.
 
+![GPT asks for permission to run a command, with the full command and the buttons Don't allow, Allow all for this answer and Allow](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/permission.png)
+
 The [guide](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.md) describes each of these in detail.
 
 ![Four members answering the same question in one chat](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/chat.png)

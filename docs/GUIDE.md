@@ -53,6 +53,8 @@ the message box. The other chat doesn't change, and chats you haven't picked are
 Ask for something to be done, for example "open Spotify" or "which files in Downloads are larger than 1 GB?". A member can open
 programs, files and web addresses, run commands, and read and write text files. Every step is noted in the chat.
 
+![A command waiting for permission](permission.png)
+
 The button with the computer below the message box decides how far this goes:
 
 | | |

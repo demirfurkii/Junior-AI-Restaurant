@@ -40,6 +40,8 @@ Tek bir yapay zekâ yeter, hangisini istersen: zaten ödediğin bir abonelik, bi
 - **Yerel modeller.** Ekran kartında çalışırlar, ücretsizdirler, onlara yazdıkların bilgisayarında kalır.
 - **Kota gözünün önünde.** Ekip panelinde her abonelikten ne kaldığı görünür. Baş şefin hakkı bitince yedek şef devralabilir.
 
+![GPT bir komut için izin istiyor; komutun tamamı ve izin düğmeleri görünüyor](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/permission.png)
+
 Hepsinin ayrıntısı [kılavuzda](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md).
 
 ![Aynı soruya tek sohbette cevap veren dört üye](https://raw.githubusercontent.com/demirfurkii/Junior-AI-Restaurant/main/docs/chat.png)
