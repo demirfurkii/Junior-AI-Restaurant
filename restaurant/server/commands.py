@@ -5,6 +5,7 @@ Whatever changes the security, keys, plugins or folders is only for the computer
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import time
@@ -170,7 +171,7 @@ def team_list(r: Restaurant, given: dict, visitor: Visitor) -> dict:
             "version": version | {"note": i18n.code() == "tr" and version.get("note_tr") or version.get("note", "")},
             "setup_done": chosen["setup_done"], "computer": computer.mode(), "message_limit": settings.LIMIT_MESSAGE, "windows": system.WINDOWS, "has_tailscale": tunnel.installed(),
             **({"autostart": system.autostart(), "chat_location": chosen["chat_location"], "drive_folder": str(synchronized_folder() or ""),
-                "paid_claude": chosen["paid_claude"], "data": str(paths.DATA), "screen": system.has_screen(), "server": chosen["server"]} if visitor.computer else {})}
+                "paid_claude": chosen["paid_claude"], "data": str(paths.DATA), "screen": system.has_screen(), "server": chosen["server"], "frame": chosen["frame"]} if visitor.computer else {})}
 
 
 def _addons() -> list[dict[str, Any]]:
@@ -499,6 +500,14 @@ def server_install(r: Restaurant, given: dict, visitor: Visitor) -> dict:
     remote.read_address(address)
     line = [sys.executable, "-X", "utf8", str(paths.ROOT / "start.pyw"), "server", "install", address]
     return {"opened": system.open_terminal([*line, "--wait"]) if system.has_screen() else False, "command": system.join_command(line)}
+
+
+@command(computer=True)
+def frame(r: Restaurant, given: dict, visitor: Visitor) -> None:
+    color = _text(given, "color")
+    if not re.fullmatch("#[0-9a-fA-F]{6}", color):
+        raise Refused(tr_core("Invalid choice."))
+    settings.save(frame=color)
 
 
 @command(computer=True)

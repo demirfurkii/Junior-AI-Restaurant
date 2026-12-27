@@ -22,6 +22,7 @@ DEFAULTS: dict[str, Any] = {
     "auto_members": [],  # API members that may be given work without being named; each request costs the user money.
     "effort": {},  # model -> level. A model that isn't listed uses its own default.
     "computer": "ask",  # What the team may do on this computer in a chat: "off", "ask" before every step or "all", see kitchen/computer.py.
+    "frame": "#1f43a8",  # The colour of the window's title bar: that of the panel below it.
     "paid_claude": False,  # Lets Claude Code work with a sign-in that is billed per use.
     "chat_location": "computer",  # Or "drive": also copied to a folder that syncs.
     "drive_folder": "",

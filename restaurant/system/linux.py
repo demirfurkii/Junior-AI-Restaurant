@@ -127,7 +127,7 @@ def has_screen() -> bool:
     return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) and not os.environ.get("SSH_CONNECTION")
 
 
-def show_window(url: str, title: str, only_front: bool = False) -> None:
+def show_window(url: str, title: str, color: str = "", only_front: bool = False) -> None:
     webbrowser.open(url)
 
 

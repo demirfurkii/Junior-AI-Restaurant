@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import ctypes
 import hashlib
+import json
 import msvcrt
 import os
 import re
@@ -15,6 +16,7 @@ import webbrowser
 import winreg
 from ctypes import wintypes
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .. import paths
 
@@ -195,16 +197,36 @@ def _profile() -> Path:
     return LOCAL / "Junior-AI-Restaurant" / ("pencere" if usual else "window-" + hashlib.sha256(str(paths.DATA).lower().encode()).hexdigest()[:8])
 
 
-def show_window(url: str, title: str, only_front: bool = False) -> None:
+def _unseen(url: str) -> str:
+    """The title the page gives its window, see early.js: the port in signs that nobody sees, because the name is already below the title bar."""
+    return "".join("\u200c" if bit == "1" else "\u200b" for bit in f"{urlsplit(url).port or 80:b}")
+
+
+def _frame(color: str) -> list[str]:
+    """Gives the title bar this colour. For a page of its own Edge doesn't look at theme-color, but it knows themes."""
+    if not re.fullmatch("#[0-9a-fA-F]{6}", color):
+        return []
+    parts, folder = list(bytes.fromhex(color[1:])), paths.DATA / "window"
+    text = [255] * 3 if sum(share * part for share, part in zip((0.299, 0.587, 0.114), parts)) < 150 else [20, 28, 49]
+    colors = {"frame": parts, "frame_inactive": parts, "toolbar": parts, "tab_text": text, "toolbar_text": text, "tab_background_text": text}
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "manifest.json").write_text(json.dumps({"manifest_version": 3, "name": "Junior AI Restaurant", "version": "1", "theme": {"colors": colors}}))
+    except OSError:
+        return []
+    return [f"--load-extension={folder}"]
+
+
+def show_window(url: str, title: str, color: str = "", only_front: bool = False) -> None:
     """A window without an address bar. If it is already open it comes to the front instead."""
     user32 = ctypes.windll.user32
-    if only_front and (window := user32.FindWindowW("Chrome_WidgetWin_1", title)):
+    if only_front and (window := user32.FindWindowW("Chrome_WidgetWin_1", _unseen(url)) or user32.FindWindowW("Chrome_WidgetWin_1", title)):
         # Windows doesn't let a program in the background take the front; minimizing and restoring does it.
         user32.ShowWindow(window, 6)
         user32.ShowWindow(window, 9)
     elif browser := _app_browser():
         subprocess.Popen([str(browser), f"--app={url}", "--no-first-run", f"--user-data-dir={_profile()}", "--disable-background-mode",
-                          "--disable-sync", "--window-size=1240,820"])
+                          "--disable-sync", "--window-size=1240,820", *_frame(color)])
     else:
         webbrowser.open(url)
 

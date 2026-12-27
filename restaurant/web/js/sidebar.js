@@ -143,7 +143,7 @@ export function sidebar({ settings, importing }) {
   };
   const drawName = () => {
     write(name, state.team?.name || "Junior AI Restaurant");
-    document.title = name.textContent;  // The program finds its own window by this title.
+    if (!("window" in document.documentElement.dataset)) document.title = name.textContent;
   };
 
   on("chats chat", draw);

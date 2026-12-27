@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import io
 import logging
+import json
 import os
 import socket
 import subprocess
@@ -264,7 +265,7 @@ class Opening(Case):
         window, opened = [True], []
         self.patch(launcher, "PORT", free_ports())
         self.patch(updates, "prepare", lambda patient=False: 0)
-        self.patch(system, "show_window", lambda url, title, only_front=False: opened.append((url, title)))
+        self.patch(system, "show_window", lambda url, title, color, only_front=False: opened.append((url, title)))
         self.patch(system, "window_open", lambda: window[0])
         self.patch(launcher.time, "sleep", lambda seconds: (_real_sleep(0.01), window.__setitem__(0, False)))
         settings.save(name="Chez Sam")
@@ -276,6 +277,15 @@ class Opening(Case):
         self.assertFalse((paths.DATA / "running.json").exists())
         self.assertIsNotNone(lock := launcher._lock())
         lock.close()
+
+    @unittest.skipUnless(system.WINDOWS, "Windows")
+    def test_the_title_bar_has_the_colour_of_the_panel(self) -> None:
+        from restaurant.system import windows
+        self.assertEqual(windows._frame("#1f43a8"), [f"--load-extension={paths.DATA / 'window'}"])
+        colors = json.loads((paths.DATA / "window/manifest.json").read_text())["theme"]["colors"]
+        self.assertEqual((colors["frame"], colors["toolbar_text"]), ([31, 67, 168], [255] * 3))
+        self.assertEqual((windows._frame(""), windows._frame("red")), ([], []))
+        self.assertEqual(windows._unseen("http://127.0.0.1:5/#k=x"), "\u200c\u200b\u200c")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 // Where the page begins.
-import { onSignedOut } from "./api.js";
+import { ask, onSignedOut } from "./api.js";
 import { chatView } from "./chat.js";
 import { chef } from "./choices.js";
 import { composer, isEmpty, write } from "./composer.js";
@@ -61,6 +61,22 @@ function tellNews() {
   memory.set("version", number);
 }
 
+/** The title bar of the window has the colour of the panel below it from the next start on; the program gives it to the browser. */
+function keepFrame() {
+  const meta = document.querySelector("meta[name=theme-color]");
+  let sent = state.team.frame, timer = 0;
+  const send = () => {
+    if (meta.content === sent) return;
+    sent = meta.content;
+    ask("frame", { color: sent }).catch(() => {});
+  };
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(send, 800);  // While a colour is being chosen it changes all the time.
+  }).observe(meta, { attributes: true });
+  send();
+}
+
 async function begin() {
   let refused = "";
   for (let wait = 1000; ; wait = Math.min(wait * 2, 15_000)) {
@@ -90,6 +106,7 @@ async function begin() {
     event.preventDefault();
     searchChats();
   });
+  if ("window" in document.documentElement.dataset) keepFrame();
   tellNews();
   offerIcon();
   const after = sessionStorage.getItem("open");  // Left by a page that loaded itself anew, for example in another language.

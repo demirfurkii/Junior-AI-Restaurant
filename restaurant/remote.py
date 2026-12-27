@@ -124,7 +124,7 @@ def open_window() -> int:
     line, title = _with_key(address), f"Junior AI Restaurant · {address}"
     paths.use(paths.DATA / "server")  # A window of its own, beside the one of this computer's restaurant.
     if _answers(HERE):
-        system.show_window(f"http://127.0.0.1:{HERE}/", title)
+        system.show_window(f"http://127.0.0.1:{HERE}/", title, settings.DEFAULTS["frame"])
         return 0
     asked = process.run(line, seconds=60)
     code = re.search(r"#k=([\w.~-]+)", asked.output)
@@ -132,7 +132,7 @@ def open_window() -> int:
         raise Refused(tr("The server can't be reached. Is it running, and does it let this computer in over SSH?") + "\n" + asked.errors.strip()[-300:])
     tunnel = _tunnel(line)
     try:
-        system.show_window(f"http://127.0.0.1:{HERE}/#k={code[1]}", title)
+        system.show_window(f"http://127.0.0.1:{HERE}/#k={code[1]}", title, settings.DEFAULTS["frame"])
         end = time.time() + 30
         while time.time() < end:
             time.sleep(1)

@@ -130,7 +130,7 @@ def open_window(at_login: bool = False, updated: bool = False, language: str = "
             lock.close()
             return _hand_over()
         with _restaurant(language=language) as restaurant:
-            system.show_window(link(restaurant.port, restaurant.access.link_code()), window_title())
+            system.show_window(link(restaurant.port, restaurant.access.link_code()), window_title(), settings.load()["frame"])
             end = time.time() + (300 if at_login else 30)  # Right after the start of the computer a browser can take long.
             while (time.time() < end or restaurant.busy()) and not restaurant.renew.is_set():
                 time.sleep(1)
@@ -208,7 +208,7 @@ def link(port: int, code: str) -> str:
 def show_window() -> None:
     """The window of the restaurant that is running already."""
     way_in = ask("link", seconds=20)
-    system.show_window(link(way_in["port"], way_in["code"]), window_title(), only_front=True)
+    system.show_window(link(way_in["port"], way_in["code"]), window_title(), settings.load()["frame"], only_front=True)
 
 
 def test_start() -> int:
