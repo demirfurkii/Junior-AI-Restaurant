@@ -198,3 +198,9 @@ onayı yoktur. Ürün adları sahiplerinindir. Kendi hesaplarını kullanırsın
 sorumluluğundadır.
 
 Kurulumu senin yerine yapacak bir yapay zekâ için yönergeler [İngilizce sayfanın sonunda](README.md#installing-with-an-ai-assistant).
+
+## İsteğe bağlı beceriler
+
+Bilgisayarda **Eklentiler → Eklenti ekle** menüsünden bir kaynak seçip ekleyeceğiniz becerileri inceleyin. 16 kaynak arasında Archify, Understand Anything, I Have ADHD, Agent Reach, OpenMontage ve REA var. Katalogdan eklenen beceriler yalnızca adıyla çağrıldığında çalışır. Eklentiler bölümünde kısa ad belirleyebilirsiniz. Örneğin Understand Anything için `/anla` yazın. Mevcut kısaltmalarınız cihazınızda kalır.
+
+OpenMontage, REA ve Hallmark için katalog yalnızca seçilen SKILL.md dosyalarını indirir. Programlar, panolar, hesaplar ve model erişimi ayrı kurulum gerektirir. Kullanmadan önce üçüncü taraf kodlarını ve lisanslarını inceleyin.

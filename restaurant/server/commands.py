@@ -168,7 +168,7 @@ def team_list(r: Restaurant, given: dict, visitor: Visitor) -> dict:
     version, reader = updates.current(), team.photo_reader()
     return {"print": r.team_print(), "name": chosen["name"], "language": i18n.code(), "languages": [[code, own] for code, (_, own) in i18n.LANGUAGES.items()],
             "members": members, "photo_reader": reader.id if reader else "", "chef": team.default_chef(), "backup_chef": chosen["backup_chef"], "stages": {name: tr(title) for name, title in STAGES.items()},
-            "addons": _addons(), "skills": [{"name": skill.name, "title": skill.title, "way": skill.way} for skill in skills.added().values()],
+            "addons": _addons(), "skills": [{"name": skill.name, "title": skill.title, "way": skill.way, "short": skill.short} for skill in skills.added().values()],
             "version": version | {"note": i18n.code() == "tr" and version.get("note_tr") or version.get("note", "")},
             "setup_done": chosen["setup_done"], "computer": computer.mode(), "message_limit": settings.LIMIT_MESSAGE, "windows": system.WINDOWS, "has_tailscale": tunnel.installed(),
             **({"autostart": system.autostart(), "chat_location": chosen["chat_location"], "drive_folder": str(synchronized_folder() or ""),
@@ -680,16 +680,18 @@ def plugins(r: Restaurant, given: dict, visitor: Visitor) -> dict:
     listed = [{"name": name, "title": entry["title"], "on": entry["on"], "source": entry.get("source", ""), "program": entry.get("command", ""),
                "where": entry.get("url") or " ".join([entry["command"], *entry.get("args", [])]), "values": entry.get("secrets", [])}
               for name, entry in servers.saved().items()]
-    return {"skills": [{"name": skill.name, "title": skill.title, "description": skill.description, "way": skill.way, "source": skill.source}
+    return {"skills": [{"name": skill.name, "title": skill.title, "description": skill.description, "way": skill.way, "source": skill.source, "short": skill.short}
                        for skill in skills.added().values()], "servers": listed, "addons": _addons()}
 
 
 @command(computer=True)
 def plugin_find(r: Restaurant, given: dict, visitor: Visitor) -> dict:
     """What is behind an address, a path or a command, what the public registry has, or our own suggestions. Adds nothing yet."""
+    if "catalog" in given:
+        return install.catalog_offer(_text(given,"catalog"))
     if "address" in given:
         return install.look(_text(given, "address", 100_000))
-    return install.search(_text(given, "words")) if _text(given, "words").strip() else install.suggested()
+    return install.search(_text(given, "words")) if _text(given, "words").strip() else install.suggested() | {"catalog": install.CATALOG}
 
 
 @command(computer=True)
@@ -733,6 +735,8 @@ def plugin(r: Restaurant, given: dict, visitor: Visitor) -> dict | None:
         raise Refused(tr("This plugin is no longer there."))
     if given.get("remove") is True:
         install.remove_skill(name) if kind == "skill" else servers.remove(name)
+    elif kind == "skill" and "short" in given:
+        skills.set_short(name, _text(given, "short", 40))
     elif kind == "skill":
         skills.set_way(name, _text(given, "way"))
     elif given.get("try") is True:

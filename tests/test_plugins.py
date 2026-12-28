@@ -82,6 +82,21 @@ class Installing(Case):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
 
+    def test_catalog_requires_a_choice(self):
+        self.assertEqual(len(install.CATALOG), 16)
+        with self.assertRaises(Refused):
+            install.catalog_offer("../unknown")
+        tree = {"sha": "a"*40, "tree": [{"mode":"100644","path":"skills/hallmark/SKILL.md"},
+                                        {"mode":"100644","path":"skills/../SKILL.md"}]}
+        with mock.patch.object(install, "get_json", return_value=(200,tree)), mock.patch.object(install,"_download",return_value=SKILL.encode()) as download:
+            offer = install.catalog_offer("Hallmark")
+            self.assertEqual([s["folder"] for s in offer["skills"]], ["hallmark"])
+            download.assert_not_called()
+            install.add(offer["token"], ["hallmark"], [])
+            self.assertIn("a"*40, download.call_args.args[0])
+            self.assertEqual(skills.called("/tasarım"), ["hallmark"])
+            self.assertEqual(skills.added()["hallmark"].way, "off")
+
     def test_from_a_folder(self):
         offer = install.look(str(self.source))
         self.assertEqual([(skill["name"], skill["folder"], skill["files"]) for skill in offer["skills"]], [("pizza-maker", "skills/pizza", 3)])
@@ -100,6 +115,19 @@ class Installing(Case):
         self.assertEqual(servers.active(), {})
         servers.remove("near")
         self.assertEqual((servers.saved(), secretstore.get("mcp:near:API_KEY")), ({}, ""))
+
+    def test_a_short_word_of_the_users_own_calls_the_skill_too(self):
+        install.add(install.look(str(self.source))["token"], ["skills/pizza"], [])
+        skills.store("oven", {"title": "Oven", "description": "", "way": "off", "source": "x"})
+        skills.set_short("pizza-maker", "/Hamur-Açma")
+        self.assertEqual(skills.added()["pizza-maker"].short, "hamur-acma")
+        self.assertEqual(skills.called("Do it /hamur-açma and /HAMUR-ACMA, then /pizza-maker and /oven, not a/hamur-acma"), ["pizza-maker", "oven"])
+        for taken in ("oven", "Pizza-Maker", "hamur-acma", "antialgorithm", "two words", "ş" * 31):  # Another skill's name or word.
+            with self.assertRaises(Refused, msg=taken):
+                skills.set_short("oven" if taken in ("Pizza-Maker", "hamur-acma") else "pizza-maker", taken)
+        skills.set_short("pizza-maker", "")
+        self.assertEqual(skills.called("/hamur-acma"), [])
+        skills.set_short("oven", "hamur-acma")  # Free again.
 
     def test_from_a_zip_file_only_safe_names_are_unpacked(self):
         with zipfile.ZipFile(data := io.BytesIO(), "w") as archive:

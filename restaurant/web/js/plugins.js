@@ -6,7 +6,7 @@ import { icon } from "./icons.js";
 import { loadTeam } from "./live.js";
 import { jobLine, LOOK_EVERY } from "./services.js";
 import { state } from "./state.js";
-import { button, chip, dialog, field, heading, iconButton, menu, note, progress, select, setting, sure, switchSetting, toast, waiting } from "./ui.js";
+import { askText, button, chip, dialog, field, heading, iconButton, menu, note, progress, select, setting, sure, switchSetting, toast, waiting } from "./ui.js";
 
 const hint = (...text) => h("p", { class: "hint" }, text);
 const WAYS = () => [["fits", tr("When it fits")], ["always", tr("Always")], ["off", tr("Only with /name")]];
@@ -75,12 +75,24 @@ function openAdding(done) {
       failed(problem);
     }
   }, { icon: "search", type: "submit" });
+  const catalog = h("div", { class: "row" });
   const shown = dialog({ title: tr("Add a plugin"), size: "wide", content: [
     note("warn", tr("A plugin can read what the team gives it, and a program among them has the same rights as you. Only add what you trust.")),
-    h("form", { class: "row fields", onsubmit: (event) => event.preventDefault() }, words.element, search), place,
+    h("form", { class: "row fields", onsubmit: (event) => event.preventDefault() }, words.element, search), catalog, place,
   ] });
   redraw(place, waiting(tr("Looking")));
-  ask("plugin_find").then((found) => { if (!words.input.value) show(found, tr("Suggestions")); }).catch(failed);
+  ask("plugin_find").then((found) => {
+    redraw(catalog, Object.entries(found.catalog || {}).map(([name, repo]) => button(name, async () => {
+      words.input.value = "https://github.com/" + repo;
+      shown.actions();
+      redraw(place, waiting(tr("Looking")));
+      try {
+        const result = await ask("plugin_find", { catalog: name });
+        if (words.input.value === result.source) show(result, name, hint(result.source));
+      } catch (error) { failed(error); }
+    })));
+    if (!words.input.value) show(found, tr("Suggestions"));
+  }).catch(failed);
 }
 
 // --- The ones that are there --------------------------------------------------------------------------------------------------------
@@ -145,7 +157,15 @@ export function plugins(page) {
     await ask("plugin", { kind, name: one.name, remove: true });
     await Promise.all([loadTeam(), load()]);
   };
-  const skill = (one) => setting(one.title, [one.description, `/${one.name}`].filter(Boolean).join(" · "), h("div", { class: "row tight" },
+  const skill = (one) => setting(one.title, [one.description, [one.short, one.name].filter(Boolean).map((word) => "/" + word).join(" ")].filter(Boolean).join(" · "), h("div", { class: "row tight" },
+    iconButton("pencil", tr("Short word"), () => askText({
+      title: tr("Short word for {0}", one.title), label: tr("Short word"), value: one.short, maxLength: 30,
+      hint: tr("Write /{0} in a message to use it. It can say what the skill does. Empty: only /{1}.", one.short || "…", one.name),
+      save: async (short) => {
+        await ask("plugin", { kind: "skill", name: one.name, short });
+        await Promise.all([loadTeam(), load()]);
+      },
+    }), { kind: "small" }),
     select(tr("When {0} is used", one.title), WAYS(), one.way, (way) => ask("plugin", { kind: "skill", name: one.name, way }).catch((problem) => toast(problem.message, "bad")), { class: "select small" }),
     iconButton("trash", tr("Remove"), () => remove("skill", one), { kind: "small" })));
   const server = (one) => {

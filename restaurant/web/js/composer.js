@@ -186,14 +186,18 @@ function closeSuggestions() {
   area.removeAttribute("aria-activedescendant");
 }
 
+const PLAIN = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+const plainWord = (word) => word.toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, (letter) => PLAIN[letter]);  // As skills.plain() on the server.
+
 function suggest() {
-  const found = area.value.slice(0, area.selectionStart).match(/(?:^|\s)([@/])([\w-]*)$/);
+  const found = area.value.slice(0, area.selectionStart).match(/(?:^|\s)([@/])([\p{L}\p{N}_-]*)$/u);
   if (!found) return closeSuggestions();
   const typed = found[2].toLowerCase();
   offered = found[1] === "@"
     ? [...active().filter((member) => member.id.startsWith(typed) || plain(member.name).includes(typed)).map((member) => ["@" + member.id, member.name, member.good, tile(member.name, member.group)]),
       ...(EVERYONE.startsWith(typed) && active().length > 1 ? [["@" + EVERYONE, tr("Ask everyone"), tr("Sends the message to the whole team"), tile("@", "")]] : [])]
-    : state.team.skills.filter((skill) => skill.name.toLowerCase().startsWith(typed)).map((skill) => ["/" + skill.name, skill.title, tr("Plugin"), icon("plug")]);
+    : state.team.skills.filter((skill) => [skill.short, skill.name].some((word) => word && plainWord(word).startsWith(plainWord(typed))))
+      .map((skill) => ["/" + (skill.short || skill.name), skill.title, skill.short ? "/" + skill.name : tr("Plugin"), icon("plug")]);
   marked = 0;
   return drawSuggestions();
 }

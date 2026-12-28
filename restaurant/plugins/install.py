@@ -96,7 +96,7 @@ def _skills_in(folder: Path, source: str) -> list[dict[str, Any]]:
             title = fields.get("name") or (home.name if home != folder else source.rstrip("/").rpartition("/")[2])
             found.append({"name": servers.clean_name(title), "title": title[:60], "description": fields.get("description", "")[:1000], "text": body[:4000],
                           "folder": home.relative_to(folder).as_posix(), "files": sum(1 for path in home.rglob("*") if path.is_file())})
-    return found[:200]
+    return found[:400]
 
 
 def _servers_in(folder: Path) -> list[dict[str, Any]]:
@@ -214,6 +214,8 @@ def add(token: str, chosen_skills: list[str], chosen_servers: list[str], values:
     offer = storage.read_json(paths.PLUGINS / "offers" / token / "offer.json")
     if not offer:
         raise Refused(tr("This is no longer available. Look it up again."))
+    if offer.get("catalog"):
+        _fetch_selected(offer, chosen_skills, paths.PLUGINS / "offers" / token / "files")
     done: dict[str, list[str]] = {"skills": [], "servers": []}
     for skill in offer["skills"]:
         if skill["folder"] in chosen_skills:
@@ -221,7 +223,13 @@ def add(token: str, chosen_skills: list[str], chosen_servers: list[str], values:
             source = f"{offer['source']} · {skill['folder']}"
             name = _free_name(skill["name"], source, taken)
             _copy_skill(Path(offer["root"]) / skill["folder"], skills.folder() / name)
-            skills.store(name, {"title": skill["title"], "description": skill["description"], "way": "fits", "source": source})
+            prior = skills.added().get(name)
+            way = prior.way if prior else ("off" if offer.get("suggestion") else "fits")
+            skills.store(name, {"title": skill["title"], "description": skill["description"], "way": way,
+                                "source": source, "short": prior.short if prior else ""})
+            if not prior and offer.get("suggestion") and name in SHORT:
+                with contextlib.suppress(Refused):
+                    skills.set_short(name, SHORT[name])
             done["skills"].append(name)
     for server in offer["servers"]:
         if server["name"] in chosen_servers:
@@ -285,6 +293,91 @@ def search(words: str) -> dict[str, Any]:
                 name = entry["name"] if entry["name"] not in found else f"{entry['name']}-{len(found)}"
                 found[name] = entry | {"name": name}
     return _offer({"source": "registry.modelcontextprotocol.io", "root": "", "skills": [], "servers": list(found.values())[:30]})
+
+
+
+SHORT = {"archify": "sema-pro", "archify-pr": "degisiklik-semasi", "i-have-adhd": "odak",
+         "understand": "anla", "understand-chat": "projeye-sor", "understand-dashboard": "proje-panosu",
+         "understand-diff": "fark-anla", "understand-explain": "kod-anlat", "agent-reach": "web-okuma",
+         "video-toolkit": "video-arac", "reverse-engineer-anything": "tersine", "hallmark": "tasarim",
+         "security-audit": "guvenlik", "cinetic": "film", "impeccable": "arayuz", "tdd": "once-test",
+         "karpathy-guidelines": "kod-ilkeleri"}
+
+CATALOG = {
+    "Archify": "tt-a1i/archify",
+    "Understand Anything": "KnowifyLab/Understand-Anything/tree/HEAD/understand-anything-plugin/skills",
+    "I Have ADHD": "ayghri/i-have-adhd/tree/HEAD/skills",
+    "Agent Reach": "Panniantong/Agent-Reach/tree/HEAD/agent_reach/skill",
+    "OpenMontage": "OpenMontageInc/OpenMontage/tree/HEAD/.agents/skills",
+    "REA": "morluto/rea/tree/HEAD/.agents/skills",
+    "Hallmark": "nutlope/hallmark/tree/HEAD/skills",
+    "Security Audit": "cloudflare/security-audit-skill/tree/HEAD/skills",
+    "Cinetic": "leonxlnx/cinetic/tree/HEAD/skills",
+    "Matt Pocock": "mattpocock/skills/tree/HEAD/skills",
+    "gstack": "garrytan/gstack",
+    "UI UX Pro Max": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "Impeccable": "pbakaus/impeccable/tree/HEAD/cursor-plugin/skills",
+    "Marketing Skills": "coreyhaines31/marketingskills/tree/HEAD/skills",
+    "ECC": "affaan-m/ECC/tree/HEAD/skills",
+    "Karpathy": "multica-ai/andrej-karpathy-skills/tree/HEAD/skills"
+}
+_LARGE = {"OpenMontage", "REA", "Hallmark"}
+
+
+def catalog_offer(label: str) -> dict[str, Any]:
+    """Show skill choices only. Never enable a server or install a runtime from a suggestion."""
+    if label not in CATALOG:
+        raise Refused(tr("Nothing found."))
+    address = "https://github.com/" + CATALOG[label]
+    if label not in _LARGE:
+        result = look(address, local=False)
+        file = paths.PLUGINS / "offers" / result["token"] / "offer.json"
+        offer = storage.read_json(file)
+        if label == "Archify":
+            offer["skills"] = [row for row in offer["skills"] if row["folder"] in ("archify", "archify-pr")]
+        offer["servers"] = []
+        offer["suggestion"] = True
+        storage.write_json(file, offer, private=True)
+        return offer | {"token": result["token"], "root": ""}
+    # For repositories with large media assets fetch only the selected skill instructions.
+    repo, prefix = CATALOG[label].split("/tree/HEAD/")
+    status, tree = get_json(f"https://api.github.com/repos/{repo}/git/trees/HEAD?recursive=1")
+    if status != 200 or not tree or not re.fullmatch("[a-f0-9]{40}", tree.get("sha", "")) or tree.get("truncated"):
+        raise Postponed(tr("{0} returned an error: {1}", "GitHub", status))
+    rows = []
+    for item in tree["tree"]:
+        path = item["path"]
+        if (item.get("mode") not in ("100644","100755") or not path.startswith(prefix + "/")
+                or not path.endswith("/SKILL.md") or item.get("size",0) > _BIGGEST_FILE):
+            continue
+        folder = path[len(prefix)+1:-9]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+",folder):
+            continue
+        rows.append(dict(name=servers.clean_name(folder), title=folder, description=repo+" · SKILL.md",
+                         text="", folder=folder, files=1))
+    if not rows:
+        raise Refused(tr("Nothing found."))
+    return _offer(dict(source=address, root="", skills=rows[:400], servers=[], catalog=label, suggestion=True, revision=tree["sha"]))
+
+
+def _fetch_selected(offer, chosen, target):
+    repo, prefix = CATALOG[offer["catalog"]].split("/tree/HEAD/")
+    total = 0
+    for row in offer["skills"]:
+        name = row["folder"]
+        if name not in chosen:
+            continue
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+",name):
+            raise Refused(tr("Nothing found."))
+        url = "https://raw.githubusercontent.com/{}/{}/{}/{}/SKILL.md".format(repo,offer["revision"],prefix,name)
+        data = _download(url)
+        total += len(data)
+        if len(data)>_BIGGEST_FILE or total>_BIGGEST_DOWNLOAD:
+            raise Refused(tr("This file is too big."))
+        folder = target / name
+        folder.mkdir(parents=True,exist_ok=True)
+        (folder / "SKILL.md").write_bytes(data)
+    offer["root"] = str(target)
 
 
 def suggested() -> dict[str, Any]:

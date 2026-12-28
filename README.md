@@ -238,3 +238,9 @@ Rules: Never ask for or type passwords, API keys or sign-in codes; the user ente
 `data/secrets.json`. Links printed by `junior-restaurant link` and QR codes are keys: give them only to the user. Don't open
 the restaurant to the internet, turn off virus protection or a firewall, or change the signature check unless the user asks
 for exactly that.
+
+## Optional skills
+
+On your computer open **Plugins → Add a plugin**, select a source and review the skills before adding them. The 16 sources include Archify, Understand Anything, I Have ADHD, Agent Reach, OpenMontage and REA. Catalog skills run on request with `/name`. Set a short word in Plugins, for example `/anla` for Understand Anything. Existing shortcuts stay on your device.
+
+For OpenMontage, REA and Hallmark the catalog fetches only selected SKILL.md files. Separate programs, dashboards, accounts and model access require their own setup. Review third-party code and licenses before use.

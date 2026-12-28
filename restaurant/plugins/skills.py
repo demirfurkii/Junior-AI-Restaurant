@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from .. import codemap, paths, settings, storage
-from ..i18n import later, tr_core
+from ..errors import Refused
+from ..i18n import later, tr, tr_core
 
 # name: (what it is, good for, when to turn it off, cost). The code map is a tool, the others are skills.
 BUILT_IN = later({
@@ -39,6 +40,7 @@ class Skill:
     way: str
     source: str  # Where it was taken from.
     folder: Path
+    short: str = ""  # Another word for "/", chosen by the user: what the skill does, in their own language.
 
     def text(self) -> str:
         try:
@@ -115,7 +117,30 @@ def folder() -> Path:
 
 def added() -> dict[str, Skill]:
     saved: dict[str, dict[str, Any]] = storage.read_json(_list_file(), {})
-    return {name: Skill(name, entry["title"], entry["description"], entry["way"], entry["source"], folder() / name) for name, entry in saved.items()}
+    return {name: Skill(name, entry["title"], entry["description"], entry["way"], entry["source"], folder() / name, entry.get("short", ""))
+            for name, entry in saved.items()}
+
+
+_PLAIN = str.maketrans("çğıöşüâîû", "cgiosuaiu")
+
+
+def plain(word: str) -> str:
+    """/güvenlik and /guvenlik are the same word: what is typed on a phone keyboard may have the letters or not."""
+    return word.lower().replace("i\u0307", "i").translate(_PLAIN)
+
+
+def set_short(name: str, short: str) -> None:
+    """"" takes it away. Another skill's name or word can't be used again."""
+    short = plain(short.strip().lstrip("/"))
+    if short and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,29}", short):
+        raise Refused(tr("Use 1 to 30 letters, digits or hyphens."))
+    with _lock:
+        saved = storage.read_json(_list_file(), {})
+        taken = {plain(word) for other, entry in saved.items() if other != name for word in (other, entry.get("short", ""))} | set(BUILT_IN)
+        if short and short in taken:
+            raise Refused(tr("Another skill already uses /{0}.", short))
+        saved[name]["short"] = short
+        storage.write_json(_list_file(), saved)
 
 
 def store(name: str, entry: dict[str, Any] | None) -> None:
@@ -136,8 +161,8 @@ def set_way(name: str, way: str) -> None:
 
 def called(text: str) -> list[str]:
     """The skills the user names in a message with "/name"."""
-    names = {name.lower(): name for name in added()}
-    return [names[word] for word in dict.fromkeys(re.findall(r"(?<![\w/.:])/([\w-]+)", text.lower())) if word in names]
+    names = {plain(word): name for name, skill in added().items() for word in (name, skill.short) if word}
+    return list(dict.fromkeys(names[word] for word in map(plain, re.findall(r"(?<![\w/.:])/([\w-]+)", text)) if word in names))
 
 
 def for_prompt(wanted: list[str] = (), opens_files: bool = False) -> tuple[str, list[Path]]:

@@ -3,7 +3,7 @@ import { tr } from "./i18n.js";
 
 const SECONDS = {  // Commands that may take longer than the usual 30 seconds.
   send: 180, export: 600, pick_folder: 900, run_result: 60, import_look: 300, import_take: 600, member: 90, phone: 120, service_list: 90,
-  connection_models: 90, plugin_find: 180, plugin_add: 180, plugin: 120, update: 900,
+  connection_models: 90, plugin_find: 180, plugin_add: 900, plugin: 120, update: 900,
 };
 
 /** What went wrong, in words for the user. status 0: the restaurant can't be reached. */
