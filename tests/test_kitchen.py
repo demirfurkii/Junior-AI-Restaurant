@@ -11,7 +11,8 @@ from restaurant import paths, settings, team
 from restaurant.chats.store import Chat, Chats, Request, new_id
 from restaurant.errors import Postponed, QuotaExhausted, Refused
 from restaurant.i18n import tr
-from restaurant.kitchen import service
+from restaurant.kitchen import rounds, service
+from restaurant.kitchen.plan import Plan
 from restaurant.kitchen.service import Kitchen
 from restaurant.plugins import servers
 
@@ -32,6 +33,7 @@ class KitchenCase(Scripted):
         self.kitchen = Kitchen(Chats())
         self.kitchen.quota.empty = lambda meter: False
         self.kitchen.allow_folder(str(self.project))
+        self.patch(rounds, "AT_ONCE", {**rounds.AT_ONCE, "claude": 1})  # The scripted answers of one member come in turn; see Together.
         self.results: list[str] = []
         self.kitchen.finished = lambda chat, result: self.results.append(result)
         self.addCleanup(self.end)
@@ -336,6 +338,45 @@ class Working(KitchenCase):
         self.answers["opus"] = [python("b = 1"), python("c = 1"), "Finished"]
         self.approve(name)
         self.assertEqual(self.results[-1], service.FINISHED)
+
+    def test_tasks_that_need_each_other_wait_and_the_others_run_at_the_same_time(self) -> None:
+        both = threading.Barrier(2, timeout=10)  # Broken if the two tasks came one after the other.
+
+        def write(code):
+            return lambda asked: both.wait() is not None and python(code)
+        name = self.plan({**TASK, "task": "Do it", "test": ""}, {**TASK, "task": "Do it", "file": "b.py", "member": "gpt", "test": ""}, {**TASK, "task": "Do it", "file": "c.py", "member": "gpt", "test": "", "extra": ["a.py"]})
+        self.answers |= {"opus": [write("a = 1"), "Checked"], "gpt": [write("b = 1"), lambda asked: (self.project / "a.py").is_file() and python("c = 1")]}
+        self.approve(name)
+        self.assertEqual([(self.project / one).read_text() for one in ("a.py", "b.py", "c.py")], ["a = 1\n", "b = 1\n", "c = 1\n"])
+        self.assertEqual(self.results[-1], service.FINISHED)
+        self.assertEqual(self.chat(self.plan(TASK)).running, None)
+
+    def test_after_a_failure_nothing_new_starts_and_the_failed_task_comes_first(self) -> None:
+        name = self.plan({**TASK, "task": "Do it", "test": "assert False"}, {**TASK, "task": "Do it", "file": "b.py", "member": "gpt", "test": ""},
+                         {**TASK, "task": "Do it", "file": "c.py", "member": "gpt", "test": "", "extra": ["a.py"]})
+        gate = threading.Event()
+        self.answers |= {"gpt": lambda asked: gate.wait(10) and python("b = 1"),
+                         "opus": [python("a = 1"), lambda asked: gate.set() or python("a = 2"), "The test is wrong."]}  # B ends while A is still being tried.
+        self.approve(name)
+        chat = self.chat(name)
+        self.assertEqual([task.file for task in chat.plan.tasks], ["a.py", "c.py"])
+        self.assertEqual(((self.project / "b.py").read_text(), (self.project / "a.py").exists(), (self.project / "c.py").exists()), ("b = 1\n", False, False))
+        self.assertEqual(self.whom("task").count("gpt"), 1)
+        self.assertEqual(self.results[-1], service.HALFWAY)
+
+    def test_a_task_whose_test_or_text_names_another_file_waits_for_it(self) -> None:
+        a, b = rounds.Task("opus", "menu.py", "", "Write the menu", ""), rounds.Task("gpt", "app.py", "", "Show it", "from menu import dishes")
+        self.assertFalse(rounds._free(b, [a]))
+        self.assertFalse(rounds._free(rounds.Task("gpt", "page.html", "", "Load Menu.py in it", ""), [a]))
+        self.assertTrue(rounds._free(rounds.Task("gpt", "style.css", "", "Colours of the menus page", ""), [a]))  # Another word.
+        self.assertTrue(rounds._free(rounds.Task("gpt", "app.py", "", "Show it", "import os"), [a]))
+
+    def test_a_file_half_done_by_any_of_them_can_be_undone_after_a_restart(self) -> None:
+        plan = Plan("opus", [], folder=str(self.project), backup=".restaurant/backup/1", trying="a.py\nb.py")
+        self.write("a.py", "new")
+        self.write("b.py", "new")
+        rounds.count_half_done(plan)
+        self.assertEqual(sorted(plan.changed), ["a.py", "b.py"])
 
     def test_an_online_member_hands_over_to_the_chef(self) -> None:
         name = self.plan({**TASK, "member": "antigravity", "test": ""})

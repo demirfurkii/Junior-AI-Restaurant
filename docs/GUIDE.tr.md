@@ -109,7 +109,7 @@ Mesaj kutusunu **Sohbet**'ten **İş yap**'a çevir. Her sohbet kendi seçimini 
 3. **Plana bak.** Her görevin altındaki satır, bitince neyin değişmiş olacağını söyler. Göreve basınca tam tarifi ve
    bilgisayarında çalışacak testi görürsün. Değişmesini istediğin şeyi İş yap kipinde yaz, plan düzeltilir. Görevi başkasına
    vermek için yanındaki listeyi veya **Hepsini birine ver**'i kullan.
-4. **Onayla.** Dosyalar sırayla yazılır ve test edilir. Sonunda bir rapor ve değişen satırlar gelir.
+4. **Onayla.** Dosyalar yazılır ve test edilir. Birbirinin dosyasına dokunmayan görevler aynı anda, her biri kendi modeliyle çalışır; başka bir dosyaya ihtiyacı olan görev onu bekler. Ekran kartında tek model için yer olduğundan yerel modeller sırayla çalışır. Sonunda bir rapor ve değişen satırlar gelir.
 
 Proje dosyalarıyla ilgili olmayan bir iş, örneğin bilgisayarda bir şey bulmak veya bir web sitesinde işlem yapmak, plan istemez. Baş şef onu
 hemen, [Sohbet](#bilgisayarda) kipindeki gibi sorarak kendisi yapar.

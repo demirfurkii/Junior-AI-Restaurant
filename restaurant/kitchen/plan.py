@@ -53,7 +53,7 @@ class Plan:
     folder: str = ""
     backup: str = ""  # Inside the folder.
     changed: dict[str, str] = field(default_factory=dict)  # file -> fingerprint of what the team wrote
-    trying: str = ""  # The file that is being worked on; it may be half done if the program was closed.
+    trying: str = ""  # The files being worked on, one per line; they may be half done if the program was closed.
     stuck: str = ""  # Why the first task that is left failed.
 
     @classmethod

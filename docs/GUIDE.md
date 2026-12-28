@@ -113,7 +113,7 @@ Switch the message box from **Chat** to **Work**. Every chat remembers its own c
 3. **Look at the plan.** The line below each task says what will be different when it is done. Click a task for the full
    instructions and the test that will run on your computer. If you want something changed, write it in Work mode and the
    plan is corrected. To give a task to somebody else, use the list next to it, or **Give all to one member**.
-4. **Approve.** The files are written one after another and tested. At the end you get a report and the changed lines.
+4. **Approve.** The files are written and tested. Tasks that don't touch each other's files run at the same time, each with its own model; a task that needs another file waits for it. Local models take turns, as the graphics card has room for one. At the end you get a report and the changed lines.
 
 A job that isn't about project files, such as finding something on this computer or doing something on a website, needs no plan. The head chef
 does it at once, with the same questions as in [Chat](#on-the-computer).

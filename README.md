@@ -11,8 +11,8 @@
 **English** · [Türkçe](README.tr.md) · [Guide](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.md)
 
 Describe a job, and the head chef splits it into tasks, writes the tests and suggests who should do what. Nothing runs
-until you approve the plan. The team then writes the files, the tests run on your computer, and one click undoes the
-whole round if you don't like the result.
+until you approve the plan. The team then writes the files, several models at the same time wherever the tasks don't
+depend on each other. The tests run on your computer, and one click undoes the whole round if you don't like the result.
 
 You need one AI, whichever you like: a subscription you already pay for, an API key, or a free model on your own
 computer. Everything else is optional.

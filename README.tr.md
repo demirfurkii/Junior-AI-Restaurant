@@ -11,7 +11,7 @@
 [English](README.md) · **Türkçe** · [Kılavuz](https://github.com/demirfurkii/Junior-AI-Restaurant/blob/main/docs/GUIDE.tr.md)
 
 İşi anlat; baş şef görevlere böler, testleri yazar, kimin ne yapacağını önerir. Sen planı onaylamadan hiçbir şey çalışmaz.
-Sonra ekip dosyaları yazar, testler bilgisayarında çalışır. Sonucu beğenmezsen bütün tur tek tıkla geri alınır.
+Sonra ekip dosyaları yazar; birbirine bağlı olmayan görevlerde birkaç model aynı anda çalışır. Testler bilgisayarında çalışır. Sonucu beğenmezsen bütün tur tek tıkla geri alınır.
 
 Tek bir yapay zekâ yeter, hangisini istersen: zaten ödediğin bir abonelik, bir API anahtarı veya bilgisayarında çalışan
 ücretsiz bir model. Gerisi isteğe bağlıdır.

@@ -35,7 +35,6 @@ MOST_PHOTOS, BIGGEST_PHOTO = 6, 3_000_000  # The page makes photos smaller and t
 PERMISSION_SECONDS = 1800  # So long the team waits for the user's answer.
 PROGRAM_SECONDS = 20  # For a program of the team that the user runs in the app.
 _KEPT_ROUNDS = 10  # So many rounds of a chat can be undone.
-_AT_ONCE = {"local": 1, "openai": 1, "google": 1, "claude": 2, "api": 4}  # The graphics card has room for one model.
 _ASKS_FOR_FILES = re.compile(r"\s*(`{0,3}$|\{|```json)")
 _log = logging.getLogger(__name__)
 _T = TypeVar("_T")
@@ -79,7 +78,7 @@ class Kitchen:
         self.finished: Callable[[str, str], None] = lambda chat, result: None  # Set by the server, for notifications.
         self._begun: dict[str, float] = {}
         self._stopping: set[str] = set()
-        self._turns = {service: threading.BoundedSemaphore(count) for service, count in _AT_ONCE.items()}
+        self._turns = {service: threading.BoundedSemaphore(count) for service, count in rounds.AT_ONCE.items()}
         self._work = threading.Lock()  # One round of work at a time: two could change the same project.
         self._chosen_folders: set[str] = set()  # Picked on the computer since the start.
         self.interrupted = [name for name, chat in chats if chat.running]
