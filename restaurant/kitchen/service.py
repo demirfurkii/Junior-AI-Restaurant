@@ -724,13 +724,14 @@ class Kitchen:
             path = Path(chat.folder)
             if str(path) in names:
                 continue
-            with contextlib.suppress(OSError, StopIteration):  # Empty or deleted folders are not listed.
-                next(path.iterdir())
-                names[str(path)] = chat.title if path.parent == paths.WORK else path.name or str(path)
+            with contextlib.suppress(OSError, StopIteration):  # Deleted folders are not listed, nor the empty ones of the restaurant.
+                path.parent != paths.WORK or next(path.iterdir())
+                if path.is_dir():
+                    names[str(path)] = chat.title if path.parent == paths.WORK else path.name or str(path)
         return [{"path": path, "name": name} for path, name in names.items()]
 
     def check_folder(self, folder: str) -> None:
-        if folder not in {one["path"] for one in self.folders()}:
+        if Path(folder) not in {Path(one["path"]) for one in self.folders()}:  # C:/a and C:\\a are the same folder.
             raise Refused(tr("This folder has to be chosen on the computer first."))
 
     def set_folder(self, name: str, folder: str) -> None:

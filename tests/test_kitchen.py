@@ -497,6 +497,18 @@ class Folders(KitchenCase):
         self.kitchen.set_folder(name, str(work))
         self.assertEqual(self.chat(name).folder, str(work))
 
+    def test_a_folder_that_a_chat_already_uses_stays_usable_from_the_phone(self) -> None:
+        own = self.home / "Own project"
+        own.mkdir()  # Still empty, and written with other slashes than the system's.
+        name = self.send("Hello", folder=None)
+        self.chat(name).folder = own.as_posix()
+        self.kitchen.chats.save(name)
+        self.kitchen = Kitchen(Chats())  # After a restart, with nothing chosen in it yet.
+        self.assertIn({"path": str(own), "name": "Own project"}, self.kitchen.folders())
+        self.kitchen.set_folder(name, own.as_posix())
+        self.kitchen.set_folder(name, str(own))
+        self.assertNotIn(str(paths.WORK / name), [one["path"] for one in self.kitchen.folders()])  # Its own empty folder isn't offered.
+
     def test_the_folder_stays_while_a_plan_waits(self) -> None:
         self.write("x.txt", "x")
         name = self.plan(TASK)
