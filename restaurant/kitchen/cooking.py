@@ -14,7 +14,7 @@ from ..plugins import skills
 from ..process import Stop, never
 from ..team import Member
 from . import editing, project
-from .prompts import COOK_ADVICE, COOK_PARTS, COOK_WHOLE
+from .prompts import COOK_ADVICE, COOK_PARTS, COOK_WHOLE, TEST_DIAGNOSIS
 
 DONE, UNCHECKED, FAILED = "done", "unchecked", "failed"
 _BOM = "\ufeff"
@@ -64,7 +64,7 @@ def _rule(order: Order, in_parts: bool) -> str:
     rule = tr_core(COOK_PARTS if in_parts else COOK_WHOLE)
     if style := skills.working_style():
         rule = tr_core("\n\nHow you work:\n{0}\n\nThe test is written separately, don't add tests to the file.{1}", style, rule)
-    return skills.originality(order.file) + rule
+    return skills.originality(order.file) + rule + TEST_DIAGNOSIS
 
 
 def _steps(writer: Member, helper: Member | None, too_big: bool, say: Callable[[str], None]) -> list[tuple[str, Member]]:
