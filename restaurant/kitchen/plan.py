@@ -69,7 +69,7 @@ class Plan:
         """What is left after a round, as a new plan to approve."""
         if not self.tasks:
             return None
-        return Plan(self.chef, self.tasks, checker=self.checker, research=self.research, skills=self.skills, asked=self.asked, unfinished=True)
+        return Plan(self.chef, self.tasks, checker=self.checker, research=self.research, skills=self.skills, asked=self.asked, unfinished=True, stuck=self.stuck)
 
 
 def to_model(data: Any) -> str:

@@ -1,1 +1,1 @@
-{"number": 19, "date": "2026-12-28", "note": "Choose skills from 16 plugin sources and give them short names for chat. Catalog skills start in manual mode.", "note_tr": "16 eklenti kaynağından beceri seçip sohbette kısa adlarla çağırabilirsiniz. Katalog becerileri ilk kurulumda yalnızca elle çağrılır."}
+{"number": 20, "date": "2026-12-29", "note": "Failed task retries retain test errors across model handoffs and resumed plans.", "note_tr": "Takılan iş başka modele geçtiğinde veya yeniden denendiğinde önceki test hatası korunur."}
