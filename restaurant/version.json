@@ -1,1 +1,1 @@
-{"number": 22, "date": "2026-12-31", "note": "Ollama context overflow hands work to the configured chef; existing write permissions still apply.", "note_tr": "Ollama bağlam sınırı aşılırsa iş yapılandırılmış şefe devredilir; mevcut yazma izinleri korunur."}
+{"number": 23, "date": "2026-12-31", "note": "Claude receives temporary copies of attached images without access to the chat storage folder.", "note_tr": "Claude eklenen görsellerin geçici kopyalarını alır; sohbet klasörüne erişim açılmaz."}

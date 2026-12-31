@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 import re
 import subprocess
 import tempfile
@@ -69,6 +70,30 @@ def _listen(question: Question) -> Callable[[str], None]:
 
 
 def ask(question: Question, hidden_files: Sequence[str] = (), servers: dict[str, dict] | None = None) -> Answer:
+    """Copy only explicitly attached photos outside protected chat storage for one request."""
+    if not question.photos:
+        return _ask(question, hidden_files, servers)
+    with tempfile.TemporaryDirectory(prefix="junior-photos-") as directory:
+        shelf = Path(directory)
+        text = question.text
+        photos = []
+        for index, original in enumerate(question.photos):
+            original = Path(original)
+            if original.is_symlink() or original.name.endswith((".local.jpg", ".yerel.jpg")):
+                raise Postponed("This photo is restricted to local models.")
+            data = original.read_bytes()
+            if len(data)>20_000_000 or not (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n")):
+                raise Postponed("Invalid photo.")
+            target = shelf / (str(index)+(".jpg" if data.startswith(b"\xff") else ".png"))
+            target.write_bytes(data)
+            text = text.replace(str(original),str(target)).replace(original.as_posix(),target.as_posix())
+            photos.append(target)
+        text += "\nRead the attached image files before answering: "+", ".join(map(str,photos))
+        staged = replace(question,text=text,photos=tuple(photos),shelves=(*question.shelves,shelf))
+        return _ask(staged,hidden_files,servers)
+
+
+def _ask(question: Question, hidden_files: Sequence[str] = (), servers: dict[str, dict] | None = None) -> Answer:
     """hidden_files: patterns nobody reads. servers: MCP servers, name -> settings; all their tools are allowed."""
     reads = bool(question.folder or question.shelves)
     allowed = list(WEB) if question.web else []  # Nobody could approve anything on a screen, so they run without asking.

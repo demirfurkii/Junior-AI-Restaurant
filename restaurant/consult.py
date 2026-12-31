@@ -65,8 +65,6 @@ def consult(member: Member, text: str, purpose: str, folder: Path | str | None =
                 shelves = [*shelves, shelf]
                 text += tr_core("\n\nThe full text of the other chat is in the file {0}. If the part above isn't enough, look there with Grep and Read.",
                                 shelf / "other-chat.txt")
-            if photo_folder and member.service == "claude":
-                shelves = [*shelves, photo_folder]
             question = Question(text, member.model, folder, tuple(photos), tuple(shelves), web, chosen["effort"].get(member.model, ""), stop=stop, heard=heard, shape=shape)
             if member.service == "claude":
                 started = outside | ({"codemap": codemap.server(folder)} if with_map else {})
