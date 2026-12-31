@@ -50,7 +50,9 @@ def inside(folder: Path | str, name: str) -> Path:
 
 def python_of(folder: Path | str) -> str:
     """The project's own Python if it has one: only that one has the packages the project needs."""
-    for name in (".venv", "venv"):
+    # An environment may have any name; pyvenv.cfg is what makes it one.
+    others = sorted(path.parent.name for path in Path(folder).glob("*/pyvenv.cfg"))
+    for name in (".venv", "venv", *others):
         path = Path(folder) / name / ("Scripts/python.exe" if system.WINDOWS else "bin/python")
         if path.exists():
             return str(path)
@@ -68,7 +70,8 @@ def files(folder: Path | str, limit: int = 20_000) -> Iterator[Path]:
     """Every visible file, without packages, caches and folders whose names start with a dot."""
     count = 0
     for root, folders, names in os.walk(folder):
-        folders[:] = sorted(name for name in folders if not name.startswith(".") and name not in _NOT_CODE and not is_hidden(Path(root) / name / "x"))
+        folders[:] = sorted(name for name in folders if not name.startswith(".") and name not in _NOT_CODE and not is_hidden(Path(root) / name / "x")
+                            and not (Path(root) / name / "pyvenv.cfg").exists())
         for name in sorted(names):
             path = Path(root) / name
             if not name.startswith(".") and not is_hidden(path):

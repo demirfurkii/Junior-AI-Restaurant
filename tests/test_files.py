@@ -103,6 +103,13 @@ class Project(Case):
         own = self.write(".venv/" + ("Scripts/python.exe" if system.WINDOWS else "bin/python"), "")
         self.assertEqual(project.python_of(self.project), str(own))
 
+    def test_an_environment_with_another_name_is_used_and_not_listed(self) -> None:
+        own = self.write("ortam/" + ("Scripts/python.exe" if system.WINDOWS else "bin/python"), "")
+        self.assertEqual(project.python_of(self.project), sys.executable)
+        self.write("ortam/pyvenv.cfg", "")
+        self.assertEqual(project.python_of(self.project), str(own))
+        self.assertFalse([path for path in project.files(self.project) if "ortam" in path.parts])
+
 
 class Lookup(Case):
     def setUp(self) -> None:
