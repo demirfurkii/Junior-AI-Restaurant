@@ -4,16 +4,21 @@ from __future__ import annotations
 import base64
 import http.client
 import json
+import re
 import time
 from typing import Any, Callable, Sequence
 
 from .. import settings, system
-from ..errors import Postponed, Stopped
+from ..errors import ContextExhausted, Postponed, Stopped
 from ..i18n import tr, tr_core
 from ..process import Stop, never
 from .base import Answer, Listener, Question
 from .stream import send
 from .tools import Call, Tool, Turn, converse
+
+def context_error(text: str) -> bool:
+    return bool(re.search(r"prompt is (?:too long|longer)|context (?:length|window).*(?:exceed|limit|available)|exceed.*context|input length.*exceed", text, re.I))
+
 
 ADDRESS = "http://127.0.0.1:11434"
 _known: dict[str, dict] = {}
@@ -24,7 +29,9 @@ def call(path: str, body: Any = None, seconds: float = 10, stop: Stop = never, p
     try:
         with send(ADDRESS + path, body=body, seconds=seconds, stop=stop) as response:
             if response.status != 200:
-                raise Postponed(tr_core("Ollama returned an error ({0}): {1}", response.status, response.read(300).decode("utf-8", "replace")))
+                detail = response.read(300).decode("utf-8", "replace")
+                fail = ContextExhausted if response.status in (400,413) and context_error(detail) else Postponed
+                raise fail(tr_core("Ollama returned an error ({0}): {1}", response.status, detail))
             last = {}
             for line in response:
                 last = json.loads(line)
@@ -96,7 +103,8 @@ def ask(question: Question, tools: Sequence[Tool] = ()) -> Answer:
 
         def piece(part: dict) -> None:
             if "error" in part:
-                raise Postponed(tr("{0} couldn't answer: {1}", model, part["error"]))
+                fail = ContextExhausted if context_error(str(part["error"])) else Postponed
+                raise fail(tr("{0} couldn't answer: {1}", model, part["error"]))
             said = part.get("message", {})
             texts.append(said.get("content", ""))
             heard(texts[-1])

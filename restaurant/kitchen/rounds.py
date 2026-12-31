@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Protocol
 
 from .. import team
-from ..errors import Postponed, QuotaExhausted, Refused, Stopped
+from .. import settings
+from ..errors import ContextExhausted, Postponed, QuotaExhausted, Refused, Stopped
 from ..i18n import tr, tr_core
 from ..process import Stop, never
 from ..storage import persist
@@ -84,6 +85,11 @@ def _serve(order: Order, task: Task, chef: Member, backup: Member | None, say: S
             raise
         except Refused as reason:
             return Dish(FAILED, reason=str(reason))  # The task itself is not possible; another member can't change that.
+        except ContextExhausted as reason:
+            dish = Dish(FAILED, reason=str(reason))
+            if settings.load()["chef_may_write"]:
+                candidates = [chef, *([backup] if backup else [])]
+                waiting.extend(one for one in candidates if one not in tried and one not in waiting and one.service != "local")
         except Postponed as reason:
             dish, out_of_quota = Dish(FAILED, reason=str(reason)), isinstance(reason, QuotaExhausted)
         if dish.state != FAILED:

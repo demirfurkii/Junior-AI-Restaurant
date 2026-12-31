@@ -18,7 +18,7 @@ from typing import Any, Callable, Iterator, Sequence, TypeVar
 from .. import paths, process, settings, team
 from ..chats.photos import ONLY_LOCAL
 from ..chats.store import KITCHEN, USER, Chat, Chats, Request, Round, new_id, title_of
-from ..errors import KitchenError, Postponed, QuotaExhausted, Refused, Stopped
+from ..errors import ContextExhausted, KitchenError, Postponed, QuotaExhausted, Refused, Stopped
 from ..i18n import later, tr, tr_core
 from ..plugins import skills
 from ..providers import ollama
@@ -193,7 +193,7 @@ class Kitchen:
         try:
             with self._turn(name, member):
                 return member, work(member)
-        except QuotaExhausted:
+        except (QuotaExhausted, ContextExhausted):
             other = self._backup(member, photos)
             if not other:
                 raise

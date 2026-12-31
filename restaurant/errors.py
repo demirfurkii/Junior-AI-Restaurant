@@ -25,6 +25,10 @@ class Billed(Postponed):
     """This sign-in is billed per use, and the user hasn't allowed that."""
 
 
+class ContextExhausted(Postponed):
+    """The request cannot fit. Repeating it on the same model cannot help."""
+
+
 class QuotaExhausted(Postponed):
     """The member is out of quota. If the user picked a backup chef, the work goes to it."""
 
