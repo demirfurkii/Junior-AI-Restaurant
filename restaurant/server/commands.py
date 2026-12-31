@@ -111,7 +111,7 @@ def _open_chat(r: Restaurant, name: str, have: int, print_: int) -> dict[str, An
     plan = chat.plan.dump() if chat.plan else None
     plan_print = zlib.crc32(json.dumps(plan).encode()) if plan else 0
     folder = Path(chat.folder)
-    return {"id": name, "title": chat.title, "archived": chat.archived, "source": chat.source, "from": begin,
+    return {"id": name, "title": chat.title, "archived": chat.archived, "source": chat.source, "choices": chat.choices, "from": begin,
             "folder": {"path": chat.folder, "name": "" if folder.parent == paths.WORK else folder.name or chat.folder},
             "messages": [message.dump() for message in chat.messages[begin:]],
             "status": r.kitchen.status.get(name), "seconds": r.kitchen.seconds(name), "stopping": r.kitchen.stopping(name),

@@ -87,13 +87,15 @@ class Chat:
     queue: list[Request] = field(default_factory=list)
     archived: bool = False
     source: dict[str, Any] | None = None  # Where it was imported from: {"app", "id", "time"}
+    choices: dict[str, Any] = field(default_factory=dict)  # The head chef and the roles last used here: {"chef", "roles"}. Opening the chat brings them back.
 
     def dump(self) -> dict[str, Any]:
         return {"title": self.title, "folder": self.folder, "time": self.time, "messages": [message.dump() for message in self.messages],
                 **({"plan": self.plan.dump()} if self.plan else {}), **({"running": self.running.dump()} if self.running else {}),
                 **({"rounds": {name: vars(entry) for name, entry in self.rounds.items()}} if self.rounds else {}),
                 **({"queue": [vars(request) for request in self.queue]} if self.queue else {}),
-                **({"archived": True} if self.archived else {}), **({"source": self.source} if self.source else {})}
+                **({"archived": True} if self.archived else {}), **({"source": self.source} if self.source else {}),
+                **({"choices": self.choices} if self.choices else {})}
 
     @classmethod
     def load(cls, data: dict[str, Any]) -> Chat:
@@ -101,7 +103,8 @@ class Chat:
         return cls(str(data.get("title") or title_of(messages[0].text if messages else "")), str(data["folder"]), messages, float(data.get("time") or 0),
                    Plan.load(data.get("plan")), Plan.load(data.get("running")),
                    {name: _fill(Round, entry) for name, entry in (data.get("rounds") or {}).items()},
-                   [_fill(Request, request) for request in data.get("queue") or ()], data.get("archived") is True, data.get("source"))
+                   [_fill(Request, request) for request in data.get("queue") or ()], data.get("archived") is True, data.get("source"),
+                   data["choices"] if isinstance(data.get("choices"), dict) else {})
 
 
 def title_of(text: str) -> str:

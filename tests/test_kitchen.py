@@ -486,6 +486,23 @@ class Stages(KitchenCase):
         self.approve(name)
         self.assertEqual(self.said(name)[-1], ("Antigravity", "Checked"))
 
+    def test_rounds_in_different_folders_run_at_the_same_time(self) -> None:
+        (self.project / "other").mkdir()
+        self.assertTrue(self.kitchen._claim("one", self.project))
+        self.assertFalse(self.kitchen._claim("two", self.project / "." ))  # The same folder, written another way.
+        self.assertTrue(self.kitchen._claim("two", self.project / "other"))
+        self.assertTrue(self.kitchen._changing(self.project))
+        self.kitchen._release("one")
+        self.assertFalse(self.kitchen._changing(self.project))
+        self.kitchen._release("two")
+
+    def test_a_chat_remembers_its_chef_and_roles(self) -> None:
+        self.answers |= {"gpt": "Fact", "sonnet": "Hi", "opus": as_json(TASK)}
+        name = self.send("Do it", mode="work", roles={"research": "gpt"})
+        self.assertEqual(Chats().get(name).choices, {"chef": "opus", "roles": {"research": "gpt"}})
+        self.send("Just a question", name, chef="sonnet")  # A chat message changes the chef and keeps the roles of the work.
+        self.assertEqual(Chats().get(name).choices, {"chef": "sonnet", "roles": {"research": "gpt"}})
+
     def test_the_same_research_is_not_done_twice(self) -> None:
         self.answers |= {"gpt": "Fact", "opus": as_json(TASK)}
         name = self.send("Do it", mode="work", roles={"research": "gpt"})

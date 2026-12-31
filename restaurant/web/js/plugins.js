@@ -9,6 +9,8 @@ import { state } from "./state.js";
 import { askText, button, chip, dialog, field, heading, iconButton, menu, note, progress, select, setting, sure, switchSetting, toast, waiting } from "./ui.js";
 
 const hint = (...text) => h("p", { class: "hint" }, text);
+/** Lower case without accents, so that "guvenlik" finds "güvenlik" and "I" finds "ı". */
+const plain = (text) => String(text || "").toLocaleLowerCase().replace(/ı/g, "i").normalize("NFD").replace(/\p{M}/gu, "");
 const WAYS = () => [["fits", tr("When it fits")], ["always", tr("Always")], ["off", tr("Only with /name")]];
 
 /** What the user has typed can be a place or a program, or words to search for. */
@@ -180,11 +182,38 @@ export function plugins(page) {
     line.append(more);
     return line;
   };
-  const draw = (found) => redraw(box,
-    h("div", { class: "row" }, button(tr("Add a plugin"), () => openAdding(load), { kind: "primary", icon: "plus" })),
-    found.skills.length > 0 && [heading(tr("Skills")), hint(tr("Instructions for a kind of work. The team reads one when it fits the job.")), found.skills.map(skill)],
-    found.servers.length > 0 && [heading(tr("Tools")), hint(tr("Programs and online services the team can use. They speak MCP, the usual language for that.")), found.servers.map(server)],
-    !found.skills.length && !found.servers.length && h("div", { class: "empty" }, icon("plug"), h("p", null, tr("Add skills and tools from GitHub or from the public registry: documentation, calendars, databases, design tools and more."))));
+  let words = "";  // Kept when the list is loaded again, e.g. after a short word is saved.
+  const draw = (found) => {
+    const rows = (list, make) => list.map((one) => ({ row: make(one), text: plain([one.title, one.name, one.short, one.description, one.where].join(" ")) }));
+    const groups = [
+      [heading(tr("Skills")), hint(tr("Instructions for a kind of work. The team reads one when it fits the job.")), rows(found.skills, skill)],
+      [heading(tr("Tools")), hint(tr("Programs and online services the team can use. They speak MCP, the usual language for that.")), rows(found.servers, server)],
+    ].filter(([, , list]) => list.length);
+    const said = h("span"), nothing = note("info", said);
+    const look = () => {
+      const wanted = plain(words).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const [title, about, list] of groups) {
+        let here = 0;
+        for (const one of list) {
+          const fits = wanted.every((word) => one.text.includes(word));
+          one.row.hidden = !fits;
+          here += fits;
+        }
+        title.hidden = about.hidden = !here;
+        shown += here;
+      }
+      write(said, tr("No plugin matches “{0}”.", words.trim()));
+      nothing.hidden = shown > 0;
+    };
+    const search = groups.length > 0 && field(tr("Search plugins"), { type: "search", value: words, autocomplete: "off",
+      oninput: (event) => { words = event.currentTarget.value; look(); } });
+    redraw(box,
+      h("div", { class: "row" }, button(tr("Add a plugin"), () => openAdding(load), { kind: "primary", icon: "plus" })),
+      search && search.element, nothing, groups.map(([title, about, list]) => [title, about, list.map((one) => one.row)]),
+      !groups.length && h("div", { class: "empty" }, icon("plug"), h("p", null, tr("Add skills and tools from GitHub or from the public registry: documentation, calendars, databases, design tools and more."))));
+    look();
+  };
   load();
   return [box, built];
 }

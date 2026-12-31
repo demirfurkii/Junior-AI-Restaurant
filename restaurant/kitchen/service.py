@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import binascii
 import contextlib
+import os
 import json
 import logging
 import re
@@ -79,7 +80,8 @@ class Kitchen:
         self._begun: dict[str, float] = {}
         self._stopping: set[str] = set()
         self._turns = {service: threading.BoundedSemaphore(count) for service, count in rounds.AT_ONCE.items()}
-        self._work = threading.Lock()  # One round of work at a time: two could change the same project.
+        self._work = threading.Lock()  # Guards _working.
+        self._working: dict[str, str] = {}  # Chat -> its project folder while a round or an undo changes it. Two chats may work at once, not in the same folder.
         self._chosen_folders: set[str] = set()  # Picked on the computer since the start.
         self.interrupted = [name for name, chat in chats if chat.running]
         for name in self.interrupted:
@@ -259,6 +261,7 @@ class Kitchen:
             if len(chat.queue) >= LONGEST_QUEUE:
                 raise Refused(tr("At most {0} messages can wait in line.", LONGEST_QUEUE))
             chat.archived = False  # A chat that goes on comes back to the list.
+            chat.choices = {"chef": chef, "roles": roles if mode == "work" else chat.choices.get("roles", {})}  # A chat message keeps the roles of the work.
             files = []
             for picture in pictures:
                 self.chats.photo_folder(name).mkdir(parents=True, exist_ok=True)
@@ -578,14 +581,34 @@ class Kitchen:
 
     # --- Work mode: carrying it out -----------------------------------------------------------------------------------------
 
+    @staticmethod
+    def _key(folder: str | Path) -> str:
+        return os.path.normcase(os.path.realpath(folder))
+
+    def _claim(self, name: str, folder: str | Path) -> bool:
+        """False if another chat is changing this folder right now."""
+        with self._work:
+            if self._key(folder) in self._working.values():
+                return False
+            self._working[name] = self._key(folder)
+            return True
+
+    def _release(self, name: str) -> None:
+        with self._work:
+            self._working.pop(name, None)
+
+    def _changing(self, folder: str | Path) -> bool:
+        with self._work:
+            return self._key(folder) in self._working.values()
+
     def approve(self, name: str, plan: str, chef: str = "", members: list[str] | None = None) -> None:
         """members: those on the user's screen. If somebody changed them on another device, nobody approves what they haven't seen."""
         with self.lock:
             chat, approved = self._pending(name, plan)
             if members is not None and members != [task.member for task in approved.tasks]:
                 raise Refused(tr("The members who will do the tasks have changed. Take a look and approve again."))
-            if not self._work.acquire(blocking=False):
-                raise Refused(tr("The kitchen is busy with another job. Approve when it's done."))
+            if not self._claim(name, chat.folder):
+                raise Refused(tr("Another chat is changing this project folder. Approve when it's done."))
             chat.plan, chat.running = None, approved
             new, known = team.active().get(chef), team.known()
             if new and new.id not in (approved.chef, approved.asked or approved.chef):
@@ -633,7 +656,7 @@ class Kitchen:
             with self.lock:
                 done = self._close_round(chat)
                 self.chats.save(name)
-            self._work.release()
+            self._release(name)
         if done:
             text = tr("Order up! Files written: {0}.", len(plan.changed)) if complete else \
                 tr("The round stopped halfway. Files written: {0}.", len(plan.changed))
@@ -668,7 +691,7 @@ class Kitchen:
             chat = self._idle(name)
             if done not in chat.rounds:
                 raise Refused(tr("This round has already been undone."))
-            if not self._work.acquire(blocking=False):
+            if not self._claim(name, chat.rounds[done].folder):
                 raise Refused(tr("The kitchen is busy. Undo when it's done."))
             try:
                 files = list(chat.rounds[done].changed)
@@ -676,7 +699,7 @@ class Kitchen:
             except (OSError, KitchenError) as error:
                 raise Refused(tr("Could not undo: {0}", error)) from error
             finally:
-                self._work.release()
+                self._release(name)
             del chat.rounds[done]
             back = [file for file in files if file not in skipped]
             self.chats.say(name, KITCHEN, (tr("Undone: {0}.", ", ".join(back)) if back else tr("No file was undone."))
@@ -705,7 +728,7 @@ class Kitchen:
         folder = self.folder_of_result(name, file)
         if not file.endswith(".py"):
             raise Refused(tr("Only Python programs can be run."))
-        if self._work.locked():
+        if self._changing(folder):
             raise Refused(tr("The kitchen is busy. Run it when it's done."))
         well, output, late = process.run_written([project.python_of(folder), str(project.inside(folder, file))], folder, PROGRAM_SECONDS, text)
         return {"ok": well, "output": output.strip(), "late": late, "wants_input": "EOFError" in output}

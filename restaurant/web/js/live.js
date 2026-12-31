@@ -1,7 +1,7 @@
 // Keeps the page up to date. It asks the restaurant again and again; the answer comes as soon as there is news.
 import { Problem, ask } from "./api.js";
 import { pause } from "./dom.js";
-import { state, tell } from "./state.js";
+import { memory, state, tell } from "./state.js";
 
 const RESTS = 60_000;  // Milliseconds without a touch after which nobody seems to sit at the computer any more.
 
@@ -76,6 +76,11 @@ function takeChat(news) {
     news.messages = [...kept, ...news.messages];
     if (kept.length) news.from = before.from;
     if (news.plan && !news.plan.tasks) news.plan = before.plan;  // Only its print was sent, because it is still the same.
+  }
+  if (!before && news.choices?.chef) {  // A chat brings back the head chef and the roles it was last sent with, also on another device.
+    memory.set("chef", news.choices.chef);
+    memory.set("roles", news.choices.roles || {});
+    tell("choices");
   }
   news.begun = Date.now() - news.seconds * 1000;
   const changed = !before || before.messages.length !== news.messages.length || !same({ ...before, messages: 0, begun: 0, seconds: 0 }, { ...news, messages: 0, begun: 0, seconds: 0 });
