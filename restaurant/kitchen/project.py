@@ -10,7 +10,7 @@ from typing import Iterator, Sequence
 from .. import paths, system
 from ..errors import Refused
 from ..i18n import tr, tr_core
-from ..settings import LIMIT_LOCAL, LIMIT_MESSAGE
+from ..settings import LIMIT_FILE, LIMIT_LOCAL
 
 # Nobody reads or writes these. *.local.jpg is a photo that was only shown to a local model.
 HIDDEN = (".env*", "*.pem", "*.key", "id_rsa*", "id_ed25519*", "*credentials*.json", "client_secret*.json", "salon.json", "*.local.jpg", "*.yerel.jpg")
@@ -95,7 +95,7 @@ def overview(folder: Path | str, mentioned: str = "", asked: Sequence[str] = (),
                                                                or name.rpartition("/")[2].lower() in wanted)]
     for name in found:
         try:
-            text = (folder / name).read_text(encoding="utf-8")[:max(0, room - len(contents)) if room else LIMIT_MESSAGE]
+            text = (folder / name).read_text(encoding="utf-8")[:max(0, room - len(contents)) if room else LIMIT_FILE]
         except (OSError, UnicodeDecodeError):
             continue
         contents += f"\n{name}:\n```\n{text}\n```" if text else ""

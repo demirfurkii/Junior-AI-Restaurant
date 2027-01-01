@@ -34,7 +34,8 @@ DEFAULTS: dict[str, Any] = {
     "server": "",  # user@server[:port] of the restaurant that was set up from here, see remote.py.
     "port": 0,  # 0: the usual one, see launcher.py.
 }
-LIMIT_MESSAGE = 20_000  # Characters in one message; bigger files are read from the folder instead of the prompt.
+LIMIT_MESSAGE = 100_000  # Characters in one message.
+LIMIT_FILE = 20_000  # Characters of a file in the prompt; bigger ones are read from the folder.
 LIMIT_LOCAL = 14_000  # A local model writes the whole file: the file, the last attempt and the new version must fit in its context.
 _lock = threading.RLock()
 

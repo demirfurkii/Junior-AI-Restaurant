@@ -339,6 +339,10 @@ class ChatCommands(ServerCase):
             self.pc.ask("show_file", chat=name, file=there[0])
         shown.assert_called_once_with((self.project / "out/video.mp4").resolve())
 
+    def test_the_longest_message(self):
+        self.assertEqual(settings.LIMIT_MESSAGE, 100_000)
+        self.assertEqual(self.pc.post("send", text="x" * 100_001)[0], 400)
+
     def test_pages_of_the_team(self):
         name = self.new_chat("a")
         (self.project / "game.html").write_text("<head></head><script src=a.js></script>", encoding="utf-8")

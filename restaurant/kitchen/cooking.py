@@ -122,7 +122,7 @@ def cook(order: Order, writer: Member, helper: Member | None = None, stop: Stop 
 
     def shown(member: Member, name: str, content: str) -> str:
         """Claude opens a big file itself; the others only see what is in the question."""
-        if member.service != "claude" or len(content) <= settings.LIMIT_MESSAGE:
+        if member.service != "claude" or len(content) <= settings.LIMIT_FILE:
             return content
         return tr_core("({0} characters. Open the file {1} yourself.)", len(content), name)
 

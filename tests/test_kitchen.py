@@ -206,7 +206,7 @@ class Talking(KitchenCase):
         self.assertIn(tr("can't see photos. These members can: {0}.", "")[:12], self.said(name)[-1][1])
 
     def test_what_cannot_be_sent(self) -> None:
-        for arguments in ({"text": "  "}, {"text": "@opus"}, {"text": "x" * 20_001}, {"text": "x", "mode": "dance"}, {"text": "x", "chef": "nobody"},
+        for arguments in ({"text": "  "}, {"text": "@opus"}, {"text": "x" * 100_001}, {"text": "x", "mode": "dance"}, {"text": "x", "chef": "nobody"},
                           {"text": "x", "folder": str(self.home)}, {"text": "x", "other": "missing"}):
             with self.assertRaises(Refused, msg=arguments):
                 self.kitchen.send(None, **arguments)
