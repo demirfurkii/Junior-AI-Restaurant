@@ -415,14 +415,11 @@ def open_result(r: Restaurant, given: dict, visitor: Visitor) -> dict:
 @command()
 def files_there(r: Restaurant, given: dict, visitor: Visitor) -> dict:
     """Which of the names in the messages are files that can be opened."""
-    names, there = given["files"], []
+    names = given["files"]
     if not isinstance(names, list) or len(names) > 300:
         raise ValueError("files")
-    for name in names:
-        with contextlib.suppress(Refused, OSError, ValueError):
-            r.kitchen.file_of(_text(given, "chat"), _text({"file": name}, "file"))
-            there.append(name)
-    return {"files": there}
+    there = r.kitchen.files_of(_text(given, "chat"), [_text({"file": name}, "file") for name in names])
+    return {"files": list(there)}
 
 
 @command()

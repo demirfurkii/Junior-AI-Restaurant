@@ -15,6 +15,7 @@ const INLINE = new RegExp([
   /\b_(?![\s_])([^_\n]*[^_\s])_\b/,  // 9: _italic_
   /~~(?=\S)([^~\n]+?)~~/,  // 10: ~~struck~~
   /\\([\\`*_{}[\]()#+\-.!|~>])/,  // 11: an escaped character
+  /!?\[([^\]\n]*)\]\(<?(?:file:\/\/)?((?:\/?[A-Za-z]:)?(?:[^():<>\n]|\([^()\n]*\))+\.[A-Za-z0-9]{1,8})>?\)/,  // 12, 13: [text](file in the project)
 ].map((part) => part.source).join("|"), "g");
 
 function link(address, text) {
@@ -23,6 +24,15 @@ function link(address, text) {
   // Whatever its text says, the user sees which site it leads to.
   if (text && !text.includes(element.hostname)) element.append(h("small", null, ` ${element.hostname}`));
   return element;
+}
+
+/** A file of the project: its name stands like code, and the page makes it open if it is really there. */
+function file(path, text) {
+  let place = path.replace(/^\/(?=[A-Za-z]:)/, "");
+  try {
+    place = decodeURIComponent(place);
+  } catch { /* A % that belongs to the name. */ }
+  return h("code", { data: { file: place } }, text || place);
 }
 
 export function inline(text) {
@@ -38,6 +48,7 @@ export function inline(text) {
     else if (found[8] && /\w/.test(text[found.index - 1] || "") && /\w/.test(text[at] || "")) parts.push(found[0]);  // 2*3*4
     else if (found[8] || found[9]) parts.push(h("em", null, inline(found[8] || found[9])));
     else if (found[10]) parts.push(h("del", null, inline(found[10])));
+    else if (found[13]) parts.push(file(found[13], found[12].replace(/`/g, "")));
     else parts.push(found[11]);
   }
   if (at < text.length) parts.push(text.slice(at));

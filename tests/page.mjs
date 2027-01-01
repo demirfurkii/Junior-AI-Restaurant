@@ -43,6 +43,7 @@ const SAMPLES = {
   quote: "> quote **x**\n> - item\n\n---\nsnake_case_name and 2*3*4\n\n* star\n* list",
   unfinished: "text:\n```js\nconst a = 'x'; // c",
   tasks: "- [ ] todo\n- [x] done\n\nTotal is 3. not a list\n2024. year stays text",
+  files: "[out/a.mp4](file:///C:/My%20Project/out/a.mp4) and [the code](src/b.py), [`c.wav`](file:///home/x/c.wav)",
   unsafe: "<script>alert(1)</script> [bad](javascript:alert(1)) <img src=x onerror=alert(1)>",
 };
 const long = "- item with **bold** and `code` https://example.com/x\n".repeat(4000) + "word ".repeat(40000) + "*".repeat(5000) + "[".repeat(5000) + "`".repeat(3001) + "_a".repeat(4000);

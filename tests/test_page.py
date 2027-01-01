@@ -92,6 +92,7 @@ class Running(unittest.TestCase):
             "unfinished": "<p>text:</p><figure.code><figcaption><span>js</span><button></figcaption><pre><code><span.code-word>const</span> a = "
                           "<span.code-string>'x'</span>; <span.code-comment>// c</span></code></pre></figure>",
             "tasks": "<ul><li.task><input>todo</li><li.task><input>done</li></ul><p>Total is 3. not a list<br></br>2024. year stays text</p>",
+            "files": "<p><code>out/a.mp4</code> and <code>the code</code>, <code>c.wav</code></p>",
             "unsafe": "<p>&lt;script>alert(1)&lt;/script> [bad](javascript:alert(1)) &lt;img src=x onerror=alert(1)></p>"})
 
     def test_a_long_text_does_not_block_the_page(self) -> None:

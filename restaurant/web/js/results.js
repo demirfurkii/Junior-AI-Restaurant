@@ -67,11 +67,12 @@ const FILE = /^[^<>"|?*\n]{1,300}\.[A-Za-z0-9]{1,8}$/;
 
 /** Turns the names of files in the messages into buttons. Only those that are really there. */
 export async function linkFiles(place, chat) {
-  const names = [...place.querySelectorAll(".message:not(.writing, .user) :not(pre, button) > code")].filter((one) => FILE.test(one.textContent)).slice(-300);
+  const named = (one) => one.dataset.file || one.textContent;
+  const names = [...place.querySelectorAll(".message:not(.writing, .user) :not(pre, button) > code")].filter((one) => FILE.test(named(one))).slice(-300);
   if (!names.length) return;
-  const there = new Set((await ask("files_there", { chat, files: [...new Set(names.map((one) => one.textContent))] })).files);
+  const there = new Set((await ask("files_there", { chat, files: [...new Set(names.map(named))] })).files);
   for (const one of names) {
-    const file = one.textContent;
+    const file = named(one);
     if (!there.has(file) || !one.isConnected) continue;
     const link = h("button", { type: "button", class: "file-link", title: tr("Open {0}", file) });
     link.addEventListener("click", () => run(link, () => openFile(chat, file)));

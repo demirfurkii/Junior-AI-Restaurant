@@ -723,13 +723,30 @@ class Kitchen:
                     return Path(done.folder)
         raise Refused(tr("This file no longer exists or was undone."))
 
-    def file_of(self, name: str, file: str) -> Path:
-        """A file of the chat's project folder that a message mentions."""
+    def files_of(self, name: str, files: list[str]) -> dict[str, Path]:
+        """The files of the chat's project folder among those that a message mentions. A name without a folder may be anywhere in it."""
         with self.lock:
             folder = self.chats.get(name).folder
-        file = file.replace("\\", "/")
-        # An address of another computer is never looked up: Windows would sign in there.
-        if folder and not file.startswith("//") and (path := project.inside(folder, file)).is_file():
+        found, by_name = {}, None
+        for asked in files if folder else ():
+            file = asked.replace("\\", "/")
+            if file.startswith("//"):  # An address of another computer is never looked up: Windows would sign in there.
+                continue
+            with contextlib.suppress(Refused, OSError, ValueError):
+                path = project.inside(folder, file)
+                if not path.is_file() and "/" not in file:
+                    if by_name is None:
+                        by_name = {}
+                        for one in sorted(project.files(folder), key=lambda one: one.stat().st_mtime):
+                            by_name[one.name.lower()] = one  # The newest of those with the same name.
+                    if one := by_name.get(file.lower()):
+                        path = project.inside(folder, one.relative_to(folder).as_posix())
+                if path.is_file():
+                    found[asked] = path
+        return found
+
+    def file_of(self, name: str, file: str) -> Path:
+        if path := self.files_of(name, [file]).get(file):
             return path
         raise Refused(tr("This file no longer exists or was undone."))
 

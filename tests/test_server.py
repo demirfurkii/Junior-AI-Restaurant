@@ -333,6 +333,8 @@ class ChatCommands(ServerCase):
         self.assertEqual((film["kind"], Browser(self.pc.port).request("GET", film["address"])[2]), ("video", b"film"))
         self.assertEqual(self.pc.ask("open_file", chat=name, file="start.cmd"), {"kind": "text", "text": "echo hi"})
         self.assertEqual(self.pc.ask("open_file", chat=name, file="data.bin"), {"kind": "other"})
+        self.assertEqual(self.pc.ask("files_there", chat=name, files=["video.mp4"])["files"], ["video.mp4"])  # In a folder below.
+        self.assertEqual(self.pc.ask("open_file", chat=name, file="video.mp4")["kind"], "video")
         for file in wrong:
             self.assertEqual(self.pc.post("open_file", chat=name, file=file)[0], 400, file)
         with mock.patch("restaurant.system.show_file") as shown:
