@@ -319,6 +319,26 @@ class ChatCommands(ServerCase):
         for wrong in ("relative", str(self.home / "none"), str(self.home.anchor)):
             self.assertEqual(self.pc.post("allow_folder", folder=wrong)[0], 400, wrong)
 
+    def test_files_in_the_messages(self):
+        name = self.new_chat("a")
+        self.restaurant.chats.get(name).folder = str(self.project)
+        (self.project / "out").mkdir()
+        for file, content in {"out/video.mp4": b"film", "start.cmd": b"echo hi", "data.bin": b"\0\1", ".env": b"KEY=1"}.items():
+            (self.project / file).write_bytes(content)
+        (self.home / "outside.txt").write_text("x", encoding="utf-8")
+        there = ["out\\video.mp4", str(self.project / "start.cmd"), "data.bin"]
+        wrong = [".env", "../outside.txt", "none.txt", "out", "\\\\server\\share\\a.txt", "//server/share/a.txt"]
+        self.assertEqual(self.pc.ask("files_there", chat=name, files=there + wrong)["files"], there)
+        film = self.pc.ask("open_file", chat=name, file=there[0])
+        self.assertEqual((film["kind"], Browser(self.pc.port).request("GET", film["address"])[2]), ("video", b"film"))
+        self.assertEqual(self.pc.ask("open_file", chat=name, file="start.cmd"), {"kind": "text", "text": "echo hi"})
+        self.assertEqual(self.pc.ask("open_file", chat=name, file="data.bin"), {"kind": "other"})
+        for file in wrong:
+            self.assertEqual(self.pc.post("open_file", chat=name, file=file)[0], 400, file)
+        with mock.patch("restaurant.system.show_file") as shown:
+            self.pc.ask("show_file", chat=name, file=there[0])
+        shown.assert_called_once_with((self.project / "out/video.mp4").resolve())
+
     def test_pages_of_the_team(self):
         name = self.new_chat("a")
         (self.project / "game.html").write_text("<head></head><script src=a.js></script>", encoding="utf-8")

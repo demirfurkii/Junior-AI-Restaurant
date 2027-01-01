@@ -932,5 +932,7 @@
  "{0} could not be downloaded. Check your internet connection and try again.": "{0}을(를) 다운로드하지 못했어요. 인터넷 연결을 확인하고 다시 시도하세요.",
  "The downloaded file is damaged. Try again.": "내려받은 파일이 손상됐어요. 다시 시도하세요.",
  "{0} could not be installed (code {1}).": "{0}을(를) 설치할 수 없었어요(코드 {1}).",
- "The restaurant did not open. The reason is in {0}": "레스토랑이 열리지 않았어요. 이유는 여기에 있어요: {0}"
+ "The restaurant did not open. The reason is in {0}": "레스토랑이 열리지 않았어요. 이유는 여기에 있어요: {0}",
+ "Show in folder": "폴더에서 보기",
+ "This kind of file can't be shown here.": "이 종류의 파일은 여기에서 표시할 수 없습니다."
 }

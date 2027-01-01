@@ -24,7 +24,7 @@ from .. import paths
 __all__ = ["QUIET", "kill_tree", "minimal_environment", "test_environment", "find_program", "is_genuine", "join_command", "lock",
            "protect", "unprotect", "restrict", "download", "root_certificate", "autostart", "register", "has_screen", "show_window",
            "window_open", "browser", "browser_profile", "start_piped", "tell", "choose_folder", "drive_folders", "shell_command", "open_command",
-           "open_terminal", "desktop_icon", "start_ollama"]
+           "open_terminal", "show_file", "desktop_icon", "start_ollama"]
 
 QUIET = {"creationflags": subprocess.CREATE_NO_WINDOW}
 LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")
@@ -335,6 +335,10 @@ def shell_command(text: str) -> tuple[list[str], dict[str, str]]:
 
 def open_command(what: str) -> tuple[list[str], dict[str, str]]:
     return [_POWERSHELL, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", _OPEN], {"RESTAURANT_TEXT": what}
+
+
+def show_file(path: Path) -> None:
+    subprocess.Popen(f'"{os.environ["SystemRoot"]}\\explorer.exe" /select,"{path}"')
 
 
 def open_terminal(line: list[str]) -> bool:

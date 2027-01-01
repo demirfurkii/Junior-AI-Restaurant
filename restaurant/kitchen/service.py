@@ -723,6 +723,16 @@ class Kitchen:
                     return Path(done.folder)
         raise Refused(tr("This file no longer exists or was undone."))
 
+    def file_of(self, name: str, file: str) -> Path:
+        """A file of the chat's project folder that a message mentions."""
+        with self.lock:
+            folder = self.chats.get(name).folder
+        file = file.replace("\\", "/")
+        # An address of another computer is never looked up: Windows would sign in there.
+        if folder and not file.startswith("//") and (path := project.inside(folder, file)).is_file():
+            return path
+        raise Refused(tr("This file no longer exists or was undone."))
+
     def run_result(self, name: str, file: str, text: str) -> dict[str, Any]:
         """Run a program the team has written. text: what the user types for its input() calls."""
         folder = self.folder_of_result(name, file)

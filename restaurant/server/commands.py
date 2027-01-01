@@ -4,6 +4,7 @@ Whatever changes the security, keys, plugins or folders is only for the computer
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import subprocess
@@ -29,12 +30,13 @@ from ..kitchen.planning import searches_web
 from ..kitchen.prompts import STAGES
 from ..plugins import install, mcp, servers, skills
 from ..providers import api
-from . import pages, push, qr, tunnel
+from . import pages, push, qr, results, tunnel
 
 if TYPE_CHECKING:
     from .app import Restaurant
 
 WAIT = 6  # Seconds a question for news waits if there are none.
+_LONGEST_TEXT = 1_000_000  # Bytes of a file that is shown as text.
 SHOWN = 40  # Messages a chat opens with. The earlier ones are fetched when the user goes there.
 
 
@@ -408,6 +410,41 @@ def open_result(r: Restaurant, given: dict, visitor: Visitor) -> dict:
     if path.suffix.lower() not in (".html", ".htm"):
         raise Refused(tr_core("Only pages can be opened."))
     return {"address": f"/open/{r.show_result(path.parent)}/{quote(path.name)}"}
+
+
+@command()
+def files_there(r: Restaurant, given: dict, visitor: Visitor) -> dict:
+    """Which of the names in the messages are files that can be opened."""
+    names, there = given["files"], []
+    if not isinstance(names, list) or len(names) > 300:
+        raise ValueError("files")
+    for name in names:
+        with contextlib.suppress(Refused, OSError, ValueError):
+            r.kitchen.file_of(_text(given, "chat"), _text({"file": name}, "file"))
+            there.append(name)
+    return {"files": there}
+
+
+@command()
+def open_file(r: Restaurant, given: dict, visitor: Visitor) -> dict:
+    """Shown inside the app and never started: a program or a script comes as its text."""
+    path = r.kitchen.file_of(_text(given, "chat"), _text(given, "file"))
+    kind = results.TYPES.get(path.suffix.lower()[1:], "").partition("/")[0]
+    if path.suffix.lower() in (".html", ".htm"):
+        kind = "page"
+    if kind in ("page", "image", "video", "audio"):
+        return {"kind": kind, "address": f"/open/{r.show_result(path.parent)}/{quote(path.name)}"}
+    if path.stat().st_size <= _LONGEST_TEXT:
+        with contextlib.suppress(UnicodeDecodeError):
+            text = path.read_bytes().decode("utf-8-sig")
+            if "\0" not in text:
+                return {"kind": "text", "text": text}
+    return {"kind": "other"}
+
+
+@command(computer=True)
+def show_file(r: Restaurant, given: dict, visitor: Visitor) -> None:
+    system.show_file(r.kitchen.file_of(_text(given, "chat"), _text(given, "file")))
 
 
 @command()

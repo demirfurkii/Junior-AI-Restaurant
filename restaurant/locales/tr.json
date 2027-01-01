@@ -1170,5 +1170,7 @@
  "{0}: the file can't be outside the project folder.": "{0}: dosya proje klasörünün dışında olamaz.",
  "{0}: the program {1} is not installed on this computer.": "{0}: {1} programı bu bilgisayarda kurulu değil.",
  "{0}: {1}% left": "{0}: %{1} kaldı",
- "{1} texts came back for {0} tasks": "{0} görev için {1} metin geldi"
+ "{1} texts came back for {0} tasks": "{0} görev için {1} metin geldi",
+ "Show in folder": "Klasörde göster",
+ "This kind of file can't be shown here.": "Bu tür dosya burada gösterilemiyor."
 }

@@ -71,7 +71,7 @@ def index() -> bytes:
 
 def policy(origin: str) -> str:
     """Only our own files, no script inside the page, and frames only for the pages the team makes."""
-    return ("default-src 'none'; connect-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; "
+    return ("default-src 'none'; connect-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob:; media-src 'self'; worker-src 'self'; manifest-src 'self'; "
             f"frame-src {origin}/open/; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 

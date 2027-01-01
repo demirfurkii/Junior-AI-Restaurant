@@ -23,6 +23,7 @@ choose_folder(start, t)   the system's own folder dialog; "" if cancelled, None 
 drive_folders()           folders that are synchronized with Google Drive
 shell_command(text)       (command line, extra environment) that runs a text in the system's shell
 open_command(what)        the same for opening a program by its name, a file, a folder or a web address
+show_file(path)           shows a file in its folder, without opening it
 open_terminal(line)       runs a program in a new terminal window, False if that can't be done here
 desktop_icon(name, args)  an icon that starts this program with these arguments
 start_ollama()            starts Ollama, False if it isn't installed

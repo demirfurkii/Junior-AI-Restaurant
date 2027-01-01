@@ -3,16 +3,21 @@ import { ask } from "./api.js";
 import { h, write } from "./dom.js";
 import { tr } from "./i18n.js";
 import { refresh } from "./live.js";
+import { codeBlock } from "./markdown.js";
+import { state } from "./state.js";
 import { button, dialog, field, iconButton, run, sure } from "./ui.js";
 
 const isProgram = (file) => file.endsWith(".py");
 
 /** A page runs in a closed frame; it can't reach the restaurant's sign-in or its commands. */
 async function openPage(chat, file) {
-  const { address } = await ask("open_result", { chat, file });
+  showPage(file, (await ask("open_result", { chat, file })).address);
+}
+
+function showPage(file, address, footer = []) {
   const frame = h("iframe", { title: file, sandbox: "allow-scripts allow-modals allow-pointer-lock allow-forms", allow: "autoplay; fullscreen", src: address });
   frame.addEventListener("load", () => frame.focus());
-  const shown = dialog({ title: file, size: "full", kind: "result", content: frame });
+  const shown = dialog({ title: file, size: "full", kind: "result", content: frame, footer });
   shown.element.querySelector("header").lastChild.before(iconButton("refresh", tr("Restart"), () => { frame.src = address; }));
 }
 
@@ -40,6 +45,39 @@ async function runProgram(chat, file) {
   const again = button(tr("Restart"), start, { kind: "primary", icon: "refresh" });
   dialog({ title: file, size: "wide", content: [output, input.element], footer: [again] });
   run(again, start);
+}
+
+// --- Files that a message mentions ------------------------------------------------------------------------------------------
+
+async function openFile(chat, file) {
+  const found = await ask("open_file", { chat, file }), name = file.split(/[\\/]/).pop();
+  const footer = state.computer ? [button(tr("Show in folder"), () => ask("show_file", { chat, file }), { icon: "folder" })] : [];
+  if (found.kind === "page") return showPage(name, found.address, footer);
+  const content = {
+    image: () => h("img", { src: found.address, alt: name }),
+    video: () => h("video", { src: found.address, controls: true, autoplay: true, playsInline: true }),
+    audio: () => h("audio", { src: found.address, controls: true, autoplay: true }),
+    text: () => codeBlock(found.text, name.split(".").pop()),
+    other: () => h("p", null, tr("This kind of file can't be shown here.")),
+  }[found.kind]();
+  dialog({ title: name, size: "wide", kind: "file", content, footer });
+}
+
+const FILE = /^[^<>"|?*\n]{1,300}\.[A-Za-z0-9]{1,8}$/;
+
+/** Turns the names of files in the messages into buttons. Only those that are really there. */
+export async function linkFiles(place, chat) {
+  const names = [...place.querySelectorAll(".message:not(.writing, .user) :not(pre, button) > code")].filter((one) => FILE.test(one.textContent)).slice(-300);
+  if (!names.length) return;
+  const there = new Set((await ask("files_there", { chat, files: [...new Set(names.map((one) => one.textContent))] })).files);
+  for (const one of names) {
+    const file = one.textContent;
+    if (!there.has(file) || !one.isConnected) continue;
+    const link = h("button", { type: "button", class: "file-link", title: tr("Open {0}", file) });
+    link.addEventListener("click", () => run(link, () => openFile(chat, file)));
+    one.replaceWith(link);
+    link.append(one);
+  }
 }
 
 /** Buttons for what a round of work has made. */

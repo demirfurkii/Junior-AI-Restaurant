@@ -12,7 +12,7 @@ import { tile } from "./members.js";
 import { togglePanel } from "./panels.js";
 import { permissionCard } from "./permission.js";
 import { planCard } from "./plan.js";
-import { openers, undoButton } from "./results.js";
+import { linkFiles, openers, undoButton } from "./results.js";
 import { memberByName, on, state } from "./state.js";
 import { button, copyButton, fitting, iconButton, waiting } from "./ui.js";
 
@@ -43,7 +43,10 @@ const readNote = (read) => read && h("p", { class: "read-note" }, icon("book"), 
 function text(whole, draw, limit = LONG) {
   if (whole.length <= limit * 1.2) return draw(whole);
   const end = whole.lastIndexOf("\n", limit), box = h("div");
-  box.append(...draw(whole.slice(0, end > limit / 2 ? end : limit)), button(tr("Show all"), () => box.replaceChildren(...draw(whole)), { kind: "small" }));
+  box.append(...draw(whole.slice(0, end > limit / 2 ? end : limit)), button(tr("Show all"), () => {
+    box.replaceChildren(...draw(whole));
+    link();
+  }, { kind: "small" }));
   return [box];
 }
 
@@ -167,12 +170,19 @@ function drawStream(chef) {
   arrange(thread, [open.from > 0 && waiting(tr("Loading earlier messages")), ...nodes, ...written, ...questions.values(), card?.element, open.status && status.element].filter(Boolean));
   for (const round of thread.querySelectorAll(".round")) drawRound(round, open);
 
+  if (first || newest || nodes.length !== before) link();
+
   if (first) toEnd("instant");
   else if (topBefore && topBefore !== nodes[0] && nodes.includes(topBefore)) stream.scrollTop = stream.scrollHeight - fromEnd;  // Earlier messages were put above.
   else if (atEnd && written.length) follow(written[0], "instant");
   else if (atEnd && newest) follow(newest, "smooth");
   else if (atEnd) toEnd();
   look();
+}
+
+/** Without the answer the names simply stay text. */
+function link() {
+  linkFiles(thread, shown).catch(() => {});
 }
 
 /** Where the user is in the chat; near its beginning the earlier messages are fetched. */
